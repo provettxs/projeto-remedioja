@@ -73,52 +73,47 @@ Obs.: todas as informações para gerar os indicadores devem estar no diagrama d
 
 ## Requisitos
 
-As tabelas que se seguem apresentam os requisitos funcionais e não funcionais que detalham o escopo do projeto. Para determinar a prioridade de requisitos, aplicar uma técnica de priorização de requisitos e detalhar como a técnica foi aplicada.
+### 1.Requisitos Funcionais (RF) 
+ 
+| ID    | Descrição do Requisito                                                                                                            | Prioridade|
+|-------|-----------------------------------------------------------------------------------------------------------------------------------|-----------|
+| RF-01 | Cadastro Simplificado do Idoso: Registo apenas com Nome, Telefone (validação por SMS) e foto de perfil.                           | Alta      |
+| RF-02 | - Cadastro do Cuidador/Parente: Registo com E-mail e Telefone, permitindo a gestão de um ou mais perfis de idosos.                | Alta      |
+| RF-03 | - Vinculação por QR Code: O idoso gera um código no ecrã e o parente digitaliza-o para conectar as contas instantaneamente.       | Alta      |
+| RF-04 | - Gestão de Múltiplos Cuidadores (Plano Ouro): Permite que vários familiares monitorem o mesmo idoso (ex: filhos e enfermeira).   | Média     |
+| RF-05 | - Escaneamento de Receita (IA/OCR): Extração automática do nome do remédio, dose e horários a partir de uma foto da receita.      | Alta      |
+| RF-06 | - Agendamento Manual Assistido: Interface passo a passo com botões gigantes para inserção de dados quando a IA não for utilizada. | Alta      |
+| RF-07 | - Configuração Remota (Plano Ouro): O cuidador pode adicionar ou alterar medicamentos no telemóvel do idoso à distância.          | Alta      | 
+| RF-08 | - Validação de Dados: Ecrã de confirmação obrigatório após qualquer tipo de agendamento (IA ou manual).                           | Alta      |
+| RF-09 | - Sistema de Alarmes Críticos: Avisos sonoros e visuais persistentes (com opção de "Soneca").                                     | Alta      |
+| RF-10 | - Confirmação de Ingestão: Botão "Tomei" proeminente no ecrã de bloqueio.                                                         | Alta      |
+| RF-11 | - Notificação de Incumprimento (Plano Ouro): Alerta enviado ao cuidador se o idoso não confirmar a dose após X minutos.           | Alta      |
+| RF-12 | - Gestão de Estoque: Aviso automático quando o medicamento estiver prestes a acabar (ex: 3 dias antes).                           | Média     |
+| RF-13 | - Botão SOS: Botão de pânico que liga para o cuidador e envia a localização GPS atualizada.                                       | Alta      |
+| RF-14 | - Alerta de Bateria Baixa: Notifica o cuidador se o telemóvel do idoso estiver com menos de 10% de bateria.                       | Média     |
+| RF-15 | - Relatório de Adesão (PDF): Documento mensal com a percentagem de doses tomadas corretamente para fins médicos.                  | Baixa     |
 
-### Requisitos Funcionais
+### 2. Requisitos Não Funcionais (RNF)
+    
+| ID    | Descrição do Requisito                                                                                                             | Prioridade|
+|-------|------------------------------------------------------------------------------------------------------------------------------------|-----------|
+| RNF01 |- Usabilidade para Idosos: Fontes $\ge$ 18pt, alto contraste, sem termos técnicos e áreas de clique de no mínimo $44 \times 44$ px. | Alta      |
+| RNF02 |- Funcionamento Offline: Os alarmes agendados devem disparar mesmo sem internet.                                                    | Alta      |
+| RNF03 |- Segurança e Privacidade (LGPD): Dados de saúde encriptados e partilha de informações apenas com cuidadores autorizados.           | Alta      |
+| RNF04 |- Precisão da IA (OCR): Taxa de acerto superior a 90% para receitas impressas.                                                      | Alta      |
+| RNF05 |- Autoinicialização: O app deve reativar os alarmes automaticamente se o telemóvel for reiniciado.                                  | Média     |
+| RNF06 |- Sincronização em Tempo Real: Alterações feitas pelo cuidador devem refletir no telemóvel do idoso em poucos segundos.             | Média     |
+  
+ ### 3. Restrições do Projeto (RE)
 
-|ID    | Descrição do Requisito  | Prioridade |
-|------|-----------------------------------------|----|
-|RF-001| Permitir que o usuário cadastre tarefas | ALTA | 
-|RF-002| Emitir um relatório de tarefas no mês   | MÉDIA |
-
-### Requisitos não Funcionais
-
-|ID     | Descrição do Requisito  |Prioridade |
-|-------|-------------------------|----|
-|RNF-001| O sistema deve ser responsivo para rodar em um dispositivos móvel | MÉDIA | 
-|RNF-002| Deve processar requisições do usuário em no máximo 3s |  BAIXA | 
-
-Com base nas Histórias de Usuário, enumere os requisitos da sua solução. Classifique esses requisitos em dois grupos:
-
-- [Requisitos Funcionais
- (RF)](https://pt.wikipedia.org/wiki/Requisito_funcional):
- correspondem a uma funcionalidade que deve estar presente na
-  plataforma (ex: cadastro de usuário).
-- [Requisitos Não Funcionais
-  (RNF)](https://pt.wikipedia.org/wiki/Requisito_n%C3%A3o_funcional):
-  correspondem a uma característica técnica, seja de usabilidade,
-  desempenho, confiabilidade, segurança ou outro (ex: suporte a
-  dispositivos iOS e Android).
-Lembre-se que cada requisito deve corresponder à uma e somente uma
-característica alvo da sua solução. Além disso, certifique-se de que
-todos os aspectos capturados nas Histórias de Usuário foram cobertos.
-
-## Restrições
-
-O projeto está restrito pelos itens apresentados na tabela a seguir.
-
-|ID| Restrição                                             |
-|--|-------------------------------------------------------|
-|01| O projeto deverá ser entregue até o final do semestre |
-|02| Não pode ser desenvolvido um módulo de backend        |
-
-Enumere as restrições à sua solução. Lembre-se de que as restrições geralmente limitam a solução candidata.
-
-> **Links Úteis**:
-> - [O que são Requisitos Funcionais e Requisitos Não Funcionais?](https://codificar.com.br/requisitos-funcionais-nao-funcionais/)
-> - [O que são requisitos funcionais e requisitos não funcionais?](https://analisederequisitos.com.br/requisitos-funcionais-e-requisitos-nao-funcionais-o-que-sao/)
-
+| ID    | Descrição do Requisito                                                                                                                   | Prioridade|
+|-------|------------------------------------------------------------------------------------------------------------------------------------------|-----------|
+| RE01 |- Multiplataforma: Desenvolvimento em Flutter ou React Native para correr em Android e iOS.                                                | Alta      |
+| RE02 |- Consumo de Energia: O app não deve ultrapassar 5% do consumo diário de bateria.                                                          | Média     |
+| RE03 |- Limitações de Sistema: Funcionalidades de "sobreposição de ecrã" para alarmes podem variar conforme a versão do Android/iOS.             | Alta      |
+| RE04 |- Termos de Responsabilidade: Aviso jurídico obrigatório de que o app é uma ferramenta de auxílio e não substitui a supervisão humana.     | Alta      |
+| RE05 |- Limite de Custos de IA: O uso do OCR (leitura de fotos) deve ser limitado no plano gratuito para garantir a saúde financeira do projeto. | Média     |
+     
 ## Diagrama de Casos de Uso
 
 O diagrama de casos de uso é o próximo passo após a elicitação de requisitos, que utiliza um modelo gráfico e uma tabela com as descrições sucintas dos casos de uso e dos atores. Ele contempla a fronteira do sistema e o detalhamento dos requisitos funcionais com a indicação dos atores, casos de uso e seus relacionamentos. 
