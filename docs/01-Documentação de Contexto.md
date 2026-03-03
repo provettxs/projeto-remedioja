@@ -1,6 +1,10 @@
 # Introdução
 
-Texto descritivo com a visão geral do projeto abordado. Inclui o contexto, o problema, os objetivos, a justificativa e o público-alvo do projeto.
+Muitos idosos enfrentam dificuldades para organizar horários, interpretar prescrições médicas e manter a regularidade no tratamento, o que pode comprometer sua saúde e qualidade de vida. Além disso, familiares e cuidadores nem sempre conseguem acompanhar de perto a rotina de medicamentos, gerando insegurança e risco de esquecimentos ou uso incorreto.
+
+A justificativa do projeto está na necessidade de soluções tecnológicas inclusivas que facilitem o dia a dia da terceira idade, reduzam riscos relacionados ao uso inadequado de remédios e contribuam para um cuidado mais seguro. Cujo o objetivo é integrar idosos que fazem uso contínuo de medicamentos, bem como seus familiares ou cuidadores que desejam acompanhar e garantir a correta administração do tratamento.
+
+Diante desse cenario, propõe-se a criação de uma aplicação móvel simples intitulada como **RemédioJá**, que seja acessível e intuitiva que auxilie no gerenciamento de medicamentos e facilite a vida de pessoas com idade mais avançada. 
 
 ## Problema
 Nesse momento você deve apresentar o problema que a sua aplicação deve  resolver. No entanto, não é a hora de comentar sobre a aplicação.
