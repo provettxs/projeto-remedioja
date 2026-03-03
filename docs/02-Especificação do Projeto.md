@@ -8,19 +8,63 @@ Apresente uma visão geral do que será abordado nesta parte do documento, enume
 
 ## Personas
 
-Pedro Paulo tem 26 anos, é arquiteto recém-formado e autônomo. Pensa em se desenvolver profissionalmente através de um mestrado fora do país, pois adora viajar, é solteiro e sempre quis fazer um intercâmbio. Está buscando uma agência que o ajude a encontrar universidades na Europa que aceitem alunos estrangeiros.
+**1. Dona Marlene (Usuária Final)**
 
-Enumere e detalhe as personas da sua solução. Para tanto, baseie-se tanto nos documentos disponibilizados na disciplina e/ou nos seguintes links:
+- **Perfil:** 74 anos, aposentada, reside sozinha em Belo Horizonte.
 
-> **Links Úteis**:
-> - [Rock Content](https://rockcontent.com/blog/personas/)
-> - [Hotmart](https://blog.hotmart.com/pt-br/como-criar-persona-negocio/)
-> - [O que é persona?](https://resultadosdigitais.com.br/blog/persona-o-que-e/)
-> - [Persona x Público-alvo](https://flammo.com.br/blog/persona-e-publico-alvo-qual-a-diferenca/)
-> - [Mapa de Empatia](https://resultadosdigitais.com.br/blog/mapa-da-empatia/)
-> - [Mapa de Stalkeholders](https://www.racecomunicacao.com.br/blog/como-fazer-o-mapeamento-de-stakeholders/)
->
-Lembre-se que você deve ser enumerar e descrever precisamente e personalizada todos os clientes ideais que sua solução almeja.
+- **Contexto:** Possui hipertensão e diabetes leve. É ativa, mas se sente sobrecarregada com a quantidade de comprimidos em horários diferentes.
+
+- **Necessidades:** Uma interface com alto contraste (vermelho e branco) e fontes grandes. Alertas sonoros claros que não dependam apenas de notificações de texto.
+
+- **Dor:** O medo constante de tomar a medicação em duplicidade ou esquecer a dose noturna.
+
+<hr>
+
+**2. Sr. Valdir (Usuário Final)**
+
+- **Perfil:** 82 anos, ex-ferroviário, mora com o filho e a nora.
+
+- **Contexto:** Recuperando-se de uma cirurgia cardíaca, faz uso de 8 medicamentos diferentes. Possui baixa destreza tecnológica.
+
+- **Necessidades:** Registro simplificado de "Medicamento Tomado" com apenas um clique e visualização do estoque para avisar o filho quando o remédio estiver acabando.
+
+- **Dor:** Dificuldade em ler as bulas e distinguir comprimidos de cores parecidas.
+
+<hr>
+
+**3. Mariana (Cuidadora Familiar)**
+
+- **Perfil:** 45 anos, arquiteta, filha da Dona Marlene.
+
+- **Contexto:** Rotina de trabalho intensa e viagens frequentes. Gerencia a saúde da mãe à distância.
+
+- **Necessidades:** Monitorar em tempo real se a mãe confirmou a ingestão do medicamento. Receber alertas críticos caso uma dose seja pulada.
+
+- **Dor:** Ansiedade por não saber se a mãe está seguindo o tratamento corretamente enquanto ela está no escritório.
+
+<hr>
+
+**4. Ricardo (Cuidador Profissional)**
+
+- **Perfil:** 38 anos, técnico de enfermagem, cuidador do Sr. Valdir.
+
+- **Contexto:** Atende em turnos de 12/36h. Precisa passar a responsabilidade para o próximo cuidador ou para a família com precisão.
+
+- **Necessidades:** Um log (histórico) detalhado de horários e intercorrências. Função de "Relatório de Adesão" para apresentar à família.
+
+- **Dor:** Falhas de comunicação na troca de turno que podem levar a erros na administração dos remédios.
+
+<hr>
+
+**5. Dr. Arnaldo (Médico Geriatra)**
+
+- **Perfil:** 55 anos, médico assistente de Marlene e Valdir.
+
+- **Contexto:** Focado em medicina baseada em evidências e adesão terapêutica.
+
+- **Necessidades:** Acessar dados precisos sobre a frequência de uso dos medicamentos prescritos para ajustar dosagens em consultas futuras.
+
+- **Dor:** Pacientes que relatam que "estão tomando tudo certo", mas os exames clínicos mostram que a terapia não está surtindo efeito por falta de adesão.
 
 ## Histórias de Usuários
 
