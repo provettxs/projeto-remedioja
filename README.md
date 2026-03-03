@@ -1,24 +1,25 @@
 [![Open in Codespaces](https://classroom.github.com/assets/launch-codespace-2972f46106e565e64193e422d61a12cf1da4916b45550586e14ef0a7c637dd04.svg)](https://classroom.github.com/open-in-codespaces?assignment_repo_id=22921841)
-# TÍTULO DO PROJETO
+# RemédioJá
 
-`CURSO`
+`ADS`
 
-`DISCIPLINA`
+`Projeto: Desenvolvimento de uma Aplicação Móvel em um Ambiente de Negócio - Turma 05`
 
-`SEMESTRE`
+`Eixo 3 - Terceiro Semestre`
 
 Descrever resumidamente, em um ou dois parágrafos, o projeto que está sendo desenvolvido.
 
 ## Integrantes
 
-* Nome completo do aluno 1
-* Nome completo do aluno 2
-* Nome completo do aluno 3
-* Nome completo do aluno 4
+* Enzo Moreira Provetti
+* Gabriel Domingues Monteiro
+* Higor Henrique Pereira Zanhe
+* Leandro Amelio da Silva
+* Lucas Puerta Ferreira
 
 ## Orientador
 
-* Nome completo do professor 1
+* Wesley Dias Maciel
 
 ## Instruções de utilização
 
