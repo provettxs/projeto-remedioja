@@ -7,7 +7,7 @@
 
 `Eixo 3 - Terceiro Semestre`
 
-O RemédioJá é um aplicativo assistente de medicamentos para idosos, que tem por sua principal funcionalidade ajudar pessoas com mais idade a lembrarem de usarem suas medicações de forma simples e acessível. O app conta com uma funcionalidade de foto da receita que identifica os medicamentos e organiza lembretes automáticos com alarmes nos horários corretos, mostrando qual remédio deve ser tomado em cada horario. Com interface adaptada para idosos e possibilidade de acompanhamento por familiares, ele funciona como um despertador inteligente que traz mais segurança e autonomia ao tratamento.
+O RemédioJá é um aplicativo assistente de medicamentos para idosos, que tem por sua principal funcionalidade ajudar pessoas com mais idade a lembrarem de usarem suas medicações de forma simples e acessível. O app conta com uma funcionalidade de foto da receita que identifica os medicamentos e organiza lembretes automáticos com alarmes nos horários corretos, mostrando qual remédio deve ser tomado em cada horario. Com interface adaptada para idosos e possibilidade de acompanhamento por medicos e familiares, ele funciona como um despertador inteligente que traz mais segurança e autonomia ao tratamento.
 
 ## Integrantes
 
