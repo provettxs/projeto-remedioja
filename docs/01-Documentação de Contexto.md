@@ -25,22 +25,24 @@ Como objetivos específicos, busca-se:
 
 ## Justificativa
 
-Descreva a importância ou a motivação para trabalhar com esta aplicação que você escolheu. Indique as razões pelas quais você escolheu seus objetivos específicos ou as razões para aprofundar em certos aspectos do software.
+A motivação para o desenvolvimento do RemédioJá surge da lacuna tecnológica existente entre aplicativos complexos de saúde e a capacidade cognitiva/motora da terceira idade. Segundo dados do IBGE, a população idosa no Brasil cresce aceleradamente, e com ela a incidência de doenças crônicas que exigem a polifarmácia (uso de 5 ou mais medicamentos).
 
-O grupo de trabalho pode fazer uso de questionários, entrevistas e dados estatísticos, que podem ser apresentados, com o objetivo de esclarecer detalhes do problema que será abordado pelo grupo.
-
-> **Links Úteis**:
-> - [Como montar a justificativa](https://guiadamonografia.com.br/como-montar-justificativa-do-tcc/)
+Escolhemos focar na automação via OCR (Reconhecimento de Caracteres) pois a digitação manual é uma das maiores barreiras de abandono de apps por idosos. Ao transformar uma foto da receita em um cronograma automático, reduzimos o erro humano e aumentamos a adesão ao tratamento. O aprofundamento nos alertas inteligentes e no monitoramento remoto justifica-se pela paz de espírito dos familiares, criando uma rede de cuidado que utiliza a tecnologia como ponte, e não como obstáculo.
 
 ## Público-Alvo
 
-Descreva quem serão as pessoas que usarão a sua aplicação indicando os diferentes perfis. O objetivo aqui não é definir quem serão os clientes ou quais serão os papéis dos usuários na aplicação. A ideia é, dentro do possível, conhecer um pouco mais sobre o perfil dos usuários: conhecimentos prévios, relação com a tecnologia, relações
-hierárquicas, etc.
+1. Idosos Independentes:
 
-Adicione informações sobre o público-alvo por meio de uma descrição textual, diagramas de personas e mapa de stakeholders.
+  - Perfil: Pessoas que residem sozinhas ou com cônjuges, possuem doenças crônicas e fazem uso diário de medicação.
 
-> **Links Úteis**:
-> - [Público-alvo](https://blog.hotmart.com/pt-br/publico-alvo/)
-> - [Como definir o público alvo](https://exame.com/pme/5-dicas-essenciais-para-definir-o-publico-alvo-do-seu-negocio/)
-> - [Público-alvo: o que é, tipos, como definir seu público e exemplos](https://klickpages.com.br/blog/publico-alvo-o-que-e/)
-> - [Qual a diferença entre público-alvo e persona?](https://rockcontent.com/blog/diferenca-publico-alvo-e-persona/)
+  - Relação com Tecnologia: Possuem smartphones, mas apresentam dificuldades com interfaces carregadas, ícones pequenos e menus complexos. Têm receio de "cometer erros" que apaguem seus dados.
+
+  - Necessidade: Simplicidade extrema e confirmação visual de que a tarefa (tomar o remédio) foi cumprida.
+
+2. Cuidadores e Familiares:
+
+ - Perfil: Filhos, netos ou profissionais de saúde que possuem rotinas agitadas.
+
+ - Relação com Tecnologia: Usuários avançados, habituados a notificações em tempo real e gestão de dados na nuvem.
+
+ - Necessidade: Receber informações passivas (alertas de omissão) para intervir apenas quando necessário, garantindo a segurança do idoso à distância.
