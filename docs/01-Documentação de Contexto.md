@@ -13,12 +13,15 @@ O problema ocorre principalmente no ambiente doméstico, onde a administração 
 
 ## Objetivos
 
-Aqui você deve descrever os objetivos do trabalho indicando que o objetivo geral é desenvolver um software para solucionar o problema apresentado acima. 
+O objetivo principal do **RemédioJá** é desenvolver uma aplicação capaz de auxiliar no controle e organização da administração de medicamentos por idosos, contribuindo para a redução de erros, esquecimentos e uso inadequado, promovendo mais segurança, autonomia e qualidade de vida.
 
-Apresente também alguns (pelo menos 2) objetivos específicos dependendo de onde você vai querer concentrar a sua prática investigativa, ou como você vai aprofundar no seu trabalho.
- 
-> **Links Úteis**:
-> - [Objetivo geral e objetivo específico: como fazer e quais verbos utilizar](https://blog.mettzer.com/diferenca-entre-objetivo-geral-e-objetivo-especifico/)
+Como objetivos específicos, busca-se:
+
+- Desenvolver uma solução com interface acessível e adaptada às necessidades da terceira idade.
+- Implementar um sistema de reconhecimento de texto para leitura automática de prescrições médicas.
+- Criar um mecanismo de organização automática de horários de medicamentos.
+- Disponibilizar alertas e lembretes eficientes para reforçar a adesão ao tratamento.
+- Permitir acompanhamento por familiares ou responsáveis, aumentando a segurança no controle da medicação.
 
 ## Justificativa
 
