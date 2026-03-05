@@ -1,10 +1,6 @@
 # Especificações do Projeto
 
-<span style="color:red">Pré-requisitos: <a href="1-Documentação de Contexto.md"> Documentação de Contexto</a></span>
-
-Definição do problema e ideia de solução a partir da perspectiva do usuário. É composta pela definição do  diagrama de personas, histórias de usuários, requisitos funcionais e não funcionais além das restrições do projeto.
-
-Apresente uma visão geral do que será abordado nesta parte do documento, enumerando as técnicas e/ou ferramentas utilizadas para realizar a especificações do projeto
+Esta seção detalha a estrutura técnica e funcional do **RemédioJá**, um assistente móvel desenvolvido em React Native para otimizar a adesão de medicamentos de idosos, em conformidade com a **ODS 3 (Saúde e Bem-Estar)**. A definição do problema parte da dificuldade de autogerenciamento de polifarmácia na terceira idade e da ansiedade de cuidadores, propondo como solução uma interface intuitiva com monitoramento remoto e alertas persistentes. Para fundamentar esta especificação, utilizamos o mapeamento de **Personas** e a técnica de **Histórias de Usuários** para garantir que o desenvolvimento seja centrado no usuário, além de elencar **Requisitos Funcionais (RF), Não Funcionais (RNF)** e as **Restrições** que orientam o uso de **SQLite, JSONServer** e APIs externas. Toda a organização do backlog e a priorização das entregas seguem a metodologia ágil **Scrum**, assegurando a rastreabilidade entre as necessidades dos stakeholders e a implementação técnica da equipe.
 
 ## Personas
 
@@ -68,21 +64,17 @@ Apresente uma visão geral do que será abordado nesta parte do documento, enume
 
 ## Histórias de Usuários
 
-Com base na análise das personas forma identificadas as seguintes histórias de usuários:
+Com base na análise das personas foram identificadas as seguintes histórias de usuários:
 
 |EU COMO... `PERSONA`| QUERO/PRECISO ... `FUNCIONALIDADE` |PARA ... `MOTIVO/VALOR`                 |
 |--------------------|------------------------------------|----------------------------------------|
-|Usuário do sistema  | Registrar minhas tarefas           | Não esquecer de fazê-las               |
-|Administrador       | Alterar permissões                 | Permitir que possam administrar contas |
-
-Apresente aqui as histórias de usuário que são relevantes para o projeto de sua solução. As Histórias de Usuário consistem em uma ferramenta poderosa para a compreensão e elicitação dos requisitos funcionais e não funcionais da sua aplicação. Se possível, agrupe as histórias de usuário por contexto, para facilitar consultas recorrentes à essa parte do documento.
-
-> **Links Úteis**:
-> - [Histórias de usuários com exemplos e template](https://www.atlassian.com/br/agile/project-management/user-stories)
-> - [Como escrever boas histórias de usuário (User Stories)](https://medium.com/vertice/como-escrever-boas-users-stories-hist%C3%B3rias-de-usu%C3%A1rios-b29c75043fac)
-> - [User Stories: requisitos que humanos entendem](https://www.luiztools.com.br/post/user-stories-descricao-de-requisitos-que-humanos-entendem/)
-> - [Histórias de Usuários: mais exemplos](https://www.reqview.com/doc/user-stories-example.html)
-> - [9 Common User Story Mistakes](https://airfocus.com/blog/user-story-mistakes/)
+|Mariana (Cuidadora Familiar)  | Cadastrar minha conta e a da minha mãe no sistema           | Possamos ter perfis vinculados para monitoramento               |
+|Marlene (Usuária Final)       | Receber um alerta visual e sonoro no horário do remédio                 | Eu não precise confiar apenas na minha memória |
+|Valdir (Usuário Final)  | Confirmar a ingestão de um medicamento de forma simples           | O sistema registre que a dose foi tomada com sucesso               |
+|Ricardo (Cuidador Profissional)       | Registrar observações/intercorrências sobre uma dose (ex: vômito)                 | O médico e a família saibam por que o remédio não foi absorvido |
+|Dr. Arnaldo (Médico Geriatra)       | Visualizar um gráfico de adesão mensal do paciente                 | Eu possa tomar decisões clínicas baseadas em dados reais |
+|Mariana (Cuidadora Familiar)       | Consultar farmácias próximas e preços via API externa                 | Eu possa repor o estoque de medicamentos de forma rápida e econômica |
+|Desenvolvedor  | Persistir os dados de agendamento localmente via SQLite           | O aplicativo funcione mesmo se o idoso estiver sem internet momentaneamente               |
 
 ## Modelagem do Processo de Negócio 
 
