@@ -139,6 +139,8 @@ Obs.: todas as informações para gerar os indicadores devem estar no diagrama d
 | RNF04 |- Precisão da IA (OCR): Taxa de acerto superior a 90% para receitas impressas.                                                      | Alta      |
 | RNF05 |- Autoinicialização: O app deve reativar os alarmes automaticamente se o telemóvel for reiniciado.                                  | Média     |
 | RNF06 |- Sincronização em Tempo Real: Alterações feitas pelo cuidador devem refletir no telemóvel do idoso em poucos segundos.             | Média     |
+| RNF07 |- Todas as ações críticas (ex.: alteração de medicação, envio de SOS) devem registrar logs seguros para fins de auditoria.          | Alta      |
+| RNF08 |- A taxa de falha de disparo de alarmes deve ser inferior a 0,1%                                                                    | Alta      |
   
  ### 3. Restrições do Projeto (RE)
 
