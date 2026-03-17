@@ -6,6 +6,8 @@ Esta seção detalha a estrutura técnica e funcional do **RemédioJá**, um ass
 
 **1. Dona Marlene (Usuária Final)**
 
+<img src="img/donamarlene.jpeg" width="150" height="150" alt="Dona Marlene">
+
 - **Perfil:** 74 anos, aposentada, reside sozinha em Belo Horizonte.
 
 - **Contexto:** Possui hipertensão e diabetes leve. É ativa, mas se sente sobrecarregada com a quantidade de comprimidos em horários diferentes.
@@ -17,6 +19,8 @@ Esta seção detalha a estrutura técnica e funcional do **RemédioJá**, um ass
 <hr>
 
 **2. Sr. Valdir (Usuário Final)**
+
+<img src="img/srvaldir.jpeg" width="150" height="150" alt="Sr. Valdir">
 
 - **Perfil:** 82 anos, ex-ferroviário, mora com o filho e a nora.
 
@@ -30,6 +34,8 @@ Esta seção detalha a estrutura técnica e funcional do **RemédioJá**, um ass
 
 **3. Mariana (Cuidadora Familiar)**
 
+<img src="img/mariana.jpeg" width="150" height="150" alt="Mariana">
+
 - **Perfil:** 45 anos, arquiteta, filha da Dona Marlene.
 
 - **Contexto:** Rotina de trabalho intensa e viagens frequentes. Gerencia a saúde da mãe à distância.
@@ -42,6 +48,8 @@ Esta seção detalha a estrutura técnica e funcional do **RemédioJá**, um ass
 
 **4. Ricardo (Cuidador Profissional)**
 
+<img src="img/ricardo.jpeg" width="150" height="150" alt="Ricardo">
+
 - **Perfil:** 38 anos, técnico de enfermagem, cuidador do Sr. Valdir.
 
 - **Contexto:** Atende em turnos de 12/36h. Precisa passar a responsabilidade para o próximo cuidador ou para a família com precisão.
@@ -53,6 +61,8 @@ Esta seção detalha a estrutura técnica e funcional do **RemédioJá**, um ass
 <hr>
 
 **5. Dr. Arnaldo (Médico Geriatra)**
+
+<img src="img/drarnaldo.jpeg" width="150" height="150" alt="Dr. Arnaldo">
 
 - **Perfil:** 55 anos, médico assistente de Marlene e Valdir.
 
@@ -80,23 +90,35 @@ Com base na análise das personas foram identificadas as seguintes histórias de
 
 ### Análise da Situação Atual
 
-Apresente aqui os problemas existentes que viabilizam sua proposta. Apresente o modelo do sistema como ele funciona hoje. Caso sua proposta seja inovadora e não existam processos claramente definidos, apresente como as tarefas que o seu sistema pretende implementar são executadas atualmente, mesmo que não se utilize tecnologia computacional. 
+Atualmente, o controle de medicação para idosos no Brasil baseia-se majoritariamente em métodos analógicos, como o uso de cadernos, caixas organizadoras manuais ou a dependência exclusiva da memória do próprio paciente ou de familiares. Esse cenário é suscetível a falhas críticas, como a ingestão de doses duplicadas, esquecimentos ou erros de dosagem, o que compromete diretamente a saúde e o bem-estar (ODS 3). A falta de um registro digital centralizado dificulta o acompanhamento por médicos e cuidadores, gerando lacunas na continuidade do tratamento.
 
 ### Descrição Geral da Proposta
 
-Apresente aqui uma descrição da sua proposta abordando seus limites e suas ligações com as estratégias e objetivos do negócio. Apresente aqui as oportunidades de melhorias.
+O **RemédioJá** propõe a digitalização e automação desse fluxo. A solução foca na interface entre o cuidador/idoso e a gestão de horários, utilizando notificações em tempo real e persistência de dados híbrida (SQLite para uso offline e NoSQL para sincronização em nuvem). Os limites do projeto englobam o cadastro do remédio até a confirmação da ingestão, permitindo que as oportunidades de melhoria se concentrem na precisão dos horários, visibilidade remota para o médico e redução do erro humano através de uma interface de alta legibilidade.
 
-### Processo 1 – NOME DO PROCESSO
+### Processo 1 – Cadastro e Agendamento de Medicamentos
 
-Apresente aqui o nome e as oportunidades de melhorias para o processo 1. Em seguida, apresente o modelo do processo 1, descrito no padrão BPMN. 
+Este processo descreve o fluxo inicial onde o usuário (Idoso ou Cuidador) insere os dados da prescrição no aplicativo para que o sistema assuma a responsabilidade pelos alertas.
 
-![Processo 1](img/02-bpmn-proc1.png)
+**Oportunidades de Melhoria:**
 
-### Processo 2 – NOME DO PROCESSO
+- **Automação de Alertas:** Eliminação da configuração manual de alarmes externos no celular.
+- **Integridade de Dados:** Armazenamento local (SQLite) garantindo que o agendamento funcione mesmo sem conectividade.
+- **Validação:** Conferência de dados de dosagem antes da confirmação final.
 
-Apresente aqui o nome e as oportunidades de melhorias para o processo 2. Em seguida, apresente o modelo do processo 2, descrito no padrão BPMN.
+![Processo 1](img/processo1_bpmn.png)
 
-![Processo 2](img/02-bpmn-proc2.png)
+### Processo 2 – Registro de Ingestão e Monitoramento de Adesão
+
+Este processo trata da interação crítica entre o usuário final e o aplicativo no momento exato da tomada do medicamento, bem como a subsequente persistência dos dados e geração de inteligência para o médico.
+
+**Oportunidades de Melhoria:**
+
+- **Decisão Ágil:** Interface simplificada com gatilhos claros para confirmação ou adiamento da dose.
+- **Persistência Offline:** O uso do CRUD pessoal no SQLite garante que o registro de "Dose Tomada" seja salvo instantaneamente, mesmo em áreas sem conectividade.
+- **Visão Clínica:** O monitoramento contínuo alimenta um dashboard específico para o médico, substituindo o relato subjetivo por dados concretos de adesão.
+
+![Processo 2](img/processo2_bpmn.png)
 
 ## Indicadores de Desempenho
 
