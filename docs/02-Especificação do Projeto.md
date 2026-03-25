@@ -177,15 +177,95 @@ Obs.: todas as informações para gerar os indicadores devem estar no diagrama d
 ## Diagrama de Casos de Uso
 
 O diagrama de casos de uso é o próximo passo após a elicitação de requisitos, que utiliza um modelo gráfico e uma tabela com as descrições sucintas dos casos de uso e dos atores. Ele contempla a fronteira do sistema e o detalhamento dos requisitos funcionais com a indicação dos atores, casos de uso e seus relacionamentos. 
+```mermaid
+flowchart LR
 
-As referências abaixo irão auxiliá-lo na geração do artefato “Diagrama de Casos de Uso”.
+%% =========================
+%% ATORES
+%% =========================
+Idoso((Idoso))
+Cuidador((Cuidador/Familiar))
+Medico((Médico))
+SistemaOCR((Sistema OCR/API))
 
-> **Links Úteis**:
-> - [Criando Casos de Uso](https://www.ibm.com/docs/pt-br/elm/6.0?topic=requirements-creating-use-cases)
-> - [Como Criar Diagrama de Caso de Uso: Tutorial Passo a Passo](https://gitmind.com/pt/fazer-diagrama-de-caso-uso.html/)
-> - [Lucidchart](https://www.lucidchart.com/)
-> - [Astah](https://astah.net/)
-> - [Diagrams](https://app.diagrams.net/)
+%% =========================
+%% FRONTEIRA DO SISTEMA
+%% =========================
+subgraph Sistema [RemédioJá]
+
+    %% --- AUTENTICAÇÃO E VÍNCULO ---
+    UC1[RF-01 Cadastrar Idoso]
+    UC2[RF-02 Cadastrar Cuidador]
+    UC3[RF-03 Vincular Contas]
+
+    %% --- ENTRADA DE DADOS ---
+    UC4[RF-05 Escanear Receita]
+    UC5[RF-06 Agendamento Manual]
+    UC6[RF-08 Validar Dados]
+
+    %% --- GESTÃO DE MEDICAÇÃO ---
+    UC7[Gerar Cronograma]
+    UC8[RF-09 Emitir Alertas]
+    UC9[RF-10 Confirmar Ingestão]
+    UC10[Registrar Intercorrência]
+
+    %% --- MONITORAMENTO ---
+    UC11[RF-11 Notificar Falha]
+    UC12[Monitorar Adesão]
+    UC13[RF-15 Gerar Relatório]
+
+    %% --- SUPORTE ---
+    UC14[RF-12 Gerenciar Estoque]
+    UC15[RF-13 Botão SOS]
+
+end
+
+%% =========================
+%% RELAÇÕES DOS ATORES
+%% =========================
+
+%% Idoso
+Idoso --> UC1
+Idoso --> UC4
+Idoso --> UC5
+Idoso --> UC8
+Idoso --> UC9
+Idoso --> UC10
+Idoso --> UC14
+Idoso --> UC15
+
+%% Cuidador
+Cuidador --> UC2
+Cuidador --> UC3
+Cuidador --> UC5
+Cuidador --> UC12
+Cuidador --> UC11
+Cuidador --> UC14
+
+%% Médico
+Medico --> UC12
+Medico --> UC13
+
+%% Sistema externo
+SistemaOCR --> UC4
+
+%% =========================
+%% RELAÇÕES UML (SIMULADAS)
+%% =========================
+
+%% INCLUDE (obrigatório)
+UC4 -.->|<<include>>| UC6
+UC5 -.->|<<include>>| UC6
+UC6 -.->|<<include>>| UC7
+UC12 -.->|<<include>>| UC13
+
+%% EXTEND (opcional)
+UC9 -.->|<<extend>>| UC10
+UC8 -.->|<<extend>>| UC11
+
+```
+
+
 
 # Matriz de Rastreabilidade
 
