@@ -1,24 +1,33 @@
 
 # Projeto de Interface
 
-<span style="color:red">Pré-requisitos: <a href="2-Especificação do Projeto.md"> Documentação de Especificação</a></span>
+O projeto de interface do **RemédioJá** foi concebido sob a ótica do **Design Inclusivo**, priorizando a redução da carga cognitiva para os usuários idosos e a agilidade na leitura de dados para cuidadores e médicos.
 
-Visão geral da interação do usuário pelas telas do sistema e protótipo interativo das telas com as funcionalidades que fazem parte do sistema (wireframes).
+A paleta de cores foi reestruturada para garantir legibilidade e feedback imediato. O plano de fundo da aplicação utiliza o tom **#dadde0 (Cinza claro)**, proporcionando uma base neutra que reduz o ofuscamento visual, enquanto os textos e botões principais utilizam a cor **#004080 (Azul escuro)** para assegurar um alto índice de contraste, atendendo ao **RNF01**. Para facilitar a navegação das personas Marlene e Valdir, o sistema adota cores universais para estados de ação: **#3eed47 (Verde vibrante)** para confirmações de sucesso, **#f5fc19 (Amarelo vibrante)** para avisos e **#fc1919 (Vermelho vibrante)** para funções de erro ou cancelamento. A tipografia mantém o tamanho mínimo de **18pt** e as áreas de interação respeitam o padrão de acessibilidade de no mínimo **44x44px**, garantindo a operabilidade para usuários com baixa destreza motora. As telas são desenvolvidas em **React Native**, assegurando a consistência visual e funcional entre plataformas Android e iOS **(RE01)**.
 
- Apresente as principais interfaces da plataforma. Discuta como ela foi elaborada de forma a atender os requisitos funcionais, não funcionais e histórias de usuário abordados nas <a href="2-Especificação do Projeto.md"> Documentação de Especificação</a>.
+- **Logo do aplicativo RemédioJá:**
+
+<div align="left">
+  <img src="img/logo-remedioja.png" alt="Logo principal aplicativo" width="200" height="200" style="object-fit: cover;">
+</div>
 
 ## Diagrama de Fluxo
 
-O diagrama apresenta o estudo do fluxo de interação do usuário com o sistema interativo e  muitas vezes sem a necessidade do desenho do design das telas da interface. Isso permite que o design das interações seja bem planejado e gere impacto na qualidade no design do wireframe interativo que será desenvolvido logo em seguida.
+- **Fluxo 1: Recebimento e Confirmação de Dose**
 
-O diagrama de fluxo pode ser desenvolvido com “boxes” que possuem internamente a indicação dos principais elementos de interface - tais como menus e acessos - e funcionalidades, tais como editar, pesquisar, filtrar, configurar - e a conexão entre esses boxes a partir do processo de interação. Você pode ver mais explicações e exemplos https://www.lucidchart.com/blog/how-to-make-a-user-flow-diagram.
+Este fluxo ilustra a jornada da Dona Marlene desde o disparo do alarme até o feedback enviado à sua filha, Mariana.
 
-![Exemplo de Diagrama de Fluxo](img/diagramafluxo2.jpg)
+<div align="left">
+  <img src="img/fluxo1-user-doses.png" alt="Exemplo de Diagrama de Fluxo">
+</div>
 
-As referências abaixo irão auxiliá-lo na geração do artefato “Diagramas de Fluxo”.
+- **Fluxo 2: Vinculação de Contas (Idoso + Cuidador)**
 
-> **Links Úteis**:
-> - [Fluxograma online: seis sites para fazer gráfico sem instalar nada | Produtividade | TechTudo](https://www.techtudo.com.br/listas/2019/03/fluxograma-online-seis-sites-para-fazer-grafico-sem-instalar-nada.ghtml)
+Este fluxo detalha como a Mariana (Cuidadora) conecta seu perfil ao do Sr. Valdir (Idoso) utilizando o QR Code (RF-03).
+
+<div align="left">
+  <img src="img/fluxo2-vincular-contas.png" alt="Exemplo de Diagrama de Fluxo">
+</div>
 
 ## Wireframes
 
