@@ -16,6 +16,14 @@ Dessa forma, o método ágil contribui para tornar o processo de desenvolvimento
 Os artefatos do projeto são desenvolvidos a partir de diversas plataformas e a relação dos ambientes com seu respectivo propósito deverá ser apresentada em uma tabela que especifica que detalha Ambiente, Plataforma e Link de Acesso. 
 Nota: Vide documento modelo do estudo de caso "Portal de Notícias" e defina também os ambientes e frameworks que serão utilizados no desenvolvimento de aplicações móveis.
 
+| Ambiente | Plataforma | Link de Acesso |
+|------|--------------------|----|
+| Repositório do projeto e código fonte | Github | [Repositório](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-1-e3-proj-mov-t5-remedioja.git) | 
+| Framework | React Native | [Framework](https://reactnative.dev/) |
+| Canal de reuniões | Discord | [Canal](https://discord.gg/xtuJNGhw) |
+| Ambiente de Desenvolvimento | Visual Studio | [Visual Studio](https://visualstudio.microsoft.com/pt-br/vs/) |
+| Gerenciamento do Projeto | Teams Planner | [Quadro Kanban](https://teams.microsoft.com/l/entity/com.microsoft.teamspace.tab.planner/mytasks?tenantId=14cbd5a7-ec94-46ba-b314-cc0fc972a161&webUrl=https%3A%2F%2Ftasks.teams.microsoft.com%2Fteamsui%2FpersonalApp%2Falltasklists&context=%7B%22subEntityId%22%3A%22%2Fv1%2Fplan%2FEVrGAwE3s0qQcpecSNjw9mQAE7FV%22%7D) |
+
 ## Controle de Versão
 
 A ferramenta de controle de versão adotada no projeto foi o
