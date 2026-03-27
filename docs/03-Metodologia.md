@@ -1,9 +1,15 @@
 
 # Metodologia
 
-<span style="color:red">Pré-requisitos: <a href="2-Especificação do Projeto.md"> Documentação de Especificação</a></span>
+A metodologia adotada para o desenvolvimento desse projeto foi o Scrum, uma abordagem ágil que organiza o trabalho em ciclos curtos chamados sprints. Esse método permite dividir o desenvolvimento em etapas menores, facilitando o planejamento, a execução e o acompanhamento das tarefas ao longo do projeto. Nesse contexto, a metodologia promove reuniões, que têm como objetivo:
 
-Descreva aqui a metodologia de trabalho do grupo para atacar o problema. Definições sobre os ambiente de trabalho utilizados pela  equipe para desenvolver o projeto. Abrange a relação de ambientes utilizados, a estrutura para gestão do código fonte, além da definição do processo e ferramenta através dos quais a equipe se organiza (Gestão de Times).
+- Identificar problemas e obstáculos;
+
+- Atualizar o progresso e o andamento do projeto;
+
+- Planejar os próximos passos de maneira colaborativa.
+
+Dessa forma, o método ágil contribui para tornar o processo de desenvolvimento mais eficiente, além de favorecer a qualidade do produto final e a satisfação da equipe envolvida.
 
 ## Relação de Ambientes de Trabalho
 
