@@ -6,6 +6,8 @@ Esta seção detalha a estrutura técnica e funcional do **RemédioJá**, um ass
 
 **1. Dona Marlene (Usuária Final)**
 
+<img src="img/donamarlene.jpeg" width="150" height="150" alt="Dona Marlene">
+
 - **Perfil:** 74 anos, aposentada, reside sozinha em Belo Horizonte.
 
 - **Contexto:** Possui hipertensão e diabetes leve. É ativa, mas se sente sobrecarregada com a quantidade de comprimidos em horários diferentes.
@@ -17,6 +19,8 @@ Esta seção detalha a estrutura técnica e funcional do **RemédioJá**, um ass
 <hr>
 
 **2. Sr. Valdir (Usuário Final)**
+
+<img src="img/srvaldir.jpeg" width="150" height="150" alt="Sr. Valdir">
 
 - **Perfil:** 82 anos, ex-ferroviário, mora com o filho e a nora.
 
@@ -30,6 +34,8 @@ Esta seção detalha a estrutura técnica e funcional do **RemédioJá**, um ass
 
 **3. Mariana (Cuidadora Familiar)**
 
+<img src="img/mariana.jpeg" width="150" height="150" alt="Mariana">
+
 - **Perfil:** 45 anos, arquiteta, filha da Dona Marlene.
 
 - **Contexto:** Rotina de trabalho intensa e viagens frequentes. Gerencia a saúde da mãe à distância.
@@ -42,6 +48,8 @@ Esta seção detalha a estrutura técnica e funcional do **RemédioJá**, um ass
 
 **4. Ricardo (Cuidador Profissional)**
 
+<img src="img/ricardo.jpeg" width="150" height="150" alt="Ricardo">
+
 - **Perfil:** 38 anos, técnico de enfermagem, cuidador do Sr. Valdir.
 
 - **Contexto:** Atende em turnos de 12/36h. Precisa passar a responsabilidade para o próximo cuidador ou para a família com precisão.
@@ -53,6 +61,8 @@ Esta seção detalha a estrutura técnica e funcional do **RemédioJá**, um ass
 <hr>
 
 **5. Dr. Arnaldo (Médico Geriatra)**
+
+<img src="img/drarnaldo.jpeg" width="150" height="150" alt="Dr. Arnaldo">
 
 - **Perfil:** 55 anos, médico assistente de Marlene e Valdir.
 
@@ -80,23 +90,35 @@ Com base na análise das personas foram identificadas as seguintes histórias de
 
 ### Análise da Situação Atual
 
-Apresente aqui os problemas existentes que viabilizam sua proposta. Apresente o modelo do sistema como ele funciona hoje. Caso sua proposta seja inovadora e não existam processos claramente definidos, apresente como as tarefas que o seu sistema pretende implementar são executadas atualmente, mesmo que não se utilize tecnologia computacional. 
+Atualmente, o controle de medicação para idosos no Brasil baseia-se majoritariamente em métodos analógicos, como o uso de cadernos, caixas organizadoras manuais ou a dependência exclusiva da memória do próprio paciente ou de familiares. Esse cenário é suscetível a falhas críticas, como a ingestão de doses duplicadas, esquecimentos ou erros de dosagem, o que compromete diretamente a saúde e o bem-estar (ODS 3). A falta de um registro digital centralizado dificulta o acompanhamento por médicos e cuidadores, gerando lacunas na continuidade do tratamento.
 
 ### Descrição Geral da Proposta
 
-Apresente aqui uma descrição da sua proposta abordando seus limites e suas ligações com as estratégias e objetivos do negócio. Apresente aqui as oportunidades de melhorias.
+O **RemédioJá** propõe a digitalização e automação desse fluxo. A solução foca na interface entre o cuidador/idoso e a gestão de horários, utilizando notificações em tempo real e persistência de dados híbrida (SQLite para uso offline e NoSQL para sincronização em nuvem). Os limites do projeto englobam o cadastro do remédio até a confirmação da ingestão, permitindo que as oportunidades de melhoria se concentrem na precisão dos horários, visibilidade remota para o médico e redução do erro humano através de uma interface de alta legibilidade.
 
-### Processo 1 – NOME DO PROCESSO
+### Processo 1 – Cadastro e Agendamento de Medicamentos
 
-Apresente aqui o nome e as oportunidades de melhorias para o processo 1. Em seguida, apresente o modelo do processo 1, descrito no padrão BPMN. 
+Este processo descreve o fluxo inicial onde o usuário (Idoso ou Cuidador) insere os dados da prescrição no aplicativo para que o sistema assuma a responsabilidade pelos alertas.
 
-![Processo 1](img/02-bpmn-proc1.png)
+**Oportunidades de Melhoria:**
 
-### Processo 2 – NOME DO PROCESSO
+- **Automação de Alertas:** Eliminação da configuração manual de alarmes externos no celular.
+- **Integridade de Dados:** Armazenamento local (SQLite) garantindo que o agendamento funcione mesmo sem conectividade.
+- **Validação:** Conferência de dados de dosagem antes da confirmação final.
 
-Apresente aqui o nome e as oportunidades de melhorias para o processo 2. Em seguida, apresente o modelo do processo 2, descrito no padrão BPMN.
+![Processo 1](img/processo1_bpmn.png)
 
-![Processo 2](img/02-bpmn-proc2.png)
+### Processo 2 – Registro de Ingestão e Monitoramento de Adesão
+
+Este processo trata da interação crítica entre o usuário final e o aplicativo no momento exato da tomada do medicamento, bem como a subsequente persistência dos dados e geração de inteligência para o médico.
+
+**Oportunidades de Melhoria:**
+
+- **Decisão Ágil:** Interface simplificada com gatilhos claros para confirmação ou adiamento da dose.
+- **Persistência Offline:** O uso do CRUD pessoal no SQLite garante que o registro de "Dose Tomada" seja salvo instantaneamente, mesmo em áreas sem conectividade.
+- **Visão Clínica:** O monitoramento contínuo alimenta um dashboard específico para o médico, substituindo o relato subjetivo por dados concretos de adesão.
+
+![Processo 2](img/processo2_bpmn.png)
 
 ## Indicadores de Desempenho
 
@@ -155,15 +177,95 @@ Obs.: todas as informações para gerar os indicadores devem estar no diagrama d
 ## Diagrama de Casos de Uso
 
 O diagrama de casos de uso é o próximo passo após a elicitação de requisitos, que utiliza um modelo gráfico e uma tabela com as descrições sucintas dos casos de uso e dos atores. Ele contempla a fronteira do sistema e o detalhamento dos requisitos funcionais com a indicação dos atores, casos de uso e seus relacionamentos. 
+```mermaid
+flowchart LR
 
-As referências abaixo irão auxiliá-lo na geração do artefato “Diagrama de Casos de Uso”.
+%% =========================
+%% ATORES
+%% =========================
+Idoso((Idoso))
+Cuidador((Cuidador/Familiar))
+Medico((Médico))
+SistemaOCR((Sistema OCR/API))
 
-> **Links Úteis**:
-> - [Criando Casos de Uso](https://www.ibm.com/docs/pt-br/elm/6.0?topic=requirements-creating-use-cases)
-> - [Como Criar Diagrama de Caso de Uso: Tutorial Passo a Passo](https://gitmind.com/pt/fazer-diagrama-de-caso-uso.html/)
-> - [Lucidchart](https://www.lucidchart.com/)
-> - [Astah](https://astah.net/)
-> - [Diagrams](https://app.diagrams.net/)
+%% =========================
+%% FRONTEIRA DO SISTEMA
+%% =========================
+subgraph Sistema [RemédioJá]
+
+    %% --- AUTENTICAÇÃO E VÍNCULO ---
+    UC1[RF-01 Cadastrar Idoso]
+    UC2[RF-02 Cadastrar Cuidador]
+    UC3[RF-03 Vincular Contas]
+
+    %% --- ENTRADA DE DADOS ---
+    UC4[RF-05 Escanear Receita]
+    UC5[RF-06 Agendamento Manual]
+    UC6[RF-08 Validar Dados]
+
+    %% --- GESTÃO DE MEDICAÇÃO ---
+    UC7[Gerar Cronograma]
+    UC8[RF-09 Emitir Alertas]
+    UC9[RF-10 Confirmar Ingestão]
+    UC10[Registrar Intercorrência]
+
+    %% --- MONITORAMENTO ---
+    UC11[RF-11 Notificar Falha]
+    UC12[Monitorar Adesão]
+    UC13[RF-15 Gerar Relatório]
+
+    %% --- SUPORTE ---
+    UC14[RF-12 Gerenciar Estoque]
+    UC15[RF-13 Botão SOS]
+
+end
+
+%% =========================
+%% RELAÇÕES DOS ATORES
+%% =========================
+
+%% Idoso
+Idoso --> UC1
+Idoso --> UC4
+Idoso --> UC5
+Idoso --> UC8
+Idoso --> UC9
+Idoso --> UC10
+Idoso --> UC14
+Idoso --> UC15
+
+%% Cuidador
+Cuidador --> UC2
+Cuidador --> UC3
+Cuidador --> UC5
+Cuidador --> UC12
+Cuidador --> UC11
+Cuidador --> UC14
+
+%% Médico
+Medico --> UC12
+Medico --> UC13
+
+%% Sistema externo
+SistemaOCR --> UC4
+
+%% =========================
+%% RELAÇÕES UML (SIMULADAS)
+%% =========================
+
+%% INCLUDE (obrigatório)
+UC4 -.->|<<include>>| UC6
+UC5 -.->|<<include>>| UC6
+UC6 -.->|<<include>>| UC7
+UC12 -.->|<<include>>| UC13
+
+%% EXTEND (opcional)
+UC9 -.->|<<extend>>| UC10
+UC8 -.->|<<extend>>| UC11
+
+```
+
+
 
 # Matriz de Rastreabilidade
 

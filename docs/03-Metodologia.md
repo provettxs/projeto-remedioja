@@ -43,45 +43,44 @@ Discuta como a configuração do projeto foi feita na ferramenta de versionament
 
 ## Gerenciamento de Projeto
 
+A equipe utiliza metodologias ágeis, tendo escolhido o Scrum como base para a definição do processo de desenvolvimento, visando entregas incrementais e foco total nas necessidades das personas mapeadas (como a Dona Marlene e o Sr. Valdir).
+
 ### Divisão de Papéis
 
-Apresente a divisão de papéis entre os membros do grupo.
+A organização dos membros e suas respectivas funções foi estabelecida para garantir a cobertura de todas as frentes do projeto:
 
-Exemplificação: A equipe utiliza metodologias ágeis, tendo escolhido o Scrum como base para definição do processo de desenvolvimento. A equipe está organizada da seguinte maneira:
-- Scrum Master: Felipe Domingos;
-- Product Owner: Rommel Carneiro;
-- Equipe de Desenvolvimento: Pedro Penna, Pedro Ivo, Rodrigo Richard;
-- Equipe de Design: Simone Nogueira.
+Scrum Master: Leandro Amélio da Silva (Responsável pela facilitação dos ritos, remoção de impedimentos e organização da documentação).
 
-> **Links Úteis**:
-> - [11 Passos Essenciais para Implantar Scrum no seu Projeto](https://mindmaster.com.br/scrum-11-passos/)
-> - [Scrum em 9 minutos](https://www.youtube.com/watch?v=XfvQWnRgxG0)
-> - [Os papéis do Scrum e a verdade sobre cargos nessa técnica](https://www.atlassian.com/br/agile/scrum/roles)
+Product Owner: Higor Henrique Pereira Zanhe (Responsável pela priorização do backlog e garantia do valor de negócio para idosos e cuidadores).
+
+Equipe de Desenvolvimento: Enzo, Gabriel, Higor, Leandro e Lucas (Responsáveis pela implementação do código em React Native, integração com SQLite e APIs de OCR).
+
+Equipe de Design/Qualidade: Gabriel (Responsável pelo design de interface acessível e testes de usabilidade).
 
 ### Processo
 
-Coloque  informações sobre detalhes da implementação do Scrum seguido pelo grupo. O grupo deverá fazer uso do recurso de gerenciamento de projeto oferecido pelo GitHub, que permite acompanhar o andamento do projeto, a execução das tarefas e o status de desenvolvimento da solução.
- 
-> **Links Úteis**:
-> - [Planejamento e Gestáo Ágil de Projetos](https://pucminas.instructure.com/courses/87878/pages/unidade-2-tema-2-utilizacao-de-ferramentas-para-controle-de-versoes-de-software)
-> - [Sobre quadros de projeto](https://docs.github.com/pt/issues/organizing-your-work-with-project-boards/managing-project-boards/about-project-boards)
-> - [Project management, made simple](https://github.com/features/project-management/)
-> - [Sobre quadros de projeto](https://docs.github.com/pt/github/managing-your-work-on-github/about-project-boards)
-> - [Como criar Backlogs no Github](https://www.youtube.com/watch?v=RXEy6CFu9Hk)
-> - [Tutorial Slack](https://slack.com/intl/en-br/)
+Para a gestão das tarefas e organização das entregas, a equipe utiliza o Microsoft Planner. O quadro foi estruturado seguindo as fases do ciclo de vida do projeto (Inicialização, Planejamento, Execução, Monitoramento e Fechamento), permitindo a rastreabilidade entre a documentação acadêmica e o desenvolvimento técnico dos CRUDs em React Native.
 
+<img width="1862" height="986" alt="Captura de tela 2026-03-24 201654" src="https://github.com/user-attachments/assets/651f0ed3-672e-4082-b19d-8a1da168ddf8" /><br>
+
+
+As tarefas estão divididas em Buckets para facilitar o foco:
+
+Inicialização: Focada na entrega dos documentos estruturais (Metodologia, Arquitetura, Gerenciamento).
+
+Planejamento: Definição de escopo e critérios de aceitação.
+
+Execução: Desenvolvimento técnico (CRUD de Medicamentos, Alarmes, Notificações).
+
+Monitoramento/Controle: Relatórios de status e avaliações de desempenho.
 ### Ferramentas
 
-As ferramentas empregadas no projeto são:
+As ferramentas empregadas no projeto foram selecionadas pela facilidade de colaboração remota e integração técnica:
 
-- Editor de código.
-- Ferramentas de comunicação
-- Ferramentas de desenho de tela (_wireframing_)
-
-O editor de código foi escolhido porque ele possui uma integração com o sistema de versão. As ferramentas de comunicação utilizadas possuem integração semelhante e por isso foram selecionadas. Por fim, para criar diagramas utilizamos essa ferramenta por melhor captar as necessidades da nossa solução.
-
-Liste quais ferramentas foram empregadas no desenvolvimento do projeto, justificando a escolha delas, sempre que possível.
- 
-> **Possíveis Ferramentas que auxiliarão no gerenciamento**: 
-> - [Slack](https://slack.com/)
-> - [Github](https://github.com/)
+| Ferramenta | Função | Justificativa|
+|------------|--------|--------------|
+|Microsoft Planner|Gestão de Tarefas|"Utilizado para marcar prazos, responsáveis e status de cada entrega do projeto."|
+|VS Code / EXPO.dev |Editor de Código|Escolhido pela integração nativa com Git e suporte ao desenvolvimento React Native.|
+|GitHub|Controle de Versão|Centraliza o código-fonte e permite o trabalho colaborativo via commits e pull requests.|
+|WhatsApp / Teams|Comunicação|Ferramentas para reuniões de alinhamento e comunicação rápida entre os membros.|
+|Figma / LucidChart|Design e Diagramas|Utilizados para desenhar as telas de alto contraste e modelar o Diagrama de Casos de Uso.|
