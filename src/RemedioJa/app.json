@@ -1,56 +1,42 @@
 {
   "expo": {
-    "name": "RemedioJa",
-    "slug": "RemedioJa",
+    "name": "RemédioJá",
+    "slug": "snack-28f52ed5-e92c-48bd-bc22-a9d603ab628f",
     "version": "1.0.0",
+    "runtimeVersion": {
+      "policy": "sdkVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/022c7acd-27cb-496d-8f37-0e8a587610b0",
+      "fallbackToCacheTimeout": 0
+    },
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
-    "scheme": "remedioja",
-    "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
+    "icon": "./assets/Image/Logo.remedioja.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/Image/Logo.remedioja.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "foregroundImage": "./assets/Image/Logo.remedioja.png",
+        "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false,
-      "package": "com.leandroasilva.RemedioJa"
+      "package": "com.remedioja.app"
     },
-    "web": {
-      "output": "static",
-      "favicon": "./assets/images/favicon.png"
-    },
+    "web": {},
     "plugins": [
-      "expo-router",
-      [
-        "expo-splash-screen",
-        {
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 200,
-          "resizeMode": "contain",
-          "backgroundColor": "#ffffff",
-          "dark": {
-            "backgroundColor": "#000000"
-          }
-        }
-      ]
+      "expo-router"
     ],
-    "experiments": {
-      "typedRoutes": true,
-      "reactCompiler": true
-    },
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "18e64b25-a7a0-411f-84ce-f9c2f93ae4d3"
+        "projectId": "022c7acd-27cb-496d-8f37-0e8a587610b0"
       }
-    },
-    "owner": "leandro_a_silva"
+    }
   }
 }
