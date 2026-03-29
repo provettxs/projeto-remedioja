@@ -1,14 +1,27 @@
 
 # Metodologia
 
-<span style="color:red">Pré-requisitos: <a href="2-Especificação do Projeto.md"> Documentação de Especificação</a></span>
+A metodologia adotada para o desenvolvimento desse projeto foi o Scrum, uma abordagem ágil que organiza o trabalho em ciclos curtos chamados sprints. Esse método permite dividir o desenvolvimento em etapas menores, facilitando o planejamento, a execução e o acompanhamento das tarefas ao longo do projeto. Nesse contexto, a metodologia promove reuniões, que têm como objetivo:
 
-Descreva aqui a metodologia de trabalho do grupo para atacar o problema. Definições sobre os ambiente de trabalho utilizados pela  equipe para desenvolver o projeto. Abrange a relação de ambientes utilizados, a estrutura para gestão do código fonte, além da definição do processo e ferramenta através dos quais a equipe se organiza (Gestão de Times).
+- Identificar problemas e obstáculos;
+
+- Atualizar o progresso e o andamento do projeto;
+
+- Planejar os próximos passos de maneira colaborativa.
+
+Dessa forma, o método ágil contribui para tornar o processo de desenvolvimento mais eficiente, além de favorecer a qualidade do produto final e a satisfação da equipe envolvida.
 
 ## Relação de Ambientes de Trabalho
 
-Os artefatos do projeto são desenvolvidos a partir de diversas plataformas e a relação dos ambientes com seu respectivo propósito deverá ser apresentada em uma tabela que especifica que detalha Ambiente, Plataforma e Link de Acesso. 
-Nota: Vide documento modelo do estudo de caso "Portal de Notícias" e defina também os ambientes e frameworks que serão utilizados no desenvolvimento de aplicações móveis.
+Os artefatos do projeto são desenvolvidos utilizando o React Native como principal framework para a criação da aplicação móvel. Os testes são realizados em dispositivos físicos. A tabela a seguir apresenta os ambientes de desenvolvimento utilizados e suas respectivas plataformas.
+
+| Ambiente | Plataforma | Link de Acesso |
+|------|--------------------|----|
+| Repositório do projeto e código fonte | Github | [Repositório](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-1-e3-proj-mov-t5-remedioja.git) | 
+| Framework | React Native | [Framework](https://reactnative.dev/) |
+| Canal de reuniões | Discord | [Canal](https://discord.gg/xtuJNGhw) |
+| Ambiente de Desenvolvimento | Visual Studio | [Visual Studio](https://visualstudio.microsoft.com/pt-br/vs/) |
+| Gerenciamento do Projeto | Teams Planner | [Quadro Kanban](https://teams.microsoft.com/l/entity/com.microsoft.teamspace.tab.planner/mytasks?tenantId=14cbd5a7-ec94-46ba-b314-cc0fc972a161&webUrl=https%3A%2F%2Ftasks.teams.microsoft.com%2Fteamsui%2FpersonalApp%2Falltasklists&context=%7B%22subEntityId%22%3A%22%2Fv1%2Fplan%2FEVrGAwE3s0qQcpecSNjw9mQAE7FV%22%7D) |
 
 ## Controle de Versão
 
