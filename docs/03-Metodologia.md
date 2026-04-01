@@ -20,7 +20,7 @@ Os artefatos do projeto são desenvolvidos utilizando o React Native como princi
 | Repositório do projeto e código fonte | Github | [Repositório](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-1-e3-proj-mov-t5-remedioja.git) | 
 | Framework | React Native | [Framework](https://reactnative.dev/) |
 | Canal de reuniões | Discord | [Canal](https://discord.gg/xtuJNGhw) |
-| Ambiente de Desenvolvimento | Visual Studio | [Visual Studio](https://visualstudio.microsoft.com/pt-br/vs/) |
+| Ambiente de Desenvolvimento | Expo | [Expo Dev](https://expo.dev) |
 | Gerenciamento do Projeto | Teams Planner | [Quadro Kanban](https://teams.microsoft.com/l/entity/com.microsoft.teamspace.tab.planner/mytasks?tenantId=14cbd5a7-ec94-46ba-b314-cc0fc972a161&webUrl=https%3A%2F%2Ftasks.teams.microsoft.com%2Fteamsui%2FpersonalApp%2Falltasklists&context=%7B%22subEntityId%22%3A%22%2Fv1%2Fplan%2FEVrGAwE3s0qQcpecSNjw9mQAE7FV%22%7D) |
 
 ## Controle de Versão
