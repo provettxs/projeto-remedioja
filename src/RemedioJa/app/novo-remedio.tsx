@@ -1,64 +1,62 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react"; // Adicionado useEffect
 import {
-    Alert,
-    Image,
-    KeyboardAvoidingView,
-    Platform,
-    SafeAreaView,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Alert,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 
-// --- SUA PALETA DE CORES ---
 const Colors = {
-  primary: "#004080", // Azul Profundo (Botão Salvar)
-  success: "#3eed47", // Verde Sucesso (Destaque de campo verificado)
-  border: "#dadde0", // Cinza Neutro (Inputs e Divisores)
-  accent: "#f5fc19", // Amarelo Alerta
-  error: "#fc1919", // Vermelho Urgência (Borda de erro)
-  background: "#F5F7FA", // Fundo Claro
+  primary: "#004080",
+  success: "#3eed47",
+  border: "#dadde0",
+  accent: "#f5fc19",
+  error: "#fc1919",
+  background: "#F5F7FA",
   white: "#FFFFFF",
 };
 
 export default function NewRemedyScreen() {
   const router = useRouter();
-
-  // 1. RECEBER DADOS DO SCAN (useLocalSearchParams)
-  // Estes parâmetros vêm da tela app/scan.tsx
   const params = useLocalSearchParams();
 
-  // 2. ESTADOS DO FORMULÁRIO (Vazios ou preenchidos pelo Scan)
-  const [nome, setNome] = useState((params.nome as string) || "");
-  const [dosagem, setDosagem] = useState((params.dosagem as string) || "");
-  const [frequencia, setFrequencia] = useState(
-    (params.frequencia as string) || "",
-  );
-  const [horario, setHorario] = useState("08:00"); // Valor padrão para exemplo
+  // ESTADOS DO FORMULÁRIO
+  const [nome, setNome] = useState("");
+  const [dosagem, setDosagem] = useState("");
+  const [frequencia, setFrequencia] = useState("");
+  const [horario, setHorario] = useState("08:00");
   const [observacoes, setObservacoes] = useState("");
-  const [imagemReceita, setImagemReceita] = useState(
-    (params.imagemDaReceita as string) || null,
-  );
-
-  // Estados de erro (Uso do Vermelho #fc1919)
+  const [imagemReceita, setImagemReceita] = useState<string | null>(null);
   const [erro, setErro] = useState("");
 
-  // 3. AÇÃO DE SALVAR (C/U do CRUD)
+  // --- CORREÇÃO: SINCRONIZAR PARÂMETROS COM OS CAMPOS ---
+  // Este useEffect garante que toda vez que o Scan enviar novos dados, os campos sejam preenchidos
+  useEffect(() => {
+    if (params.nome) setNome(params.nome as string);
+    if (params.dosagem) setDosagem(params.dosagem as string);
+    if (params.frequencia) setFrequencia(params.frequencia as string);
+    if (params.horario) setHorario(params.horario as string);
+    if (params.imagemDaReceita)
+      setImagemReceita(params.imagemDaReceita as string);
+  }, [params]); // Executa sempre que os parâmetros mudarem
+
   const handleSalvarRemedio = async () => {
-    // Validação Simples (Obrigatoriedade)
     if (!nome || !horario || !frequencia) {
       setErro("Os campos Nome, Horário e Frequência são obrigatórios.");
       return;
     }
 
-    setErro(""); // Limpa erro
+    setErro("");
 
-    // Objeto final a ser salvo (Aqui você enviaria para a API .NET no Azure)
     const remedioData = {
       nome: nome.toUpperCase(),
       dosagem,
@@ -71,22 +69,18 @@ export default function NewRemedyScreen() {
 
     console.log("Salvando no Banco (CRUD):", remedioData);
 
-    Alert.alert(
-      "Sucesso!",
-      "Lembrete de remédio salvo com sucesso.",
-      [{ text: "OK", onPress: () => router.replace("/(tabs)/home") }], // Vai para a Home do usuário
-    );
+    Alert.alert("Sucesso!", "Lembrete de remédio salvo com sucesso.", [
+      { text: "OK", onPress: () => router.replace("/(tabs)/home") },
+    ]);
   };
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Título e Botões na Barra Superior (Azul #004080) */}
       <Stack.Screen
         options={{
           title: params.nome ? "Confirmar Remédio" : "Novo Lembrete",
           headerShown: true,
           headerTintColor: Colors.primary,
-          headerBackTitle: "Voltar",
         }}
       />
 
@@ -98,7 +92,6 @@ export default function NewRemedyScreen() {
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
         >
-          {/* SEÇÃO DA IMAGEM DO SCAN (Opcional) */}
           {imagemReceita && (
             <View style={styles.imagePreview}>
               <Text style={styles.imageLabel}>
@@ -108,13 +101,12 @@ export default function NewRemedyScreen() {
             </View>
           )}
 
-          {/* SEÇÃO DO FORMULÁRIO (VIEW) */}
           <View style={styles.card}>
             <Text style={styles.cardTitle}>Verifique e confirme os dados</Text>
 
             {erro ? <Text style={styles.errorText}>{erro}</Text> : null}
 
-            {/* Input Group: Nome */}
+            {/* Nome do Remédio */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>
                 Nome do Remédio <Text style={{ color: Colors.error }}>*</Text>
@@ -122,40 +114,37 @@ export default function NewRemedyScreen() {
               <View
                 style={[
                   styles.inputWrapper,
-                  { borderColor: params.nome ? Colors.success : Colors.border },
+                  { borderColor: nome ? Colors.success : Colors.border },
                 ]}
               >
                 <TextInput
                   style={styles.input}
                   value={nome}
                   onChangeText={setNome}
-                  placeholder="Ex: Dipirona 500mg"
-                  placeholderTextColor="#BBB"
+                  placeholder="Ex: Dipirona"
                 />
-                {params.nome && (
+                {nome.length > 2 && (
                   <Ionicons
                     name="checkmark-circle"
                     size={20}
                     color={Colors.success}
-                    style={styles.inputIcon}
                   />
                 )}
               </View>
             </View>
 
-            {/* Input Group: Dosagem */}
+            {/* Dosagem */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Dosagem (opcional)</Text>
               <TextInput
                 style={[styles.input, styles.simpleInput]}
                 value={dosagem}
                 onChangeText={setDosagem}
-                placeholder="Ex: 1 comprimido, 5ml"
-                placeholderTextColor="#BBB"
+                placeholder="Ex: 20mg, 1 comprimido"
               />
             </View>
 
-            {/* Input Group: Horário (Coração do Lembrete) */}
+            {/* Horário */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>
                 Primeiro Horário do Dia{" "}
@@ -166,11 +155,10 @@ export default function NewRemedyScreen() {
                 value={horario}
                 onChangeText={setHorario}
                 placeholder="Ex: 08:00"
-                keyboardType="numbers-and-punctuation"
               />
             </View>
 
-            {/* Input Group: Frequência */}
+            {/* Frequência */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>
                 Repetir a cada... <Text style={{ color: Colors.error }}>*</Text>
@@ -179,26 +167,22 @@ export default function NewRemedyScreen() {
                 style={[styles.input, styles.simpleInput]}
                 value={frequencia}
                 onChangeText={setFrequencia}
-                placeholder="Ex: 8 em 8 horas, 1 vez ao dia"
-                placeholderTextColor="#BBB"
+                placeholder="Ex: AO DIA, 8 em 8 horas"
               />
             </View>
 
-            {/* Input Group: Observações */}
+            {/* Observações */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Observações (opcional)</Text>
               <TextInput
                 style={[styles.input, styles.simpleInput, { height: 80 }]}
                 value={observacoes}
                 onChangeText={setObservacoes}
-                placeholder="Ex: Tomar após o café da manhã"
-                placeholderTextColor="#BBB"
+                placeholder="Ex: Tomar em jejum"
                 multiline
-                numberOfLines={3}
               />
             </View>
 
-            {/* BOTÃO SALVAR (Uso do Azul Profundo #004080) */}
             <TouchableOpacity
               style={styles.saveButton}
               onPress={handleSalvarRemedio}
@@ -216,8 +200,6 @@ export default function NewRemedyScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
   content: { padding: 20 },
-
-  // Preview da Imagem Original
   imagePreview: { marginBottom: 20, alignItems: "center" },
   imageLabel: {
     fontSize: 12,
@@ -230,12 +212,9 @@ const styles = StyleSheet.create({
     height: 120,
     borderRadius: 10,
     resizeMode: "cover",
-    opacity: 0.7,
     borderWidth: 1,
     borderColor: Colors.border,
   },
-
-  // Card do Formulário
   card: {
     backgroundColor: Colors.white,
     borderRadius: 20,
@@ -250,8 +229,6 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     textAlign: "center",
   },
-
-  // Inputs e Feedback de OCR (Uso do Verde #3eed47)
   inputGroup: { marginBottom: 15 },
   label: {
     fontSize: 14,
@@ -274,17 +251,12 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: 12,
   },
-  inputIcon: { marginLeft: 10 },
-
-  // Erros (Uso do Vermelho #fc1919)
   errorText: {
     color: Colors.error,
     fontWeight: "bold",
     textAlign: "center",
     marginBottom: 15,
   },
-
-  // Botão de Salvar (Uso do Azul #004080)
   saveButton: {
     flexDirection: "row",
     backgroundColor: Colors.primary,
@@ -294,7 +266,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 12,
     marginTop: 20,
-    elevation: 3,
   },
   saveButtonText: { color: Colors.white, fontSize: 18, fontWeight: "bold" },
 });

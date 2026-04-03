@@ -1,28 +1,72 @@
+import AsyncStorage from "@react-native-async-storage/async-storage"; // Importação necessária
 import { Stack, useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
-    KeyboardAvoidingView,
-    Platform,
-    SafeAreaView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function LoginScreen() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
+  const handleLogin = async () => {
+    if (!email || !password) {
+      Alert.alert("Atenção", "Por favor, preencha todos os campos.");
+      return;
+    }
+
+    try {
+      // 1. Buscamos a chave que criamos no cadastro (@user_email)
+      const chaveUsuario = `@user_${email.toLowerCase().trim()}`;
+      const dadosJson = await AsyncStorage.getItem(chaveUsuario);
+
+      if (dadosJson !== null) {
+        const usuario = JSON.parse(dadosJson);
+
+        // 2. Comparamos a senha digitada com a senha salva
+        if (usuario.senha === password) {
+          console.log("Login autorizado para:", usuario.nome);
+
+          // 3. Salva uma pequena "sessão" para o app saber quem está logado
+          await AsyncStorage.setItem("@sessao_ativa", dadosJson);
+
+          // 4. Redireciona conforme o tipo de usuário (Idoso ou Cuidador)
+          if (usuario.tipo === "CUIDADOR") {
+            router.replace("/tela-cuidador"); // Ajuste para sua rota real
+          } else {
+            // Redireciona para a home do idoso (aquela que tem o modal de adicionar remédio)
+            router.replace("/TelaIdoso");
+          }
+        } else {
+          Alert.alert("Erro", "Senha incorreta.");
+        }
+      } else {
+        Alert.alert(
+          "Erro",
+          "Usuário não encontrado. Verifique o e-mail ou cadastre-se.",
+        );
+      }
+    } catch (error) {
+      Alert.alert("Erro", "Falha ao acessar os dados.");
+      console.error(error);
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <Stack.Screen
         options={{
           title: "Entrar",
-          headerShown: true,
-          headerTintColor: "#004080",
+          headerShown: false, // Escondi o header para um visual mais limpo
         }}
       />
 
@@ -63,11 +107,7 @@ export default function LoginScreen() {
 
           <TouchableOpacity
             style={styles.loginButton}
-            onPress={() => {
-              router.push("/tabs/home.tsx"); // Simula login bem-sucedido e vai para a Home do usuário
-              // Lógica de autenticação virá aqui no futuro
-              console.log("Login solicitado");
-            }}
+            onPress={handleLogin} // Chama a função de autenticação real
           >
             <Text style={styles.loginButtonText}>ENTRAR NO APP</Text>
           </TouchableOpacity>
@@ -84,6 +124,7 @@ export default function LoginScreen() {
   );
 }
 
+// ... Seus estilos permanecem os mesmos
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F5F7FA" },
   content: { flex: 1, padding: 24, justifyContent: "center" },

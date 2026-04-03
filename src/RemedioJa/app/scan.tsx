@@ -1,256 +1,290 @@
-import { Ionicons } from "@expo/vector-icons"; // Para ícones
+import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { Stack, useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
-    ActivityIndicator,
-    Alert,
-    Image,
-    SafeAreaView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Alert,
+  Dimensions,
+  Image,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-// --- SUA PALETA DE CORES ---
-const Colors = {
-  primary: "#004080", // Azul Profundo
-  success: "#3eed47", // Verde Sucesso
-  border: "#dadde0", // Cinza Neutro
-  accent: "#f5fc19", // Amarelo Alerta
-  error: "#fc1919", // Vermelho Urgência
-  background: "#F5F7FA", // Fundo Claro
+const { width } = Dimensions.get("window");
+
+// --- FUNÇÕES DE EXTRAÇÃO (REGEX) ---
+
+const extrairHorarioTratado = (texto: string): string => {
+  const regex = /\b([01]?\d|2[0-3])[:h]([0-5]\d)?\b/i;
+  const match = texto.match(regex);
+  if (match) {
+    let horas = match[1].padStart(2, "0");
+    let minutos = match[2] ? match[2] : "00";
+    return `${horas}:${minutos}`;
+  }
+  return "08:00";
 };
+
+const extrairDosagem = (texto: string): string => {
+  // Busca padrões como "20 MG", "1 CP", "5ML", "10MG"
+  const regex = /(\d+\s?(MG|ML|G|CP|COMPRIMIDO|JATOS|GOTAS))/i;
+  const match = texto.match(regex);
+  return match ? match[0].toUpperCase() : "";
+};
+
+const extrairFrequencia = (texto: string): string => {
+  // Busca padrões como "12/12H", "8 EM 8 HORAS", "UMA VEZ AO DIA"
+  const regex = /(\d+\s?[\/e]\s?\d+\s?H|DIARIAMENTE|UMA VEZ AO DIA|AO DIA)/i;
+  const match = texto.match(regex);
+  return match ? match[0].toUpperCase() : "";
+};
+
+const extrairNomeRemedioInteligente = (textoBruto: string): string => {
+  const termosParaIgnorar = [
+    "USO ORAL",
+    "USO EXTERNO",
+    "RECEITUARIO",
+    "PACIENTE",
+    "MEDICO",
+    "CRM",
+    "DATA",
+    "ESTADO DE",
+    "PREFEITURA",
+    "CONTÍNUO",
+  ];
+
+  const linhas = textoBruto
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l.length > 3);
+
+  for (const linha of linhas) {
+    const linhaUpper = linha.toUpperCase();
+    const ehCabecalho = termosParaIgnorar.some((termo) =>
+      linhaUpper.includes(termo),
+    );
+
+    if (!ehCabecalho) {
+      // Remove números de lista (ex: "2 - ") e mantém o nome
+      return linhaUpper.replace(/^\d+\s*[-.]\s*/, "");
+    }
+  }
+  return "MEDICAMENTO";
+};
+
+// --- COMPONENTE PRINCIPAL ---
 
 export default function ScanRecipeScreen() {
   const router = useRouter();
-
-  // Estados para gerenciar a imagem e o processo
   const [image, setImage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [ocrStatus, setOcrStatus] = useState<"idle" | "success" | "error">(
-    "idle",
-  );
 
-  // Solicitar permissões ao montar a tela
   useEffect(() => {
     (async () => {
-      const { status: camStatus } =
-        await ImagePicker.requestCameraPermissionsAsync();
-      const { status: libStatus } =
-        await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (camStatus !== "granted" || libStatus !== "granted") {
-        Alert.alert(
-          "Permissão Negada",
-          "Precisamos de acesso à câmera e galeria para escanear.",
-        );
+      const { status } = await ImagePicker.requestCameraPermissionsAsync();
+      if (status !== "granted") {
+        Alert.alert("Atenção", "Precisamos de permissão para usar a câmera.");
       }
     })();
   }, []);
 
-  // --- FUNÇÕES DE CAPTURA (C do CRUD) ---
-
-  // 1. Tirar Foto com a Câmera
-  const takePhoto = async () => {
-    setOcrStatus("idle");
-    const result = await ImagePicker.launchCameraAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true, // Permite cortar a receita
-      aspect: [4, 3],
-      quality: 0.8,
-    });
-
-    if (!result.canceled) {
-      setImage(result.assets[0].uri);
-      processImageWithOCR(result.assets[0].uri); // Inicia a OCR
-    }
-  };
-
-  // 2. Escolher da Galeria
-  const pickImage = async () => {
-    setOcrStatus("idle");
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      aspect: [4, 3],
-      quality: 0.8,
-    });
-
-    if (!result.canceled) {
-      setImage(result.assets[0].uri);
-      processImageWithOCR(result.assets[0].uri); // Inicia a OCR
-    }
-  };
-
-  // --- O "MOTOR" DA OCR (O diferencial do CRUD) ---
   const processImageWithOCR = async (imageUri: string) => {
     setLoading(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", {
+        uri: imageUri,
+        type: "image/jpeg",
+        name: "recipe.jpg",
+      } as any);
+      formData.append("language", "por");
+      formData.append("apikey", "helloworld");
 
-    // SIMULAÇÃO DE PROCESSAMENTO (Aqui entraria o ML Kit ou sua API em .NET no Azure)
-    // Para teste, vamos fingir que lemos uma receita padrão
-    console.log("Processando OCR para:", imageUri);
+      const response = await fetch("https://api.ocr.space/parse/image", {
+        method: "POST",
+        body: formData,
+        headers: { "Content-Type": "multipart/form-data" },
+      });
 
-    await new Promise((resolve) => setTimeout(resolve, 2500)); // Simula tempo de rede
+      const result = await response.json();
 
-    // Dados simulados extraídos da imagem
-    const dadosExtraidos = {
-      nome: "DIPIRONA 500MG",
-      dosagem: "1 comprimido",
-      frequencia: "8 em 8 horas",
-    };
+      if (result.ParsedResults && result.ParsedResults[0]) {
+        const textoLido = result.ParsedResults[0].ParsedText;
+        console.log("LOG TEXTO LIDO:", textoLido);
 
-    setLoading(false);
-    setOcrStatus("success"); // Feedback visual VERDE
+        // EXTRAÇÃO DE TODOS OS CAMPOS
+        const nomeFinal = extrairNomeRemedioInteligente(textoLido);
+        const horarioFinal = extrairHorarioTratado(textoLido);
+        const dosagemFinal = extrairDosagem(textoLido);
+        const frequenciaFinal = extrairFrequencia(textoLido);
 
-    // Navega para a tela de confirmação do CRUD enviando os dados lidos
-    router.push({
-      pathname: "/novo-remedio",
-      params: {
-        ...dadosExtraidos,
-        imagemDaReceita: imageUri, // Envia a URI para salvar no "Model"
-      },
+        setLoading(false);
+
+        // ENVIO PARA A PRÓXIMA TELA
+        router.push({
+          pathname: "/novo-remedio",
+          params: {
+            nome: nomeFinal,
+            horario: horarioFinal,
+            dosagem: dosagemFinal,
+            frequencia: frequenciaFinal,
+            imagemDaReceita: imageUri,
+          },
+        });
+      } else {
+        throw new Error("Falha no processamento.");
+      }
+    } catch (error) {
+      setLoading(false);
+      Alert.alert(
+        "Erro de Leitura",
+        "Tente tirar a foto bem de perto apenas do remédio.",
+      );
+    }
+  };
+
+  const takePhoto = async () => {
+    const result = await ImagePicker.launchCameraAsync({
+      allowsEditing: true,
+      aspect: [16, 5],
+      quality: 1,
     });
+
+    if (!result.canceled) {
+      setImage(result.assets[0].uri);
+      processImageWithOCR(result.assets[0].uri);
+    }
   };
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Título na barra superior (Azul #004080) */}
       <Stack.Screen
-        options={{
-          title: "Escanear Receita",
-          headerShown: true,
-          headerTintColor: Colors.primary,
-        }}
+        options={{ title: "Escanear Receita", headerTintColor: "#004080" }}
       />
 
       <View style={styles.content}>
-        {/* Área de Visualização da Imagem/Câmera */}
-        <View
-          style={[
-            styles.imagePreview,
-            {
-              borderColor:
-                ocrStatus === "success"
-                  ? Colors.success
-                  : ocrStatus === "error"
-                    ? Colors.error
-                    : Colors.border,
-            },
-          ]}
-        >
+        <View style={styles.imagePreview}>
           {loading ? (
             <View style={styles.loadingContainer}>
-              <ActivityIndicator size="large" color={Colors.primary} />
-              <Text style={styles.loadingText}>Lendo sua receita...</Text>
+              <ActivityIndicator size="large" color="#004080" />
+              <Text style={styles.loadingText}>Lendo medicamento...</Text>
             </View>
           ) : image ? (
-            <Image source={{ uri: image }} style={styles.image} />
+            <Image
+              source={{ uri: image }}
+              style={styles.image}
+              resizeMode="contain"
+            />
           ) : (
-            <View style={styles.placeholderContainer}>
-              <Ionicons
-                name="receipt-outline"
-                size={80}
-                color={Colors.border}
-              />
-              <Text style={styles.placeholderText}>
-                Tire uma foto nítida da sua receita ou caixa do remédio.
-              </Text>
+            <View style={styles.scannerWrapper}>
+              <View style={styles.overlayMascara}>
+                <View style={styles.furoFoco} />
+              </View>
+
+              <View style={styles.placeholderContainer}>
+                <Ionicons name="receipt-outline" size={60} color="#dadde0" />
+                <Text style={styles.guiaTexto}>
+                  Aproxime a câmera e alinhe o nome e dosagem no quadro verde
+                </Text>
+              </View>
             </View>
           )}
         </View>
 
-        {/* Botões de Ação (C do CRUD via OCR) */}
-        {!loading && (
-          <View style={styles.actionSection}>
-            <TouchableOpacity
-              style={[styles.mainButton, { backgroundColor: Colors.primary }]}
-              onPress={takePhoto}
-            >
-              <Ionicons name="camera" size={24} color="#FFF" />
-              <Text style={styles.mainButtonText}>TIRAR FOTO AGORA</Text>
-            </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.mainButton, loading && { opacity: 0.6 }]}
+          onPress={takePhoto}
+          disabled={loading}
+        >
+          <Ionicons name="camera" size={24} color="#FFF" />
+          <Text style={styles.buttonText}>TIRAR FOTO DO NOME</Text>
+        </TouchableOpacity>
 
-            <TouchableOpacity
-              style={styles.secondaryButton}
-              onPress={pickImage}
-            >
-              <Ionicons name="images" size={20} color={Colors.primary} />
-              <Text style={styles.secondaryButtonText}>
-                Escolher da Galeria
-              </Text>
-            </TouchableOpacity>
-          </View>
-        )}
+        <Text style={styles.footerHint}>
+          O app tentará identificar nome, dosagem e frequência automaticamente.
+        </Text>
       </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background },
-  content: { flex: 1, padding: 24, justifyContent: "space-between" },
-
-  // Estilo da borda dinâmica baseado no status da OCR
+  container: { flex: 1, backgroundColor: "#F5F7FA" },
+  content: { flex: 1, padding: 20, justifyContent: "center" },
   imagePreview: {
-    flex: 1,
-    backgroundColor: "#FFF",
+    height: 300,
+    backgroundColor: "#000",
     borderRadius: 20,
-    borderWidth: 3, // Borda grossa para feedback visual
-    marginBottom: 24,
-    overflow: "hidden",
+    borderWidth: 2,
+    borderColor: "#dadde0",
     justifyContent: "center",
     alignItems: "center",
-    elevation: 4, // Sombra no Android
+    marginBottom: 20,
+    overflow: "hidden",
   },
-  image: { width: "100%", height: "100%", resizeMode: "cover" },
-
+  scannerWrapper: {
+    width: "100%",
+    height: "100%",
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#fff",
+  },
+  overlayMascara: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+    zIndex: 1,
+  },
+  furoFoco: {
+    width: width * 0.85,
+    height: 80,
+    borderWidth: 3,
+    borderColor: "#3eed47",
+    borderRadius: 12,
+    backgroundColor: "transparent",
+  },
+  image: { width: "100%", height: "100%" },
+  placeholderContainer: {
+    alignItems: "center",
+    zIndex: 2,
+    position: "absolute",
+    bottom: 40,
+  },
+  guiaTexto: {
+    marginTop: 15,
+    color: "#666",
+    textAlign: "center",
+    paddingHorizontal: 40,
+    fontSize: 14,
+    fontWeight: "500",
+  },
   loadingContainer: { alignItems: "center" },
   loadingText: {
-    color: Colors.primary,
-    fontWeight: "bold",
     marginTop: 15,
+    color: "#004080",
+    fontWeight: "bold",
     fontSize: 16,
   },
-
-  placeholderContainer: { alignItems: "center", padding: 30 },
-  placeholderText: {
-    textAlign: "center",
-    color: "#888",
-    marginTop: 20,
-    fontSize: 15,
-    lineHeight: 22,
-  },
-
-  actionSection: { gap: 12 }, // Espaçamento entre os botões
-
-  // Botão Primário (Azul #004080)
   mainButton: {
+    backgroundColor: "#004080",
     flexDirection: "row",
-    paddingVertical: 18,
-    borderRadius: 15,
-    alignItems: "center",
+    padding: 22,
+    borderRadius: 18,
     justifyContent: "center",
-    gap: 10,
-    elevation: 3,
-  },
-  mainButtonText: { color: "#FFF", fontSize: 18, fontWeight: "bold" },
-
-  // Botão Secundário (Borda Cinza #dadde0, Texto Azul #004080)
-  secondaryButton: {
-    flexDirection: "row",
-    paddingVertical: 14,
-    borderRadius: 12,
     alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    borderWidth: 2,
-    borderColor: Colors.border,
-    backgroundColor: "#FFF",
+    gap: 12,
+    elevation: 4,
   },
-  secondaryButtonText: {
-    color: Colors.primary,
-    fontSize: 16,
-    fontWeight: "600",
+  buttonText: { color: "#FFF", fontSize: 18, fontWeight: "bold" },
+  footerHint: {
+    marginTop: 15,
+    color: "#888",
+    textAlign: "center",
+    fontSize: 12,
   },
 });

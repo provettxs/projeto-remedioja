@@ -2,7 +2,8 @@
   "expo": {
     "name": "RemédioJá",
     "slug": "snack-28f52ed5-e92c-48bd-bc22-a9d603ab628f",
-    "version": "1.0.0",
+    "version": "1.0.1",
+    "scheme": "remedioja",
     "runtimeVersion": {
       "policy": "sdkVersion"
     },
@@ -26,11 +27,14 @@
         "foregroundImage": "./assets/Image/Logo.remedioja.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.remedioja.app"
+      "package": "com.remedioja.app",
+      "versionCode": 2
     },
     "web": {},
     "plugins": [
-      "expo-router"
+      "expo-router",
+      "expo-sqlite",
+      "@react-native-community/datetimepicker"
     ],
     "extra": {
       "router": {},
