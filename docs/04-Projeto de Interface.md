@@ -11,6 +11,26 @@ A paleta de cores foi reestruturada para garantir legibilidade e feedback imedia
   <img src="img/logo-remedioja.png" alt="Logo principal aplicativo" width="200" height="200" style="object-fit: cover;">
 </div>
 
+- **Paleta de Cores - Cinza Claro (#dadde0):**
+
+![Exemplo de Paleta](img/paleta-cinzaclaro.png)
+
+- **Paleta de Cores - Azul Escuro (#004080):**
+
+![Exemplo de Paleta](img/paleta-azulescuro.png)
+
+- **Paleta de Cores - Verde (#3eed47):**
+
+![Exemplo de Paleta](img/paleta-verde.png)
+
+- **Paleta de Cores - Amarelo (#f5fc19):**
+
+![Exemplo de Paleta](img/paleta-amarelo.png)
+
+- **Paleta de Cores - Vermelho (#fc1919):**
+
+![Exemplo de Paleta](img/paleta-vermelho.png)
+
 ## Diagrama de Fluxo
 
 - **Fluxo 1: Recebimento e Confirmação de Dose**
@@ -31,15 +51,6 @@ Este fluxo detalha como a Mariana (Cuidadora) conecta seu perfil ao do Sr. Valdi
 
 ## Wireframes
 
-![Exemplo de Wireframe](img/wireframe-example.png)
+Para a tela inicial do aplicativo **RemédioJá**, desenvolvemos um wireframe de alta fidelidade que representa a visão do usuário idoso após o login. A interface prioriza a usabilidade para a terceira idade, aplicando fonte mínima de **18pt**, botões com área de clique superior a **44x44px** e uma paleta de alto contraste (**azul escuro** sobre fundo **cinza claro**, com **verde** para **confirmações** e **vermelho** para **ações críticas**). O layout exibe de forma clara o **plano diário de medicamentos**, destacando **horários**, **dosagens**, **alerta de estoque baixo** e **botões de confirmação (“Tomei”)**, além de duas ações principais: **adicionar novo remédio** e **acionar** o **pedido de ajuda emergencial**. O wireframe também contempla elementos de monitoramento familiar, como o **alerta de bateria baixa**, alinhando-se aos requisitos funcionais e de acessibilidade definidos no projeto.
 
-São protótipos usados em design de interface para sugerir a estrutura de um site web e seu relacionamentos entre suas páginas. Um wireframe web é uma ilustração semelhante do layout de elementos fundamentais na interface.
- 
-> **Links Úteis**:
-> - [Protótipos vs Wireframes](https://www.nngroup.com/videos/prototypes-vs-wireframes-ux-projects/)
-> - [Ferramentas de Wireframes](https://rockcontent.com/blog/wireframes/)
-> - [MarvelApp](https://marvelapp.com/developers/documentation/tutorials/)
-> - [Figma](https://www.figma.com/)
-> - [Adobe XD](https://www.adobe.com/br/products/xd.html#scroll)
-> - [Axure](https://www.axure.com/edu) (Licença Educacional)
-> - [InvisionApp](https://www.invisionapp.com/) (Licença Educacional)
+![Exemplo de Wireframe](img/wireframe-prototipagem.png)
