@@ -1,8 +1,8 @@
-# Arquitetura da Solução
+﻿# Arquitetura da Solução
 
 <span style="color:red">Pré-requisitos: <a href="3-Projeto de Interface.md"> Projeto de Interface</a></span>
 
-O **RemédioJá** é uma aplicação móvel desenvolvida em **React Native (Expo)** com armazenamento híbrido: banco de dados **SQLite** local (via `expo-sqlite`) para funcionamento offline e um servidor **JSON Server** para sincronização em nuvem. A arquitetura segue o padrão de camadas, separando Apresentação, Negócios e Dados.
+O **RemédioJá** é uma aplicação móvel desenvolvida em **React Native (Expo)** com armazenamento híbrido: banco de dados **SQLite** local (via `expo-sqlite`) para funcionamento offline e um servidor **JSON Server** para sincronização em nuvem e armazenamento de traduções (PT, EN, ES). A internacionalização é gerenciada pelo **i18next** com detecção automática do idioma do dispositivo via `expo-localization`. A arquitetura segue o padrão de camadas, separando Apresentação, Negócios e Dados.
 
 ```mermaid
 graph TD
@@ -19,10 +19,11 @@ graph TD
 
     subgraph Externos["Serviços Externos"]
         F[(SQLite Local\nexpo-sqlite)]
-        G[(JSON Server\nAPI REST)]
+        G[(JSON Server\nAPI REST + Traduções)]
         H[Expo Notifications\nAlarmes]
         I[OCR API\nReceitas]
         J[expo-location\nGPS e SOS]
+        K[expo-localization\ni18next\nIdiomas]
     end
 
     A -->|Interage| C
@@ -34,6 +35,7 @@ graph TD
     D --> H
     D --> I
     D --> J
+    D --> K
 ```
 
 ---
@@ -239,8 +241,6 @@ erDiagram
 
 ## Esquema Relacional
 
-
-
 O Esquema Relacional descreve as tabelas do banco de dados com suas colunas, tipos, restrições e relacionamentos.
 
 > **Legenda:** PK = Chave Primária | FK = Chave Estrangeira | NN = NOT NULL | UN = UNIQUE
@@ -342,38 +342,86 @@ O Esquema Relacional descreve as tabelas do banco de dados com suas colunas, tip
 
 ---
 
-
 ## Modelo Físico
 
 Os scripts de criação das tabelas estão disponíveis no arquivo [`src/RemedioJa/database/database.ts`](../src/RemedioJa/database/database.ts).
+
+---
+
 ## Tecnologias Utilizadas
 
-Descreva aqui qual(is) tecnologias você vai usar para resolver o seu problema, ou seja, implementar a sua solução. Liste todas as tecnologias envolvidas, linguagens a serem utilizadas, serviços web, frameworks, bibliotecas, IDEs de desenvolvimento, e ferramentas.
+| Categoria | Tecnologia | Finalidade |
+|-----------|-----------|------------|
+| **Linguagem** | TypeScript | Desenvolvimento tipado do app |
+| **Framework Mobile** | React Native + Expo SDK 54 | Base da aplicação mobile iOS e Android |
+| **Navegação** | Expo Router (file-based) | Roteamento entre telas |
+| **Banco Local** | SQLite via expo-sqlite | Persistência offline dos dados |
+| **Banco Remoto** | JSON Server | API REST para sincronização em nuvem e traduções |
+| **Internacionalização** | i18next + react-i18next | Gerenciamento de múltiplos idiomas (PT, EN, ES) |
+| **Detecção de Idioma** | expo-localization | Detecta o idioma configurado no dispositivo |
+| **Notificações** | Expo Notifications | Alarmes de horário e alertas de dose perdida |
+| **OCR** | Google Vision API | Leitura automática de receitas médicas |
+| **Localização** | expo-location | GPS para o botão SOS |
+| **QR Code** | expo-camera | Vinculação idoso e cuidador |
+| **IDE** | Visual Studio Community 2026 | Desenvolvimento do app |
+| **Controle de Versão** | Git + GitHub | Versionamento e colaboração |
+| **Deploy** | Expo Application Services (EAS) | Build e publicação nas lojas |
 
-Apresente também uma figura explicando como as tecnologias estão relacionadas ou como uma interação do usuário com o sistema vai ser conduzida, por onde ela passa até retornar uma resposta ao usuário.
+Fluxo de interação do usuário com o sistema:
+
+```mermaid
+sequenceDiagram
+    actor Idoso
+    participant App as RemédioJá
+    participant DB as SQLite Local
+    participant Cloud as JSON Server
+    participant Notif as Expo Notifications
+
+    Idoso->>App: Cadastra medicamento
+    App->>DB: Salva medicamento e agendamento
+    DB-->>App: Confirmação
+    App->>Cloud: Sincroniza dados
+    App->>Notif: Agenda alarme
+    Notif->>Idoso: Dispara alarme
+    Idoso->>App: Clica em Tomei
+    App->>DB: Registra ingestão TOMADO
+    App->>Cloud: Sincroniza registro
+    App-->>Idoso: Confirmação visual
+```
+
+---
 
 ## Hospedagem
 
-Explique como a hospedagem e o lançamento da plataforma foi feita.
+A plataforma **RemédioJá** é distribuída como aplicativo móvel nativo utilizando o **Expo Application Services (EAS)**:
 
-> **Links Úteis**:
->
-> - [Website com GitHub Pages](https://pages.github.com/)
-> - [Programação colaborativa com Repl.it](https://repl.it/)
-> - [Getting Started with Heroku](https://devcenter.heroku.com/start)
-> - [Publicando Seu Site No Heroku](http://pythonclub.com.br/publicando-seu-hello-world-no-heroku.html)
+- **Android:** publicação na Google Play Store via EAS Build + EAS Submit.
+- **iOS:** publicação na Apple App Store via EAS Build + EAS Submit.
+- **API REST (JSON Server):** hospedada em nuvem utilizando **Railway** ou **Render**, com endpoint acessível ao app via HTTPS.
+- **Ambiente de testes:** Expo Go + EAS Preview para distribuição interna à equipe.
+
+> **Links Úteis:**
+> - [Expo Application Services (EAS)](https://expo.dev/eas)
+> - [Railway - Deploy em Nuvem](https://railway.app/)
+> - [Render - Hospedagem Gratuita](https://render.com/)
+
+---
 
 ## Qualidade de Software
 
-Conceituar qualidade de fato é uma tarefa complexa, mas ela pode ser vista como um método gerencial que através de procedimentos disseminados por toda a organização, busca garantir um produto final que satisfaça às expectativas dos stakeholders.
+Com base na norma **ISO/IEC 25010**, a equipe selecionou as seguintes subcaracterísticas para nortear o desenvolvimento do **RemédioJá**:
 
-No contexto de desenvolvimento de software, qualidade pode ser entendida como um conjunto de características a serem satisfeitas, de modo que o produto de software atenda às necessidades de seus usuários. Entretanto, tal nível de satisfação nem sempre é alcançado de forma espontânea, devendo ser continuamente construído. Assim, a qualidade do produto depende fortemente do seu respectivo processo de desenvolvimento.
+| Característica | Subcaracterística | Justificativa | Métrica |
+|---------------|------------------|--------------|---------|
+| **Usabilidade** | Apreensibilidade | Idosos com baixa destreza tecnológica precisam aprender o app com facilidade | Taxa de conclusão de tarefas em teste com usuários maior ou igual a 80% na 1ª tentativa |
+| **Usabilidade** | Acessibilidade | Interface com alto contraste e fontes grandes para usuários com limitações visuais | Fontes maior ou igual a 18sp, contraste maior ou igual a 4.5:1 conforme WCAG AA |
+| **Confiabilidade** | Disponibilidade | O alarme de medicamento não pode falhar, mesmo sem internet | Alarmes disparados corretamente em 99% dos casos em modo offline |
+| **Confiabilidade** | Tolerância a falhas | App deve funcionar normalmente sem conectividade | 100% das funcionalidades críticas operacionais sem internet |
+| **Segurança** | Confidencialidade | Dados de saúde dos idosos são sensíveis conforme LGPD | Dados transmitidos exclusivamente via HTTPS sem exposição em logs |
+| **Manutenibilidade** | Modularidade | Facilitar evolução do app sem quebrar funcionalidades existentes | Cobertura de testes unitários maior ou igual a 70% nos serviços de negócio |
+| **Desempenho** | Tempo de resposta | Alarme deve ser exibido em tempo real | Notificação disparada em menos de 1 segundo após o horário agendado |
 
-A norma internacional ISO/IEC 25010, que é uma atualização da ISO/IEC 9126, define oito características e 30 subcaracterísticas de qualidade para produtos de software.
-Com base nessas características e nas respectivas sub-características, identifique as sub-características que sua equipe utilizará como base para nortear o desenvolvimento do projeto de software considerando-se alguns aspectos simples de qualidade. Justifique as subcaracterísticas escolhidas pelo time e elenque as métricas que permitirão a equipe avaliar os objetos de interesse.
-
-> **Links Úteis**:
->
-> - [ISO/IEC 25010:2011 - Systems and software engineering — Systems and software Quality Requirements and Evaluation (SQuaRE) — System and software quality models](https://www.iso.org/standard/35733.html/)
-> - [Análise sobre a ISO 9126 – NBR 13596](https://www.tiespecialistas.com.br/analise-sobre-iso-9126-nbr-13596/)
-> - [Qualidade de Software - Engenharia de Software 29](https://www.devmedia.com.br/qualidade-de-software-engenharia-de-software-29/18209/)
+> **Referências:**
+> - [ISO/IEC 25010:2011](https://www.iso.org/standard/35733.html/)
+> - [Análise sobre a ISO 9126 - NBR 13596](https://www.tiespecialistas.com.br/analise-sobre-iso-9126-nbr-13596/)
+> - [Qualidade de Software - DevMedia](https://www.devmedia.com.br/qualidade-de-software-engenharia-de-software-29/18209/)

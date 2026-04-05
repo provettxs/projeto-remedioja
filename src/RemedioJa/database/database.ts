@@ -103,6 +103,7 @@ export async function getDatabase(): Promise<SQLite.SQLiteDatabase> {
     CREATE INDEX IF NOT EXISTS idx_medicamento_idoso   ON medicamento(idoso_id);
     CREATE INDEX IF NOT EXISTS idx_agendamento_med     ON agendamento(medicamento_id);
     CREATE INDEX IF NOT EXISTS idx_registro_agend      ON registro_ingestao(agendamento_id);
+    CREATE INDEX IF NOT EXISTS idx_registro_prevista   ON registro_ingestao(data_hora_prevista);
     CREATE INDEX IF NOT EXISTS idx_vinculo_idoso       ON vinculo_cuidador(idoso_id);
     CREATE INDEX IF NOT EXISTS idx_vinculo_cuidador    ON vinculo_cuidador(cuidador_id);
   `);
