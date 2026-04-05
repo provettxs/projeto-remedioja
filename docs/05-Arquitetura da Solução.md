@@ -367,28 +367,6 @@ Os scripts de criação das tabelas estão disponíveis no arquivo [`src/Remedio
 | **Controle de Versão** | Git + GitHub | Versionamento e colaboração |
 | **Deploy** | Expo Application Services (EAS) | Build e publicação nas lojas |
 
-Fluxo de interação do usuário com o sistema:
-
-```mermaid
-sequenceDiagram
-    actor Idoso
-    participant App as RemédioJá
-    participant DB as SQLite Local
-    participant Cloud as JSON Server
-    participant Notif as Expo Notifications
-
-    Idoso->>App: Cadastra medicamento
-    App->>DB: Salva medicamento e agendamento
-    DB-->>App: Confirmação
-    App->>Cloud: Sincroniza dados
-    App->>Notif: Agenda alarme
-    Notif->>Idoso: Dispara alarme
-    Idoso->>App: Clica em Tomei
-    App->>DB: Registra ingestão TOMADO
-    App->>Cloud: Sincroniza registro
-    App-->>Idoso: Confirmação visual
-```
-
 ---
 
 ## Hospedagem
