@@ -421,7 +421,3 @@ Com base na norma **ISO/IEC 25010**, a equipe selecionou as seguintes subcaracte
 | **Manutenibilidade** | Modularidade | Facilitar evolução do app sem quebrar funcionalidades existentes | Cobertura de testes unitários maior ou igual a 70% nos serviços de negócio |
 | **Desempenho** | Tempo de resposta | Alarme deve ser exibido em tempo real | Notificação disparada em menos de 1 segundo após o horário agendado |
 
-> **Referências:**
-> - [ISO/IEC 25010:2011](https://www.iso.org/standard/35733.html/)
-> - [Análise sobre a ISO 9126 - NBR 13596](https://www.tiespecialistas.com.br/analise-sobre-iso-9126-nbr-13596/)
-> - [Qualidade de Software - DevMedia](https://www.devmedia.com.br/qualidade-de-software-engenharia-de-software-29/18209/)
