@@ -387,15 +387,18 @@ A plataforma **RemédioJá** é distribuída como aplicativo móvel nativo utili
 
 ## Qualidade de Software
 
-Com base na norma **ISO/IEC 25010**, a equipe selecionou as seguintes subcaracterísticas para nortear o desenvolvimento do **RemédioJá**:
+Com base na norma **ISO/IEC 25010**, a equipe selecionou as seguintes subcaracterísticas para nortear o desenvolvimento do aplicativo mobile de controle de medicamentos:
 
 | Característica | Subcaracterística | Justificativa | Métrica |
 |---------------|------------------|--------------|---------|
-| **Usabilidade** | Apreensibilidade | Idosos com baixa destreza tecnológica precisam aprender o app com facilidade | Taxa de conclusão de tarefas em teste com usuários maior ou igual a 80% na 1ª tentativa |
-| **Usabilidade** | Acessibilidade | Interface com alto contraste e fontes grandes para usuários com limitações visuais | Fontes maior ou igual a 18sp, contraste maior ou igual a 4.5:1 conforme WCAG AA |
-| **Confiabilidade** | Disponibilidade | O alarme de medicamento não pode falhar, mesmo sem internet | Alarmes disparados corretamente em 99% dos casos em modo offline |
-| **Confiabilidade** | Tolerância a falhas | App deve funcionar normalmente sem conectividade | 100% das funcionalidades críticas operacionais sem internet |
-| **Segurança** | Confidencialidade | Dados de saúde dos idosos são sensíveis conforme LGPD | Dados transmitidos exclusivamente via HTTPS sem exposição em logs |
-| **Manutenibilidade** | Modularidade | Facilitar evolução do app sem quebrar funcionalidades existentes | Cobertura de testes unitários maior ou igual a 70% nos serviços de negócio |
-| **Desempenho** | Tempo de resposta | Alarme deve ser exibido em tempo real | Notificação disparada em menos de 1 segundo após o horário agendado |
-
+| **Usabilidade** | Facilidade de aprendizado | O público-alvo inclui idosos, que precisam entender rapidamente como usar o app | Usuários conseguem realizar tarefas básicas em menos de 5 minutos |
+| **Usabilidade** | Operabilidade | Interface deve ser simples, com poucos passos e fácil navegação | Taxa de erros de uso menor que 10% em testes |
+| **Usabilidade** | Acessibilidade | Necessário adaptar para limitações visuais e motoras | Uso de fontes ≥ 18sp e botões grandes (≥ 48dp) |
+| **Confiabilidade** | Disponibilidade | Notificações de medicamentos não podem falhar | ≥ 99% das notificações entregues corretamente |
+| **Confiabilidade** | Tolerância a falhas | App deve funcionar mesmo sem internet | Funcionalidades principais operando 100% offline |
+| **Desempenho** | Tempo de resposta | Alertas devem ser exibidos imediatamente | Notificações disparadas em menos de 1 segundo |
+| **Desempenho** | Eficiência de recursos | App deve rodar em celulares mais simples | Consumo de memória < 150MB e baixo uso de bateria |
+| **Segurança** | Confidencialidade | Proteção de dados de saúde dos usuários | Dados criptografados e uso obrigatório de HTTPS |
+| **Segurança** | Integridade | Evitar alteração indevida de dados de medicamentos | 0 inconsistências nos dados armazenados |
+| **Manutenibilidade** | Modularidade | Facilita evolução e manutenção do sistema | Código dividido em módulos independentes |
+| **Manutenibilidade** | Testabilidade | Garantir qualidade nas atualizações | Cobertura de testes ≥ 70% |
