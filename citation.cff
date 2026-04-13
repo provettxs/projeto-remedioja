@@ -1,29 +1,24 @@
-message: Please cite this software using these metadata.
-title:
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
 authors:
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
-  - name-suffix: Professor
-    affiliation: PUC Minas
-    family-names: 
-    given-names: 
-  - name-suffix: Professor
-    affiliation: PUC Minas
-    family-names: 
-    given-names: 
-keywords:
-  - 
-  - 
-repository-code: 
+  - family-names: "Moreira Provetti"
+    given-names: "Enzo"
+  - family-names: "Domingues Monteiro"
+    given-names: "Gabriel"
+  - family-names: "Henrique Pereira Zanhe"
+    given-names: "Higor"
+  - family-names: "Amelio da Silva"
+    given-names: "Leandro"
+  - family-names: "Puerta Ferreira"
+    given-names: "Lucas"
+  - family-names: "Dias Maciel"
+    given-names: "Wesley"
+title: "RemédioJá"
 version: 1.0.0
-date-released: 2023-10-31
+date-released: 2026-03-03
+keywords:
+  - SQLite
+  - JSONServer
+  - Scrum
+  - React Native
+  - Expo Dev
