@@ -12,6 +12,8 @@ PONTIFÍCIA UNIVERSIDADE CATÓLICA DE MINAS GERAIS. **Manual de Normalização: 
 
 SCHWABER, Ken; SUTHERLAND, Jeff. **O Guia do Scrum**: As Regras do Jogo. 2020. Disponível em: <https://scrumguides.org/docs/scrumguide/v2020/2020-Scrum-Guide-Portuguese-Brazilian.pdf>.
 
+World Health Organization. Adherence to Long-Term Therapies: Evidence for Action. Geneva: WHO, 2003.
+
 ## Tecnologias e Ferramentas
 
 CANVA. **Canva: Design for everyone**. 2026. Disponível em: <https://www.canva.com/>.
