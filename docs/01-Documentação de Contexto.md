@@ -1,6 +1,6 @@
 # Introdução
 
-Muitos idosos enfrentam dificuldades para organizar horários, interpretar prescrições médicas e manter a regularidade no tratamento, o que pode comprometer sua saúde e qualidade de vida. Além disso, familiares e cuidadores nem sempre conseguem acompanhar de perto a rotina de medicamentos, gerando insegurança e risco de esquecimentos ou uso incorreto.
+Muitos idosos enfrentam dificuldades para organizar horários, interpretar prescrições médicas e manter a regularidade no tratamento, o que pode comprometer sua saúde e qualidade de vida, visto que ‘a adesão ao tratamento medicamentoso é frequentemente comprometida em idosos devido à complexidade dos regimes terapêuticos’ (WHO, 2003). Além disso, familiares e cuidadores nem sempre conseguem acompanhar de perto a rotina de medicamentos, gerando insegurança e risco de esquecimentos ou uso incorreto.
 
 A justificativa do projeto está na necessidade de soluções tecnológicas inclusivas que facilitem o dia a dia da terceira idade, reduzam riscos relacionados ao uso inadequado de remédios e contribuam para um cuidado mais seguro. Cujo o objetivo é integrar idosos que fazem uso contínuo de medicamentos, bem como seus familiares ou cuidadores que desejam acompanhar e garantir a correta administração do tratamento.
 
