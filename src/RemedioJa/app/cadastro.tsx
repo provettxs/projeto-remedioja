@@ -14,6 +14,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { UserService } from "../database/databaseService";
 
 export default function RegisterScreen() {
   const router = useRouter();
@@ -28,7 +29,7 @@ export default function RegisterScreen() {
   const [erro, setErro] = useState("");
 
   const handleCadastro = async () => {
-    // Validações básicas
+    // 1. Validações básicas (permanecem as mesmas)
     if (!nome || !email || !telefone || !senha) {
       setErro("Preencha todos os campos obrigatórios.");
       return;
@@ -39,33 +40,40 @@ export default function RegisterScreen() {
     }
 
     try {
-      // 1. Criar objeto seguindo a Classe Usuario da sua documentação
-      const novoUsuario = {
+      const emailLimpo = email.toLowerCase().trim();
+      const qrCodeGerado =
+        tipo === "IDOSO" ? `QR_${emailLimpo.split("@")[0]}` : "";
+
+      // 2. Persistência no SQLite (via Service)
+      const userId = await UserService.createIdoso(
         nome,
-        email,
+        emailLimpo,
+        senha,
+        telefone,
+        qrCodeGerado,
+      );
+
+      const usuarioParaSessao = {
+        id: userId,
+        nome,
+        email: emailLimpo,
         telefone,
         tipo,
-        senha, // Em um app real, a senha não deve ser salva pura no AsyncStorage
-        criado_em: new Date().toISOString(),
-        foto_perfil: null,
       };
 
-      // 2. Simular persistência (Salvando no AsyncStorage para o Login consultar)
-      // A chave é o email para garantir unicidade no login
-      await AsyncStorage.setItem(`@user_${email}`, JSON.stringify(novoUsuario));
+      await AsyncStorage.setItem(
+        `@user_${emailLimpo}`,
+        JSON.stringify(usuarioParaSessao),
+      );
 
-      // 3. Lógica específica por tipo (conforme seu diagrama de classes)
-      if (tipo === "IDOSO") {
-        // Aqui futuramente você dispararia a função gerarQRCode() citada na sua doc
-        console.log("Gerando QR Code para o Idoso...");
-      }
-
+      // 4. Feedback Visual
       setErro("");
       Alert.alert("Sucesso", "Conta criada com sucesso!", [
         { text: "Ir para Login", onPress: () => router.replace("/login") },
       ]);
     } catch (e) {
-      setErro("Erro ao salvar dados no dispositivo.");
+      console.error(e);
+      setErro("E-mail já cadastrado ou erro ao conectar com o banco.");
     }
   };
 

@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import React, { useEffect, useState } from "react"; // Adicionado useEffect
+import React, { useEffect, useState } from "react";
 import {
   Alert,
   Image,

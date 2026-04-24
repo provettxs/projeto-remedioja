@@ -74,9 +74,11 @@ const TelaIdoso = () => {
       const status = await Battery.getBatteryStateAsync();
       setNivelBateria(Math.round(nivel * 100));
       setEstaCarregando(status === Battery.BatteryState.CHARGING);
-      subscription = Battery.addBatteryLevelListener(({ batteryLevel }) => {
-        setNivelBateria(Math.round(batteryLevel * 100));
-      });
+      subscription = Battery.addBatteryLevelListener(
+        ({ batteryLevel }: { batteryLevel: number }) => {
+          setNivelBateria(Math.round(batteryLevel * 100));
+        },
+      );
     };
     configurarBateria();
     return () => subscription?.remove();
@@ -162,7 +164,7 @@ const TelaIdoso = () => {
                 >
                   <Ionicons name="camera" size={30} color="white" />
                 </View>
-                <Text style={styles.opcaoTexto}>Ler Bula (AI)</Text>
+                <Text style={styles.opcaoTexto}>Tirar Foto (Receita)</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -174,10 +176,7 @@ const TelaIdoso = () => {
         <View style={styles.header}>
           <View style={styles.perfilContainer}>
             <View style={styles.bordaAvatar}>
-              <Image
-                source={require("../assets/Image/Foto-Perfil/FOTO (251).jpg")}
-                style={styles.avatarImage}
-              />
+              <Image style={styles.avatarImage} />
             </View>
             <View>
               <View style={{ flexDirection: "row", alignItems: "center" }}>

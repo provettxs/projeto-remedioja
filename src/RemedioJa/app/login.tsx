@@ -1,4 +1,5 @@
-import AsyncStorage from "@react-native-async-storage/async-storage"; // Importação necessária
+import { debugDatabaseDump } from "@/database/dbDebug";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Stack, useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
@@ -12,6 +13,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { UserService } from "../database/databaseService"; // Importe seu serviço
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -25,38 +27,25 @@ export default function LoginScreen() {
     }
 
     try {
-      // 1. Buscamos a chave que criamos no cadastro (@user_email)
-      const chaveUsuario = `@user_${email.toLowerCase().trim()}`;
-      const dadosJson = await AsyncStorage.getItem(chaveUsuario);
+      const usuario = await UserService.login(email, password);
 
-      if (dadosJson !== null) {
-        const usuario = JSON.parse(dadosJson);
+      if (usuario) {
+        console.log("Login autorizado para:", usuario.nome);
 
-        // 2. Comparamos a senha digitada com a senha salva
-        if (usuario.senha === password) {
-          console.log("Login autorizado para:", usuario.nome);
+        await debugDatabaseDump();
 
-          // 3. Salva uma pequena "sessão" para o app saber quem está logado
-          await AsyncStorage.setItem("@sessao_ativa", dadosJson);
+        await AsyncStorage.setItem("@sessao_ativa", JSON.stringify(usuario));
 
-          // 4. Redireciona conforme o tipo de usuário (Idoso ou Cuidador)
-          if (usuario.tipo === "CUIDADOR") {
-            router.replace("/tela-cuidador"); // Ajuste para sua rota real
-          } else {
-            // Redireciona para a home do idoso (aquela que tem o modal de adicionar remédio)
-            router.replace("/TelaIdoso");
-          }
+        if (usuario.tipo === "CUIDADOR") {
+          router.replace("/tela-cuidador");
         } else {
-          Alert.alert("Erro", "Senha incorreta.");
+          router.replace("/TelaIdoso");
         }
       } else {
-        Alert.alert(
-          "Erro",
-          "Usuário não encontrado. Verifique o e-mail ou cadastre-se.",
-        );
+        Alert.alert("Erro", "E-mail ou senha incorretos.");
       }
     } catch (error) {
-      Alert.alert("Erro", "Falha ao acessar os dados.");
+      Alert.alert("Erro", "Falha na autenticação.");
       console.error(error);
     }
   };

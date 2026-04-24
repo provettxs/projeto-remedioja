@@ -1,13 +1,13 @@
-import * as SQLite from 'expo-sqlite';
+import * as SQLite from "expo-sqlite";
 
 let db: SQLite.SQLiteDatabase | null = null;
 
 export async function getDatabase(): Promise<SQLite.SQLiteDatabase> {
   if (db) return db;
 
-  db = await SQLite.openDatabaseAsync('remedioja.db');
+  db = await SQLite.openDatabaseAsync("remedioja.db");
 
-  await db.execAsync('PRAGMA foreign_keys = ON;');
+  await db.execAsync("PRAGMA foreign_keys = ON;");
   await db.execAsync(`
     CREATE TABLE IF NOT EXISTS usuario (
       id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -15,7 +15,8 @@ export async function getDatabase(): Promise<SQLite.SQLiteDatabase> {
       telefone    TEXT    NOT NULL,
       foto_perfil TEXT,
       tipo        TEXT    NOT NULL CHECK(tipo IN ('IDOSO', 'CUIDADOR')),
-      email       TEXT,
+      email       TEXT    UNIQUE NOT NULL,
+      senha       TEXT    NOT NULL,
       criado_em   TEXT    NOT NULL DEFAULT (datetime('now'))
     );
 

@@ -1,5 +1,5 @@
 import { Stack, useRouter } from "expo-router";
-import React from "react";
+import { useEffect } from "react";
 import {
   Image,
   SafeAreaView,
@@ -9,8 +9,20 @@ import {
   View,
 } from "react-native";
 
+import { getDatabase } from "../database/database";
+import { debugDatabaseDump } from "../database/dbDebug";
+
 export default function WelcomeScreen() {
   const router = useRouter();
+
+  // INICIALIZAÇÃO DO BANCO AO ABRIR O APP
+  useEffect(() => {
+    async function init() {
+      await getDatabase(); // Cria as tabelas
+      await debugDatabaseDump(); // Mostra o estado do banco no terminal
+    }
+    init();
+  }, []);
 
   return (
     <SafeAreaView style={styles.container}>
