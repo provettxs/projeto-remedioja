@@ -102,25 +102,33 @@ export default function ScanRecipeScreen() {
         name: "recipe.jpg",
       } as any);
       formData.append("language", "por");
-      formData.append("apikey", "helloworld");
+      formData.append("apikey", "OCR_API_KEY");
 
       const response = await fetch("https://api.ocr.space/parse/image", {
         method: "POST",
         body: formData,
-        headers: { "Content-Type": "multipart/form-data" },
       });
+
+      if (!response.ok)
+        throw new Error("Erro na comunicação com o servidor de OCR.");
 
       const result = await response.json();
 
-      if (result.ParsedResults && result.ParsedResults[0]) {
-        const textoLido = result.ParsedResults[0].ParsedText;
-        console.log("LOG TEXTO LIDO:", textoLido);
+      if (result.IsErroredOnProcessing) {
+        throw new Error(result.ErrorMessage[0] || "Erro ao processar imagem.");
+      }
 
-        // EXTRAÇÃO DE TODOS OS CAMPOS
+      if (result.ParsedResults?.[0]) {
+        const textoLido = result.ParsedResults[0].ParsedText;
+
+        // Extração com validação básica
         const nomeFinal = extrairNomeRemedioInteligente(textoLido);
-        const horarioFinal = extrairHorarioTratado(textoLido);
-        const dosagemFinal = extrairDosagem(textoLido);
-        const frequenciaFinal = extrairFrequencia(textoLido);
+        if (nomeFinal === "MEDICAMENTO") {
+          Alert.alert(
+            "Aviso",
+            "Não conseguimos ler o nome com clareza. Por favor, verifique os campos.",
+          );
+        }
 
         setLoading(false);
 
@@ -129,9 +137,9 @@ export default function ScanRecipeScreen() {
           pathname: "/novo-remedio",
           params: {
             nome: nomeFinal,
-            horario: horarioFinal,
-            dosagem: dosagemFinal,
-            frequencia: frequenciaFinal,
+            horario: extrairHorarioTratado(textoLido),
+            dosagem: extrairDosagem(textoLido),
+            frequencia: extrairFrequencia(textoLido),
             imagemDaReceita: imageUri,
           },
         });
@@ -140,6 +148,7 @@ export default function ScanRecipeScreen() {
       }
     } catch (error) {
       setLoading(false);
+      console.error(error);
       Alert.alert(
         "Erro de Leitura",
         "Tente tirar a foto bem de perto apenas do remédio.",

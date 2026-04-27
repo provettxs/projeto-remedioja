@@ -34,11 +34,12 @@ export default function LoginScreen() {
 
         await debugDatabaseDump();
 
-        await AsyncStorage.setItem("@sessao_ativa", JSON.stringify(usuario));
+        await AsyncStorage.setItem("@usuario_logado", JSON.stringify(usuario));
 
         if (usuario.tipo === "CUIDADOR") {
           router.replace("/tela-cuidador");
         } else {
+          // O replace garante que o usuário não volte para o login ao apertar "voltar"
           router.replace("/TelaIdoso");
         }
       } else {

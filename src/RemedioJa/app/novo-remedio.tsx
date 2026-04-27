@@ -14,6 +14,9 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { MedicamentoService } from "../database/medicamento_db";
+
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const Colors = {
   primary: "#004080",
@@ -32,11 +35,20 @@ export default function NewRemedyScreen() {
   // ESTADOS DO FORMULÁRIO
   const [nome, setNome] = useState("");
   const [dosagem, setDosagem] = useState("");
-  const [frequencia, setFrequencia] = useState("");
+  const [frequencia, setFrequencia] = useState("8");
   const [horario, setHorario] = useState("08:00");
   const [observacoes, setObservacoes] = useState("");
   const [imagemReceita, setImagemReceita] = useState<string | null>(null);
+  const [duracaoDias, setDuracaoDias] = useState("7");
   const [erro, setErro] = useState("");
+
+  const opcoesFrequencia = [
+    { label: "4h", valor: "4" },
+    { label: "6h", valor: "6" },
+    { label: "8h", valor: "8" },
+    { label: "12h", valor: "12" },
+    { label: "24h", valor: "24" },
+  ];
 
   // --- CORREÇÃO: SINCRONIZAR PARÂMETROS COM OS CAMPOS ---
   // Este useEffect garante que toda vez que o Scan enviar novos dados, os campos sejam preenchidos
@@ -47,31 +59,53 @@ export default function NewRemedyScreen() {
     if (params.horario) setHorario(params.horario as string);
     if (params.imagemDaReceita)
       setImagemReceita(params.imagemDaReceita as string);
+    if (params.duracaoDias) setDuracaoDias(params.duracaoDias as string);
   }, [params]); // Executa sempre que os parâmetros mudarem
 
   const handleSalvarRemedio = async () => {
-    if (!nome || !horario || !frequencia) {
-      setErro("Os campos Nome, Horário e Frequência são obrigatórios.");
+    const horaRegex = /^([01]\d|2[0-3]):([0-5]\d)$/;
+    if (!horaRegex.test(horario)) {
+      setErro("Formato de hora inválido. Use 00:00");
       return;
     }
 
-    setErro("");
+    try {
+      setErro("");
 
-    const remedioData = {
-      nome: nome.toUpperCase(),
-      dosagem,
-      frequencia,
-      horario,
-      observacoes,
-      imagemReceita,
-      status: "ativo",
-    };
+      // RECUPERAR ID DO USUÁRIO LOGADO
+      const userData = await AsyncStorage.getItem("@usuario_logado");
+      const user = userData ? JSON.parse(userData) : null;
 
-    console.log("Salvando no Banco (CRUD):", remedioData);
+      if (!user?.id) {
+        Alert.alert("Erro", "Sessão expirada. Faça login novamente.");
+        router.replace("/login");
+        return;
+      }
 
-    Alert.alert("Sucesso!", "Lembrete de remédio salvo com sucesso.", [
-      { text: "OK", onPress: () => router.replace("/(tabs)/home") },
-    ]);
+      const novoMedicamento = {
+        idoso_id: user.id, // Usa o ID do usuário logado
+        nome: nome.toUpperCase(),
+        dosagem: dosagem,
+        unidade: "UN", // Ou extraia do texto se desejar
+        quantidade_estoque: 0,
+        quantidade_alerta: 3,
+        foto: imagemReceita,
+        observacoes: observacoes,
+        duracao_dias: parseInt(duracaoDias),
+      };
+
+      await MedicamentoService.create(
+        novoMedicamento,
+        horario,
+        parseInt(frequencia),
+        parseInt(duracaoDias),
+      );
+
+      Alert.alert("Sucesso!", "Remédio e horários configurados.");
+      router.replace("/TelaIdoso");
+    } catch (e) {
+      setErro("Erro ao salvar. Verifique se o banco de dados foi atualizado.");
+    }
   };
 
   return (
@@ -144,6 +178,18 @@ export default function NewRemedyScreen() {
               />
             </View>
 
+            {/* Duração (em dias) */}
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>Duração (em dias)</Text>
+              <TextInput
+                style={[styles.input, styles.simpleInput]}
+                value={duracaoDias}
+                onChangeText={setDuracaoDias}
+                placeholder="Ex: 7"
+                keyboardType="numeric"
+              />
+            </View>
+
             {/* Horário */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>
@@ -160,15 +206,28 @@ export default function NewRemedyScreen() {
 
             {/* Frequência */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>
-                Repetir a cada... <Text style={{ color: Colors.error }}>*</Text>
-              </Text>
-              <TextInput
-                style={[styles.input, styles.simpleInput]}
-                value={frequencia}
-                onChangeText={setFrequencia}
-                placeholder="Ex: AO DIA, 8 em 8 horas"
-              />
+              <Text style={styles.label}>Repetir a cada quantos horas?</Text>
+              <View style={styles.frequenciaContainer}>
+                {opcoesFrequencia.map((item) => (
+                  <TouchableOpacity
+                    key={item.valor}
+                    style={[
+                      styles.chip,
+                      frequencia === item.valor && styles.chipSelected,
+                    ]}
+                    onPress={() => setFrequencia(item.valor)}
+                  >
+                    <Text
+                      style={[
+                        styles.chipText,
+                        frequencia === item.valor && styles.chipTextSelected,
+                      ]}
+                    >
+                      {item.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
             </View>
 
             {/* Observações */}
@@ -268,4 +327,25 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   saveButtonText: { color: Colors.white, fontSize: 18, fontWeight: "bold" },
+
+  frequenciaContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 10,
+    marginTop: 8,
+  },
+  chip: {
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    backgroundColor: "#FFF",
+  },
+  chipSelected: {
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
+  },
+  chipText: { color: Colors.primary, fontWeight: "bold" },
+  chipTextSelected: { color: "#FFF" },
 });

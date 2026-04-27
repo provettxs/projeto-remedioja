@@ -5,7 +5,7 @@ let db: SQLite.SQLiteDatabase | null = null;
 export async function getDatabase(): Promise<SQLite.SQLiteDatabase> {
   if (db) return db;
 
-  db = await SQLite.openDatabaseAsync("remedioja.db");
+  db = await SQLite.openDatabaseAsync("remedioja_v3.db");
 
   await db.execAsync("PRAGMA foreign_keys = ON;");
   await db.execAsync(`
@@ -44,19 +44,21 @@ export async function getDatabase(): Promise<SQLite.SQLiteDatabase> {
       UNIQUE(idoso_id, cuidador_id)
     );
 
-    CREATE TABLE IF NOT EXISTS medicamento (
-      id                 INTEGER PRIMARY KEY AUTOINCREMENT,
-      idoso_id           INTEGER NOT NULL,
-      nome               TEXT    NOT NULL,
-      dosagem            TEXT    NOT NULL,
-      unidade            TEXT    NOT NULL,
-      quantidade_estoque INTEGER DEFAULT 0,
-      quantidade_alerta  INTEGER DEFAULT 3,
-      foto               TEXT,
-      criado_em          TEXT    NOT NULL DEFAULT (datetime('now')),
-      FOREIGN KEY (idoso_id) REFERENCES idoso(id) ON DELETE CASCADE
-    );
-
+  CREATE TABLE IF NOT EXISTS medicamento (
+  id                 INTEGER PRIMARY KEY AUTOINCREMENT,
+  idoso_id           INTEGER NOT NULL,
+  nome               TEXT    NOT NULL,
+  dosagem            TEXT,
+  unidade            TEXT    NOT NULL DEFAULT 'UN',
+  quantidade_estoque INTEGER DEFAULT 0,
+  quantidade_alerta  INTEGER DEFAULT 3,
+  foto               TEXT,
+  observacoes        TEXT,    
+  tomado             INTEGER  NOT NULL DEFAULT 0 CHECK(tomado IN (0, 1)),
+  data_termino       TEXT,
+  criado_em          TEXT    NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (idoso_id) REFERENCES idoso(id) ON DELETE CASCADE
+);
     CREATE TABLE IF NOT EXISTS agendamento (
       id             INTEGER PRIMARY KEY AUTOINCREMENT,
       medicamento_id INTEGER NOT NULL,
