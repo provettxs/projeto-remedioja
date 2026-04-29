@@ -1,4 +1,4 @@
-import { MedicamentoService } from "@/database/medicamento_db";
+import { MedicamentoService } from "@database/medicamento_db";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFocusEffect } from "@react-navigation/native";
@@ -256,7 +256,7 @@ const TelaIdoso = () => {
             <View style={styles.bordaAvatar}>
               <Image
                 style={styles.avatarImage}
-                source={require("../assets/Image/Iron.jpg")}
+                source={require("../../assets/Image/Iron.jpg")}
               />
             </View>
             <View>
