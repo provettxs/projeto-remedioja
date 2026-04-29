@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import DateTimePicker from "@react-native-community/datetimepicker";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
@@ -40,6 +41,8 @@ export default function NewRemedyScreen() {
   const [observacoes, setObservacoes] = useState("");
   const [imagemReceita, setImagemReceita] = useState<string | null>(null);
   const [duracaoDias, setDuracaoDias] = useState("7");
+  const [showPicker, setShowPicker] = useState(false);
+  const [date, setDate] = useState(new Date());
   const [erro, setErro] = useState("");
 
   const opcoesFrequencia = [
@@ -53,16 +56,27 @@ export default function NewRemedyScreen() {
   // --- CORREÇÃO: SINCRONIZAR PARÂMETROS COM OS CAMPOS ---
   // Este useEffect garante que toda vez que o Scan enviar novos dados, os campos sejam preenchidos
   useEffect(() => {
+    console.log("PARAMETROS RECEBIDOS:", params);
     if (params.nome) setNome(params.nome as string);
     if (params.dosagem) setDosagem(params.dosagem as string);
     if (params.frequencia) setFrequencia(params.frequencia as string);
-    if (params.horario) setHorario(params.horario as string);
+    if (params.horario) {
+      setHorario(params.horario as string);
+      const [h, m] = (params.horario as string).split(":").map(Number);
+      const d = new Date();
+      d.setHours(h, m);
+      setDate(d);
+    }
     if (params.imagemDaReceita)
       setImagemReceita(params.imagemDaReceita as string);
     if (params.duracaoDias) setDuracaoDias(params.duracaoDias as string);
   }, [params]); // Executa sempre que os parâmetros mudarem
 
   const handleSalvarRemedio = async () => {
+    if (!nome) {
+      setErro("O nome do remédio é obrigatório.");
+      return;
+    }
     const horaRegex = /^([01]\d|2[0-3]):([0-5]\d)$/;
     if (!horaRegex.test(horario)) {
       setErro("Formato de hora inválido. Use 00:00");
@@ -82,29 +96,38 @@ export default function NewRemedyScreen() {
         return;
       }
 
-      const novoMedicamento = {
-        idoso_id: user.id, // Usa o ID do usuário logado
-        nome: nome.toUpperCase(),
-        dosagem: dosagem,
-        unidade: "UN", // Ou extraia do texto se desejar
-        quantidade_estoque: 0,
-        quantidade_alerta: 3,
-        foto: imagemReceita,
-        observacoes: observacoes,
-        duracao_dias: parseInt(duracaoDias),
-      };
-
       await MedicamentoService.create(
-        novoMedicamento,
+        {
+          idoso_id: user.id,
+          nome: nome.toUpperCase().trim(),
+          dosagem: dosagem,
+          unidade: "UN",
+          foto: imagemReceita,
+          observacoes: observacoes,
+        },
         horario,
         parseInt(frequencia),
         parseInt(duracaoDias),
       );
 
-      Alert.alert("Sucesso!", "Remédio e horários configurados.");
-      router.replace("/TelaIdoso");
+      // 2. Feedback profissional
+      Alert.alert("Sucesso!", "Medicamento adicionado ao plano.", [
+        { text: "OK", onPress: () => router.replace("/TelaIdoso") },
+      ]);
     } catch (e) {
-      setErro("Erro ao salvar. Verifique se o banco de dados foi atualizado.");
+      setErro("Erro ao salvar no banco. Tente novamente.");
+    }
+  };
+
+  // Função para lidar com a escolha da hora
+  const onChangeTime = (event: any, selectedDate?: Date) => {
+    setShowPicker(false); // Fecha o picker
+    if (selectedDate) {
+      setDate(selectedDate);
+      // Formata o horário para HH:mm para salvar no estado e no banco
+      const horas = selectedDate.getHours().toString().padStart(2, "0");
+      const minutos = selectedDate.getMinutes().toString().padStart(2, "0");
+      setHorario(`${horas}:${minutos}`);
     }
   };
 
@@ -193,15 +216,32 @@ export default function NewRemedyScreen() {
             {/* Horário */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>
-                Primeiro Horário do Dia{" "}
+                A que horas deseja tomar a primeira dose?{" "}
                 <Text style={{ color: Colors.error }}>*</Text>
               </Text>
-              <TextInput
-                style={[styles.input, styles.simpleInput]}
-                value={horario}
-                onChangeText={setHorario}
-                placeholder="Ex: 08:00"
-              />
+
+              <TouchableOpacity
+                style={styles.timeButton}
+                onPress={() => setShowPicker(true)}
+              >
+                <Ionicons
+                  name="time-outline"
+                  size={24}
+                  color={Colors.primary}
+                />
+                <Text style={styles.timeButtonText}>{horario}</Text>
+                <Text style={styles.timeButtonSub}>Toque para alterar</Text>
+              </TouchableOpacity>
+
+              {showPicker && (
+                <DateTimePicker
+                  value={date}
+                  mode="time"
+                  is24Hour={true}
+                  display={Platform.OS === "ios" ? "spinner" : "default"}
+                  onChange={onChangeTime}
+                />
+              )}
             </View>
 
             {/* Frequência */}
@@ -348,4 +388,25 @@ const styles = StyleSheet.create({
   },
   chipText: { color: Colors.primary, fontWeight: "bold" },
   chipTextSelected: { color: "#FFF" },
+
+  timeButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: 15,
+    padding: 15,
+    backgroundColor: "#FAFBFC",
+    gap: 12,
+  },
+  timeButtonText: {
+    fontSize: 22,
+    fontWeight: "bold",
+    color: Colors.primary,
+  },
+  timeButtonSub: {
+    fontSize: 12,
+    color: "#888",
+    marginLeft: "auto",
+  },
 });

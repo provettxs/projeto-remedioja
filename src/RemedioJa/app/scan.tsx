@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import * as ImageManipulator from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import { Stack, useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
@@ -26,21 +27,100 @@ const extrairHorarioTratado = (texto: string): string => {
     let minutos = match[2] ? match[2] : "00";
     return `${horas}:${minutos}`;
   }
-  return "08:00";
+  return "";
 };
 
-const extrairDosagem = (texto: string): string => {
-  // Busca padrões como "20 MG", "1 CP", "5ML", "10MG"
-  const regex = /(\d+\s?(MG|ML|G|CP|COMPRIMIDO|JATOS|GOTAS))/i;
-  const match = texto.match(regex);
-  return match ? match[0].toUpperCase() : "";
+const extrairDosagemInteligente = (texto: string): string => {
+  const textoUpper = texto.toUpperCase();
+  const regexDosagem =
+    /(\d+(?:\s?(?:E|AND)?\s?\d\/\d)?)\s?(?:\([^)]*\))?\s?(GOTAS|GOTA|COMPRIMIDOS|COMPRIMIDO|CP|ML|MG|G|UN|CAPSULAS|JATOS)/i;
+  const match = textoUpper.match(regexDosagem);
+
+  if (match) {
+    // match[1] será o '18' e match[2] será 'GOTAS'
+    return `${match[1]} ${match[2]}`.toUpperCase();
+  }
+
+  const unidadesIsoladas = /\b(FCO|FRASCO|SPRAY|POMADA|CREME|BISNAGA)\b/i;
+  const matchIsolado = textoUpper.match(unidadesIsoladas);
+  if (matchIsolado) {
+    return matchIsolado[1].toUpperCase(); // Retorna "FCO"
+  }
+
+  return "";
+};
+/**
+ * NOVA: Converte "2x ao dia" em intervalo de horas (12)
+ * ou aceita padrões como "8/8h"
+ */
+const extrairFrequenciaInteligente = (texto: string): string => {
+  const textoUpper = texto.toUpperCase();
+
+  // 1. Procura por "Nx ao dia" ou "N vezes ao dia"
+  const regexVezes = /(\d+)\s?(X|VEZES)\s?(AO|POR)?\s?DIA/i;
+  const matchVezes = textoUpper.match(regexVezes);
+
+  if (matchVezes) {
+    const numVezes = parseInt(matchVezes[1]);
+    if (numVezes > 0) return String(Math.floor(24 / numVezes));
+  }
+
+  if (textoUpper.includes("SID")) return "24";
+  if (textoUpper.includes("BID")) return "12";
+  if (textoUpper.includes("TID")) return "8";
+
+  // 3. Procura por "8/8H", "12/12H" ou apenas "8H", "12H" isolado
+  // Mudamos para capturar o número antes do 'H' de forma mais flexível
+  const regexHoras = /(\d{1,2})\s?([\/E]\s?\d{1,2}\s?)?H\b/i;
+  const matchHoras = textoUpper.match(regexHoras);
+
+  if (matchHoras) {
+    return matchHoras[1]; // Retorna o primeiro número (ex: 8)
+  }
+
+  return "24"; // Padrão: 1x ao dia se não achar nada
 };
 
-const extrairFrequencia = (texto: string): string => {
-  // Busca padrões como "12/12H", "8 EM 8 HORAS", "UMA VEZ AO DIA"
-  const regex = /(\d+\s?[\/e]\s?\d+\s?H|DIARIAMENTE|UMA VEZ AO DIA|AO DIA)/i;
-  const match = texto.match(regex);
-  return match ? match[0].toUpperCase() : "";
+/**
+ * NOVA: Calcula a duração baseada na diferença entre
+ * a data da receita e a data de retorno
+ */
+const extrairDuracaoInteligente = (texto: string): string => {
+  const textoUpper = texto.toUpperCase();
+
+  // 1. Tenta encontrar padrões como "6 DIAS", "DURANTE 10 DIAS", "POR 5 DIAS"
+  const regexDiasEscritos = /(?:DURANTE|POR|PELO PERÍODO DE)?\s?(\d+)\s?DIAS/i;
+  const matchDias = textoUpper.match(regexDiasEscritos);
+
+  if (matchDias) {
+    return matchDias[1]; // Retorna o "6" se encontrar "6 dias"
+  }
+
+  // 2. Se não encontrar o texto "X dias", tenta o cálculo pelas datas (Plano B)
+  const regexData = /\b(\d{1,2}\/\d{1,2}\/\d{2,4})\b/g;
+  const matches = texto.match(regexData);
+
+  if (matches && matches.length >= 2) {
+    const parseData = (d: string) => {
+      const p = d.split("/");
+      let ano = parseInt(p[2]);
+      if (ano < 100) ano += 2000;
+      return new Date(ano, parseInt(p[1]) - 1, parseInt(p[0]));
+    };
+
+    try {
+      const dataInicio = parseData(matches[0]);
+      const dataFim = parseData(matches[matches.length - 1]);
+      const diff = Math.ceil(
+        (dataFim.getTime() - dataInicio.getTime()) / (1000 * 60 * 60 * 24),
+      );
+      if (diff > 0 && diff < 365) return String(diff);
+    } catch (e) {
+      console.log("Erro ao calcular data");
+    }
+  }
+
+  return ""; // Retorno padrão se tudo falhar
 };
 
 const extrairNomeRemedioInteligente = (textoBruto: string): string => {
@@ -55,6 +135,7 @@ const extrairNomeRemedioInteligente = (textoBruto: string): string => {
     "ESTADO DE",
     "PREFEITURA",
     "CONTÍNUO",
+    "FARMÁCIA",
   ];
 
   const linhas = textoBruto
@@ -69,7 +150,6 @@ const extrairNomeRemedioInteligente = (textoBruto: string): string => {
     );
 
     if (!ehCabecalho) {
-      // Remove números de lista (ex: "2 - ") e mantém o nome
       return linhaUpper.replace(/^\d+\s*[-.]\s*/, "");
     }
   }
@@ -95,22 +175,27 @@ export default function ScanRecipeScreen() {
   const processImageWithOCR = async (imageUri: string) => {
     setLoading(true);
     try {
+      const manipResult = await ImageManipulator.manipulateAsync(
+        imageUri,
+        [{ resize: { width: 1000 } }],
+        { compress: 0.7, format: ImageManipulator.SaveFormat.JPEG },
+      );
+
       const formData = new FormData();
       formData.append("file", {
-        uri: imageUri,
+        uri: manipResult.uri,
         type: "image/jpeg",
         name: "recipe.jpg",
       } as any);
       formData.append("language", "por");
-      formData.append("apikey", "OCR_API_KEY");
+      formData.append("apikey", "K88617392588957");
 
       const response = await fetch("https://api.ocr.space/parse/image", {
         method: "POST",
         body: formData,
       });
 
-      if (!response.ok)
-        throw new Error("Erro na comunicação com o servidor de OCR.");
+      if (!response.ok) throw new Error("Erro na comunicação com o servidor.");
 
       const result = await response.json();
 
@@ -121,38 +206,28 @@ export default function ScanRecipeScreen() {
       if (result.ParsedResults?.[0]) {
         const textoLido = result.ParsedResults[0].ParsedText;
 
-        // Extração com validação básica
+        // Extração Inteligente
         const nomeFinal = extrairNomeRemedioInteligente(textoLido);
-        if (nomeFinal === "MEDICAMENTO") {
-          Alert.alert(
-            "Aviso",
-            "Não conseguimos ler o nome com clareza. Por favor, verifique os campos.",
-          );
-        }
+        const frequenciaCalculada = extrairFrequenciaInteligente(textoLido);
+        const duracaoCalculada = extrairDuracaoInteligente(textoLido);
 
-        setLoading(false);
-
-        // ENVIO PARA A PRÓXIMA TELA
         router.push({
           pathname: "/novo-remedio",
           params: {
-            nome: nomeFinal,
+            nome: String(nomeFinal),
             horario: extrairHorarioTratado(textoLido),
-            dosagem: extrairDosagem(textoLido),
-            frequencia: extrairFrequencia(textoLido),
-            imagemDaReceita: imageUri,
+            dosagem: extrairDosagemInteligente(textoLido),
+            frequencia: frequenciaCalculada,
+            duracaoDias: duracaoCalculada,
+            imagemDaReceita: manipResult.uri,
           },
         });
-      } else {
-        throw new Error("Falha no processamento.");
       }
-    } catch (error) {
-      setLoading(false);
+    } catch (error: any) {
       console.error(error);
-      Alert.alert(
-        "Erro de Leitura",
-        "Tente tirar a foto bem de perto apenas do remédio.",
-      );
+      Alert.alert("Erro", "Falha na leitura. Verifique sua conexão.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -193,11 +268,10 @@ export default function ScanRecipeScreen() {
               <View style={styles.overlayMascara}>
                 <View style={styles.furoFoco} />
               </View>
-
               <View style={styles.placeholderContainer}>
                 <Ionicons name="receipt-outline" size={60} color="#dadde0" />
                 <Text style={styles.guiaTexto}>
-                  Aproxime a câmera e alinhe o nome e dosagem no quadro verde
+                  Alinhe o nome do remédio no quadro verde
                 </Text>
               </View>
             </View>
@@ -210,12 +284,8 @@ export default function ScanRecipeScreen() {
           disabled={loading}
         >
           <Ionicons name="camera" size={24} color="#FFF" />
-          <Text style={styles.buttonText}>TIRAR FOTO DO NOME</Text>
+          <Text style={styles.buttonText}>TIRAR FOTO DA RECEITA</Text>
         </TouchableOpacity>
-
-        <Text style={styles.footerHint}>
-          O app tentará identificar nome, dosagem e frequência automaticamente.
-        </Text>
       </View>
     </SafeAreaView>
   );
@@ -225,7 +295,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F5F7FA" },
   content: { flex: 1, padding: 20, justifyContent: "center" },
   imagePreview: {
-    height: 300,
+    height: 350,
     backgroundColor: "#000",
     borderRadius: 20,
     borderWidth: 2,
@@ -251,11 +321,10 @@ const styles = StyleSheet.create({
   },
   furoFoco: {
     width: width * 0.85,
-    height: 80,
+    height: 100,
     borderWidth: 3,
     borderColor: "#3eed47",
     borderRadius: 12,
-    backgroundColor: "transparent",
   },
   image: { width: "100%", height: "100%" },
   placeholderContainer: {
@@ -290,10 +359,4 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   buttonText: { color: "#FFF", fontSize: 18, fontWeight: "bold" },
-  footerHint: {
-    marginTop: 15,
-    color: "#888",
-    textAlign: "center",
-    fontSize: 12,
-  },
 });

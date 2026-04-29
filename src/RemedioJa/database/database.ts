@@ -5,7 +5,7 @@ let db: SQLite.SQLiteDatabase | null = null;
 export async function getDatabase(): Promise<SQLite.SQLiteDatabase> {
   if (db) return db;
 
-  db = await SQLite.openDatabaseAsync("remedioja_v3.db");
+  db = await SQLite.openDatabaseAsync("remedioja_v4.db");
 
   await db.execAsync("PRAGMA foreign_keys = ON;");
   await db.execAsync(`
@@ -49,6 +49,8 @@ export async function getDatabase(): Promise<SQLite.SQLiteDatabase> {
   idoso_id           INTEGER NOT NULL,
   nome               TEXT    NOT NULL,
   dosagem            TEXT,
+  duracao_dias       INTEGER,
+  frequencia_horas   INTEGER,
   unidade            TEXT    NOT NULL DEFAULT 'UN',
   quantidade_estoque INTEGER DEFAULT 0,
   quantidade_alerta  INTEGER DEFAULT 3,

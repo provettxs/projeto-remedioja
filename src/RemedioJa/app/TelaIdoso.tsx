@@ -149,10 +149,37 @@ const TelaIdoso = () => {
     }
   };
 
+  // --- FUNÇÃO PARA EXCLUIR ---
+  const excluirRemedio = (id: number) => {
+    Alert.alert("Excluir", "Deseja remover este remédio?", [
+      { text: "Cancelar", style: "cancel" },
+      {
+        text: "Excluir",
+        style: "destructive",
+        onPress: async () => {
+          try {
+            await MedicamentoService.delete(id); // Verifique se o seu service tem o .delete
+            setRemedios((prev) => prev.filter((r) => r.id !== id));
+          } catch (e) {
+            Alert.alert("Erro", "Não foi possível excluir.");
+          }
+        },
+      },
+    ]);
+  };
+
+  // --- FUNÇÃO PARA EDITAR ---
+  const editarRemedio = (id: number) => {
+    router.push({
+      pathname: "/novo-remedio",
+      params: { id: id, modo: "editar" },
+    });
+  };
+
   const exportarBanco = async () => {
     try {
       const baseDir = (FileSystem as any).documentDirectory;
-      const dbUri = `${baseDir}SQLite/remedioja_v3.db`;
+      const dbUri = `${baseDir}SQLite/remedioja_v4.db`;
 
       // ESTA LINHA É A MAIS IMPORTANTE AGORA:
       console.log("DEBUG - PROCURANDO EM:", dbUri);
@@ -280,6 +307,7 @@ const TelaIdoso = () => {
                 <Text style={styles.nomeMedicamento}>{item.nome}</Text>
                 <Text style={styles.horario}>{item.horario}</Text>
               </View>
+
               <View style={styles.dosagemBadge}>
                 <Text style={styles.textoDosagem}>
                   {item.dosagem} {item.unidade || "UN"}
@@ -300,6 +328,42 @@ const TelaIdoso = () => {
                 <Text style={styles.textoBrancoBotao}>
                   {item.tomado ? "TOMADO" : "MARCAR COMO TOMADO"}
                 </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={() => editarRemedio(item.id)}
+                style={{ padding: 5, marginLeft: 5 }}
+              >
+                <Text
+                  style={{
+                    position: "absolute",
+                    left: 30,
+                    top: 0,
+                    fontSize: 18,
+                    color: "#000000",
+                  }}
+                >
+                  Editar
+                </Text>
+                <Ionicons name="create" size={20} color="#0081c9" />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={() => excluirRemedio(item.id)}
+                style={{ padding: 5, marginLeft: 5 }}
+              >
+                <Text
+                  style={{
+                    position: "absolute",
+                    left: 30,
+                    top: 0,
+                    fontSize: 18,
+                    color: "#000000",
+                  }}
+                >
+                  Excluir
+                </Text>
+                <Ionicons name="trash" size={20} color="#FF3B30" />
               </TouchableOpacity>
             </View>
           ))

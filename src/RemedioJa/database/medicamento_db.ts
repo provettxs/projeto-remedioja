@@ -11,8 +11,8 @@ export interface Medicamento {
   foto?: string | null;
   tomado?: boolean;
   observacoes?: string;
-  horario?: string;
   duracao_dias?: number;
+  frequencia_horas?: number;
 }
 
 export const MedicamentoService = {
@@ -26,13 +26,16 @@ export const MedicamentoService = {
     const db = await getDatabase();
     let medicamentoId: number = 0;
 
+    const freq = Math.max(frequenciaHoras || 24, 1);
+    const dias = duracaoDias || 7;
+
     await db.withTransactionAsync(async () => {
       const dataTermino = new Date();
-      dataTermino.setDate(dataTermino.getDate() + duracaoDias);
+      dataTermino.setDate(dataTermino.getDate() + dias);
 
       const result = await db.runAsync(
-        `INSERT INTO medicamento (idoso_id, nome, dosagem, unidade, foto, observacoes, tomado, data_termino) 
-         VALUES (?, ?, ?, ?, ?, ?, 0, ?)`,
+        `INSERT INTO medicamento (idoso_id, nome, dosagem, unidade, foto, observacoes, tomado, data_termino, duracao_dias, frequencia_horas) 
+         VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?)`,
         [
           med.idoso_id,
           med.nome,
@@ -41,15 +44,18 @@ export const MedicamentoService = {
           med.foto ?? null,
           med.observacoes ?? null,
           dataTermino.toISOString(),
+          dias,
+          freq,
         ],
       );
 
       medicamentoId = result.lastInsertRowId;
 
-      let [hora, minuto] = horarioInicial.split(":").map(Number);
+      let [horaOriginal, minuto] = horarioInicial.split(":").map(Number);
+      const dosesPorDia = Math.floor(24 / freq);
 
-      for (let i = 0; i < 24; i += frequenciaHoras) {
-        const h = (hora + i) % 24;
+      for (let i = 0; i < dosesPorDia; i++) {
+        const h = (horaOriginal + i * freq) % 24;
         const horarioFormatado = `${h.toString().padStart(2, "0")}:${minuto.toString().padStart(2, "0")}`;
 
         await db.runAsync(
