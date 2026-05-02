@@ -1,10 +1,19 @@
-import * as SQLite from "expo-sqlite";
+import { Platform } from 'react-native';
 
-let db: SQLite.SQLiteDatabase | null = null;
+let db: any | null = null;
 
-export async function getDatabase(): Promise<SQLite.SQLiteDatabase> {
+function isWebPlatform() {
+  return Platform.OS === 'web';
+}
+
+export async function getDatabase(): Promise<any> {
+  if (isWebPlatform()) {
+    throw new Error('SQLite não está disponível na web. Use o app no celular.');
+  }
+
   if (db) return db;
 
+  const SQLite = await import('expo-sqlite');
   db = await SQLite.openDatabaseAsync("remedioja_v4.db");
 
   await db.execAsync("PRAGMA foreign_keys = ON;");

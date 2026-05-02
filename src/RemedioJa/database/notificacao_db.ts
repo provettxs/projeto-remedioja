@@ -127,3 +127,16 @@ export async function limparNotificacoesLidas(usuarioId: number): Promise<number
   );
   return result.changes;
 }
+
+/**
+ * Remove todas as notificações de um usuário (lidas e não lidas).
+ * Retorna o número de linhas removidas.
+ */
+export async function deletarTodasNotificacoes(usuarioId: number): Promise<number> {
+  const db = await getDatabase();
+  const result = await db.runAsync(
+    'DELETE FROM notificacao WHERE usuario_id = ?;',
+    [usuarioId],
+  );
+  return result.changes;
+}

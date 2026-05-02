@@ -34,6 +34,21 @@
     "plugins": [
       "expo-router",
       "expo-sqlite",
+      "expo-camera",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/Image/Logo.remedioja.png",
+          "color": "#004080",
+          "defaultChannel": "alerta-dose"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "O RemédioJá usa sua localização para encontrar farmácias próximas."
+        }
+      ],
       "@react-native-community/datetimepicker",
       "expo-localization"
     ],
