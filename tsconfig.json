@@ -4,7 +4,11 @@
     "strict": true,
     "paths": {
       "@/*": [ "./*" ],
-      "@database/*": [ "src/RemedioJa/database/*" ]
+      "@database/*": [ "src/RemedioJa/database/*" ],
+      "@components/*": [ "src/RemedioJa/components/*" ],
+      "@contexts/*": [ "src/RemedioJa/contexts/*" ],
+      "@services/*": [ "src/RemedioJa/services/*" ],
+      "@types/*": [ "src/RemedioJa/types/*" ]
     }
   },
   "include": [

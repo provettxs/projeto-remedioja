@@ -15,7 +15,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useTema } from "../contexts/TemaContext";
+import { useTema } from "@contexts/TemaContext";
 
 const CUIDADOR_KEY = "@dados_cuidador";
 

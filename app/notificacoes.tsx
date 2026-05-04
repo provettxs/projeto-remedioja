@@ -11,7 +11,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import BarraNavegacao from "../components/BarraNavegacao";
+import BarraNavegacao from "@components/BarraNavegacao";
 import {
   buscarPorUsuario,
   criarNotificacao,
@@ -19,12 +19,12 @@ import {
   deletarTodasNotificacoes,
   marcarComoLida,
   marcarTodasComoLidas,
-} from "../database/notificacao_db";
+} from "@database/notificacao_db";
 import {
   agendarNotificacaoTeste,
   enviarNotificacaoNativa,
-} from "../services/notificacaoNativa";
-import { Notificacao, TipoNotificacao } from "../types/Notificacao";
+} from "@services/notificacaoNativa";
+import { Notificacao, TipoNotificacao } from "@types/Notificacao";
 
 // TODO: buscar do AsyncStorage/@sessao_ativa após integrar autenticação
 const USUARIO_ID = 1;

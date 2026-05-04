@@ -1,4 +1,4 @@
-﻿import { Ionicons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { Stack, useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useState } from "react";
 import {
@@ -15,21 +15,21 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import BarraNavegacao from "../components/BarraNavegacao";
-import { useTema } from "../contexts/TemaContext";
+import BarraNavegacao from "@components/BarraNavegacao";
+import { useTema } from "@contexts/TemaContext";
 import {
   Farmacia,
   alternarFavorita,
   buscarFarmacias,
   criarFarmacia,
   deletarFarmacia,
-} from "../database/farmacia_db";
+} from "@database/farmacia_db";
 import {
   Coordenadas,
   calcularDistanciaKm,
   formatarDistancia,
   obterLocalizacao,
-} from "../services/geolocation";
+} from "@services/geolocation";
 
 type Filtro = "TODAS" | "PARCEIRAS" | "FAVORITAS" | "PROXIMAS";
 type FormFarmacia = { nome: string; endereco: string; telefone: string; horario: string; especialidade: string };
