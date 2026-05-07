@@ -15,7 +15,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { MedicamentoService } from "@database/medicamento_db";
+import { MedicamentoService } from "../src/RemedioJa/database/medicamento_db";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 

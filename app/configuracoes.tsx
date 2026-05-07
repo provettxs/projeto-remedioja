@@ -17,59 +17,91 @@ import {
     View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import BarraNavegacao from "@components/BarraNavegacao";
-import { TamanhoFonte, useTema } from "@contexts/TemaContext";
-import { sincronizarAlertas } from "@services/monitorRemedios";
+import BarraNavegacao from "../src/RemedioJa/components/BarraNavegacao";
+import { TamanhoFonte, useTema } from "../src/RemedioJa/contexts/TemaContext";
+import { sincronizarAlertas } from "../src/RemedioJa/services/monitorRemedios";
 
 const USUARIO_ID = 1;
 
 // --- TIPOS ---
 type OpcaoItem = {
-    id: string;
-    icone: string;
-    corIcone?: string;
-    label: string;
-    sublabel?: string;
-    tipo: "nav" | "toggle" | "info";
-    valor?: boolean;
-    onToggle?: (v: boolean) => void;
-    onPress?: () => void;
-    badge?: string;
-    corBadge?: string;
+  id: string;
+  icone: string;
+  corIcone?: string;
+  label: string;
+  sublabel?: string;
+  tipo: "nav" | "toggle" | "info";
+  valor?: boolean;
+  onToggle?: (v: boolean) => void;
+  onPress?: () => void;
+  badge?: string;
+  corBadge?: string;
 };
 
 // --- COMPONENTES ---
 function SecaoTitulo({ titulo, cores }: { titulo: string; cores: any }) {
-    return <Text style={[styles.secaoTitulo, { color: cores.textoMuted }]}>{titulo.toUpperCase()}</Text>;
+  return (
+    <Text style={[styles.secaoTitulo, { color: cores.textoMuted }]}>
+      {titulo.toUpperCase()}
+    </Text>
+  );
 }
 
 function OpcaoRow({ item, cores }: { item: OpcaoItem; cores: any }) {
-    return (
-        <TouchableOpacity
-            style={styles.opcaoRow}
-            onPress={item.tipo !== "toggle" ? item.onPress : undefined}
-            activeOpacity={item.tipo === "toggle" ? 1 : 0.7}
+  return (
+    <TouchableOpacity
+      style={styles.opcaoRow}
+      onPress={item.tipo !== "toggle" ? item.onPress : undefined}
+      activeOpacity={item.tipo === "toggle" ? 1 : 0.7}
+    >
+      <View
+        style={[
+          styles.opcaoIconeBg,
+          {
+            backgroundColor: item.corIcone
+              ? item.corIcone + "20"
+              : cores.separador,
+          },
+        ]}
+      >
+        <Ionicons
+          name={item.icone as any}
+          size={20}
+          color={item.corIcone ?? cores.textoSub}
+        />
+      </View>
+      <View style={styles.opcaoInfo}>
+        <Text style={[styles.opcaoLabel, { color: cores.texto }]}>
+          {item.label}
+        </Text>
+        {item.sublabel ? (
+          <Text style={[styles.opcaoSublabel, { color: cores.textoMuted }]}>
+            {item.sublabel}
+          </Text>
+        ) : null}
+      </View>
+      {item.badge && (
+        <View
+          style={[
+            styles.opcaoBadge,
+            { backgroundColor: item.corBadge ?? "#0081c9" },
+          ]}
         >
-            <View style={[styles.opcaoIconeBg, { backgroundColor: item.corIcone ? item.corIcone + "20" : cores.separador }]}>
-                <Ionicons name={item.icone as any} size={20} color={item.corIcone ?? cores.textoSub} />
-            </View>
-            <View style={styles.opcaoInfo}>
-                <Text style={[styles.opcaoLabel, { color: cores.texto }]}>{item.label}</Text>
-                {item.sublabel ? <Text style={[styles.opcaoSublabel, { color: cores.textoMuted }]}>{item.sublabel}</Text> : null}
-            </View>
-            {item.badge && (
-                <View style={[styles.opcaoBadge, { backgroundColor: item.corBadge ?? "#0081c9" }]}>
-                    <Text style={styles.opcaoBadgeTexto}>{item.badge}</Text>
-                </View>
-            )}
-            {item.tipo === "toggle" ? (
-                <Switch value={item.valor} onValueChange={item.onToggle}
-                    trackColor={{ false: cores.borda, true: "#004080" }} thumbColor="white" />
-            ) : item.tipo === "nav" ? (
-                <Ionicons name="chevron-forward" size={18} color={cores.textoMuted} />
-            ) : null}
-        </TouchableOpacity>
-    );
+          <Text style={styles.opcaoBadgeTexto}>{item.badge}</Text>
+        </View>
+      )}
+      {item.tipo === "toggle" ? (
+        <Switch
+          value={item.valor}
+          onValueChange={item.onToggle}
+          trackColor={{ false: cores.borda, true: "#004080" }}
+          thumbColor="white"
+        />
+      ) : item.tipo === "nav" ? (
+        <Ionicons name="chevron-forward" size={18} color={cores.textoMuted} />
+      ) : null}
+    </TouchableOpacity>
+  );
 }
 
 // --- TELA ---
@@ -78,13 +110,34 @@ const TOGGLES_KEY = "@config_toggles";
 type ModalTipo = "faq" | "privacidade" | "fonte" | null;
 
 const FAQ_ITENS = [
-    { q: "Como adicionar um remédio?", r: "Na tela principal, toque no botão '+' para cadastrar um novo medicamento com nome, dose, horário e estoque." },
-    { q: "Como funcionam os lembretes?", r: "O app agenda notificações no horário configurado. Certifique-se de que as notificações estão ativadas nas configurações do celular." },
-    { q: "O que é o alerta de estoque baixo?", r: "Quando a quantidade de um remédio fica abaixo do nível de alerta configurado, você recebe uma notificação para reabastecer." },
-    { q: "Como alterar minha foto de perfil?", r: "Vá em Configurações → Editar Perfil e toque na foto atual ou no ícone de câmera." },
-    { q: "Como vincular um cuidador?", r: "Acesse Configurações → Cuidador Vinculado e preencha os dados da pessoa responsável pelo seu acompanhamento." },
-    { q: "Posso usar o app sem internet?", r: "Sim! Os dados são salvos localmente no seu dispositivo. A internet só é necessária para futuras funcionalidades de sincronização." },
-    { q: "Como encontrar farmácias próximas?", r: "Acesse a aba de farmácias na barra inferior. Ative o GPS para ordenar pelo mais próximo." },
+  {
+    q: "Como adicionar um remédio?",
+    r: "Na tela principal, toque no botão '+' para cadastrar um novo medicamento com nome, dose, horário e estoque.",
+  },
+  {
+    q: "Como funcionam os lembretes?",
+    r: "O app agenda notificações no horário configurado. Certifique-se de que as notificações estão ativadas nas configurações do celular.",
+  },
+  {
+    q: "O que é o alerta de estoque baixo?",
+    r: "Quando a quantidade de um remédio fica abaixo do nível de alerta configurado, você recebe uma notificação para reabastecer.",
+  },
+  {
+    q: "Como alterar minha foto de perfil?",
+    r: "Vá em Configurações → Editar Perfil e toque na foto atual ou no ícone de câmera.",
+  },
+  {
+    q: "Como vincular um cuidador?",
+    r: "Acesse Configurações → Cuidador Vinculado e preencha os dados da pessoa responsável pelo seu acompanhamento.",
+  },
+  {
+    q: "Posso usar o app sem internet?",
+    r: "Sim! Os dados são salvos localmente no seu dispositivo. A internet só é necessária para futuras funcionalidades de sincronização.",
+  },
+  {
+    q: "Como encontrar farmácias próximas?",
+    r: "Acesse a aba de farmácias na barra inferior. Ative o GPS para ordenar pelo mais próximo.",
+  },
 ];
 
 const POLITICA_PRIVACIDADE = `Política de Privacidade — RemédioJá
@@ -114,591 +167,829 @@ Para dúvidas: suporte@remedioja.com.br
 
 © 2026 PUC Minas — Todos os direitos reservados.`;
 
-const OPCOES_FONTE: { label: string; valor: TamanhoFonte; exemplo: number }[] = [
+const OPCOES_FONTE: { label: string; valor: TamanhoFonte; exemplo: number }[] =
+  [
     { label: "Pequeno", valor: "pequeno", exemplo: 13 },
     { label: "Normal", valor: "normal", exemplo: 15 },
     { label: "Grande", valor: "grande", exemplo: 18 },
     { label: "Muito Grande", valor: "muito_grande", exemplo: 22 },
-];
+  ];
 
 export default function ConfiguracoesScreen() {
-    const router = useRouter();
-    const { cores, escuro, alternarTema, tamanhoFonte, escalaFonte, setTamanhoFonte } = useTema();
-    const [perfilNome, setPerfilNome] = useState("Carregando...");
-    const [perfilEmail, setPerfilEmail] = useState("");
-    const [perfilFoto, setPerfilFoto] = useState<string | null>(null);
-    const [toggles, setToggles] = useState({
-        biometria: false,
-        alertaDose: true,
-        alertaEstoque: true,
-        alertaSOS: true,
+  const router = useRouter();
+  const {
+    cores,
+    escuro,
+    alternarTema,
+    tamanhoFonte,
+    escalaFonte,
+    setTamanhoFonte,
+  } = useTema();
+  const [perfilNome, setPerfilNome] = useState("Carregando...");
+  const [perfilEmail, setPerfilEmail] = useState("");
+  const [perfilFoto, setPerfilFoto] = useState<string | null>(null);
+  const [toggles, setToggles] = useState({
+    biometria: false,
+    alertaDose: true,
+    alertaEstoque: true,
+    alertaSOS: true,
+  });
+  const [modalAtivo, setModalAtivo] = useState<ModalTipo>(null);
+
+  const fs = (base: number) => base * escalaFonte;
+
+  const carregarPerfil = useCallback(async () => {
+    try {
+      const json = await AsyncStorage.getItem("@sessao_ativa");
+      if (json) {
+        const u = JSON.parse(json);
+        setPerfilNome(u.nome ?? "Usuário");
+        setPerfilEmail(u.email ?? "");
+        setPerfilFoto(u.foto_perfil ?? null);
+      }
+    } catch (e) {
+      console.warn("Erro ao carregar perfil:", e);
+    }
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      carregarPerfil();
+    }, [carregarPerfil])
+  );
+
+  useEffect(() => {
+    AsyncStorage.getItem(TOGGLES_KEY).then((val) => {
+      if (val != null) setToggles(JSON.parse(val));
     });
-    const [modalAtivo, setModalAtivo] = useState<ModalTipo>(null);
+  }, []);
 
-    const fs = (base: number) => base * escalaFonte;
-
-    const carregarPerfil = useCallback(async () => {
-        try {
-            const json = await AsyncStorage.getItem("@sessao_ativa");
-            if (json) {
-                const u = JSON.parse(json);
-                setPerfilNome(u.nome ?? "Usuário");
-                setPerfilEmail(u.email ?? "");
-                setPerfilFoto(u.foto_perfil ?? null);
-            }
-        } catch (e) { console.warn("Erro ao carregar perfil:", e); }
-    }, []);
-
-    useFocusEffect(carregarPerfil);
-
-    useEffect(() => {
-        AsyncStorage.getItem(TOGGLES_KEY).then((val) => {
-            if (val != null) setToggles(JSON.parse(val));
+  const setToggle = useCallback(
+    (key: keyof typeof toggles) => async (val: boolean) => {
+      if (key === "biometria" && val) {
+        const compativel = await LocalAuthentication.hasHardwareAsync();
+        const registrado = await LocalAuthentication.isEnrolledAsync();
+        if (!compativel || !registrado) {
+          Alert.alert(
+            "Biometria",
+            "Seu dispositivo não tem biometria configurada.",
+          );
+          return;
+        }
+        const resultado = await LocalAuthentication.authenticateAsync({
+          promptMessage: "Confirme sua identidade para ativar a biometria",
+          cancelLabel: "Cancelar",
         });
-    }, []);
+        if (!resultado.success) return;
+      }
+      setToggles((prev) => {
+        const novo = { ...prev, [key]: val };
+        AsyncStorage.setItem(TOGGLES_KEY, JSON.stringify(novo));
+        if (
+          (key === "alertaDose" || key === "alertaEstoque") &&
+          Platform.OS !== "web"
+        ) {
+          sincronizarAlertas(USUARIO_ID).catch(() => {});
+        }
+        return novo;
+      });
+    },
+    [],
+  );
 
-    const setToggle = useCallback(
-        (key: keyof typeof toggles) => async (val: boolean) => {
-            if (key === "biometria" && val) {
-                const compativel = await LocalAuthentication.hasHardwareAsync();
-                const registrado = await LocalAuthentication.isEnrolledAsync();
-                if (!compativel || !registrado) {
-                    Alert.alert("Biometria", "Seu dispositivo não tem biometria configurada.");
-                    return;
-                }
-                const resultado = await LocalAuthentication.authenticateAsync({
-                    promptMessage: "Confirme sua identidade para ativar a biometria",
-                    cancelLabel: "Cancelar",
-                });
-                if (!resultado.success) return;
-            }
-            setToggles((prev) => {
-                const novo = { ...prev, [key]: val };
-                AsyncStorage.setItem(TOGGLES_KEY, JSON.stringify(novo));
-                if ((key === "alertaDose" || key === "alertaEstoque") && Platform.OS !== "web") {
-                    sincronizarAlertas(USUARIO_ID).catch(() => { });
-                }
-                return novo;
-            });
-        },
-        [],
-    );
+  const contaItens: OpcaoItem[] = [
+    {
+      id: "perfil",
+      icone: "person",
+      corIcone: "#004080",
+      label: "Editar Perfil",
+      sublabel: "Nome, foto, telefone",
+      tipo: "nav",
+      onPress: () => router.push("/editar-perfil"),
+    },
+    {
+      id: "remedios",
+      icone: "medkit",
+      corIcone: "#00796B",
+      label: "Meus Remédios",
+      sublabel: "Gerencie sua lista de medicamentos",
+      tipo: "nav",
+      onPress: () => router.push("/tabs/TelaIdoso"),
+    },
+    {
+      id: "cuidador",
+      icone: "people",
+      corIcone: "#9B59B6",
+      label: "Cuidador Vinculado",
+      sublabel: "Gerencie quem pode te ajudar",
+      tipo: "nav",
+      onPress: () => router.push("/cuidador"),
+    },
+  ];
 
-    const contaItens: OpcaoItem[] = [
-        {
-            id: "perfil",
-            icone: "person",
-            corIcone: "#004080",
-            label: "Editar Perfil",
-            sublabel: "Nome, foto, telefone",
-            tipo: "nav",
-            onPress: () => router.push("/editar-perfil"),
-        },
-        {
-            id: "remedios",
-            icone: "medkit",
-            corIcone: "#00796B",
-            label: "Meus Remédios",
-            sublabel: "Gerencie sua lista de medicamentos",
-            tipo: "nav",
-            onPress: () => router.push("/tabs/TelaIdoso"),
-        },
-        {
-            id: "cuidador",
-            icone: "people",
-            corIcone: "#9B59B6",
-            label: "Cuidador Vinculado",
-            sublabel: "Gerencie quem pode te ajudar",
-            tipo: "nav",
-            onPress: () => router.push("/cuidador"),
-        },
-    ];
+  const segurancaItens: OpcaoItem[] = [
+    {
+      id: "senha",
+      icone: "lock-closed",
+      corIcone: "#8E44AD",
+      label: "Alterar Senha",
+      tipo: "nav",
+      onPress: () => router.push("/alterar-senha"),
+    },
+    {
+      id: "biometria",
+      icone: "finger-print",
+      corIcone: "#8E44AD",
+      label: "Biometria / Face ID",
+      sublabel: toggles.biometria ? "Ativada" : "Desativada",
+      tipo: "toggle",
+      valor: toggles.biometria,
+      onToggle: setToggle("biometria"),
+    },
+  ];
 
-    const segurancaItens: OpcaoItem[] = [
-        {
-            id: "senha",
-            icone: "lock-closed",
-            corIcone: "#8E44AD",
-            label: "Alterar Senha",
-            tipo: "nav",
-            onPress: () => router.push("/alterar-senha"),
-        },
-        {
-            id: "biometria",
-            icone: "finger-print",
-            corIcone: "#8E44AD",
-            label: "Biometria / Face ID",
-            sublabel: toggles.biometria ? "Ativada" : "Desativada",
-            tipo: "toggle",
-            valor: toggles.biometria,
-            onToggle: setToggle("biometria"),
-        },
-    ];
+  const planoItens: OpcaoItem[] = [
+    {
+      id: "assinatura",
+      icone: "star",
+      corIcone: "#F1C40F",
+      label: "Meu Plano",
+      sublabel: "Plano Gratuito",
+      badge: "GRÁTIS",
+      corBadge: "#27AE60",
+      tipo: "nav",
+      onPress: () => Alert.alert("Plano", "Ver planos disponíveis (em breve)"),
+    },
+    {
+      id: "pagamento",
+      icone: "card",
+      corIcone: "#F1C40F",
+      label: "Formas de Pagamento",
+      sublabel: "Cartão, PIX, boleto",
+      tipo: "nav",
+      onPress: () => Alert.alert("Pagamento", "Gerenciar pagamento (em breve)"),
+    },
+  ];
 
-    const planoItens: OpcaoItem[] = [
-        {
-            id: "assinatura",
-            icone: "star",
-            corIcone: "#F1C40F",
-            label: "Meu Plano",
-            sublabel: "Plano Gratuito",
-            badge: "GRÁTIS",
-            corBadge: "#27AE60",
-            tipo: "nav",
-            onPress: () =>
-                Alert.alert("Plano", "Ver planos disponíveis (em breve)"),
-        },
-        {
-            id: "pagamento",
-            icone: "card",
-            corIcone: "#F1C40F",
-            label: "Formas de Pagamento",
-            sublabel: "Cartão, PIX, boleto",
-            tipo: "nav",
-            onPress: () =>
-                Alert.alert("Pagamento", "Gerenciar pagamento (em breve)"),
-        },
-    ];
+  const notificacoesItens: OpcaoItem[] = [
+    {
+      id: "alertaDose",
+      icone: "alarm",
+      corIcone: "#004080",
+      label: "Lembretes de Dose",
+      sublabel: "Avisos no horário do medicamento",
+      tipo: "toggle",
+      valor: toggles.alertaDose,
+      onToggle: setToggle("alertaDose"),
+    },
+    {
+      id: "alertaEstoque",
+      icone: "warning",
+      corIcone: "#CC8800",
+      label: "Alerta de Estoque Baixo",
+      sublabel: "Quando o medicamento estiver acabando",
+      tipo: "toggle",
+      valor: toggles.alertaEstoque,
+      onToggle: setToggle("alertaEstoque"),
+    },
+    {
+      id: "alertaSOS",
+      icone: "medkit",
+      corIcone: "#FF3B30",
+      label: "Notificações de Emergência (SOS)",
+      sublabel: "Alertas enviados ao cuidador",
+      tipo: "toggle",
+      valor: toggles.alertaSOS,
+      onToggle: setToggle("alertaSOS"),
+    },
+  ];
 
-    const notificacoesItens: OpcaoItem[] = [
-        {
-            id: "alertaDose",
-            icone: "alarm",
-            corIcone: "#004080",
-            label: "Lembretes de Dose",
-            sublabel: "Avisos no horário do medicamento",
-            tipo: "toggle",
-            valor: toggles.alertaDose,
-            onToggle: setToggle("alertaDose"),
-        },
-        {
-            id: "alertaEstoque",
-            icone: "warning",
-            corIcone: "#CC8800",
-            label: "Alerta de Estoque Baixo",
-            sublabel: "Quando o medicamento estiver acabando",
-            tipo: "toggle",
-            valor: toggles.alertaEstoque,
-            onToggle: setToggle("alertaEstoque"),
-        },
-        {
-            id: "alertaSOS",
-            icone: "medkit",
-            corIcone: "#FF3B30",
-            label: "Notificações de Emergência (SOS)",
-            sublabel: "Alertas enviados ao cuidador",
-            tipo: "toggle",
-            valor: toggles.alertaSOS,
-            onToggle: setToggle("alertaSOS"),
-        },
-    ];
+  const preferenciasItens: OpcaoItem[] = [
+    {
+      id: "idioma",
+      icone: "language",
+      corIcone: "#16A085",
+      label: "Idioma",
+      sublabel: "Português (Brasil)",
+      tipo: "nav",
+      onPress: () => Alert.alert("Idioma", "Seleção de idioma (em breve)"),
+    },
+    {
+      id: "modoEscuro",
+      icone: "moon",
+      corIcone: "#16A085",
+      label: "Modo Escuro",
+      sublabel: escuro ? "Ativado" : "Desativado",
+      tipo: "toggle",
+      valor: escuro,
+      onToggle: () => alternarTema(),
+    },
+    {
+      id: "fonte",
+      icone: "text",
+      corIcone: "#16A085",
+      label: "Tamanho da Fonte",
+      sublabel:
+        OPCOES_FONTE.find((o) => o.valor === tamanhoFonte)?.label ?? "Normal",
+      tipo: "nav",
+      onPress: () => setModalAtivo("fonte"),
+    },
+  ];
 
-    const preferenciasItens: OpcaoItem[] = [
-        {
-            id: "idioma",
-            icone: "language",
-            corIcone: "#16A085",
-            label: "Idioma",
-            sublabel: "Português (Brasil)",
-            tipo: "nav",
-            onPress: () => Alert.alert("Idioma", "Seleção de idioma (em breve)"),
-        },
-        {
-            id: "modoEscuro",
-            icone: "moon",
-            corIcone: "#16A085",
-            label: "Modo Escuro",
-            sublabel: escuro ? "Ativado" : "Desativado",
-            tipo: "toggle",
-            valor: escuro,
-            onToggle: () => alternarTema(),
-        },
-        {
-            id: "fonte",
-            icone: "text",
-            corIcone: "#16A085",
-            label: "Tamanho da Fonte",
-            sublabel: OPCOES_FONTE.find((o) => o.valor === tamanhoFonte)?.label ?? "Normal",
-            tipo: "nav",
-            onPress: () => setModalAtivo("fonte"),
-        },
-    ];
+  const suporteItens: OpcaoItem[] = [
+    {
+      id: "ajuda",
+      icone: "help-circle",
+      corIcone: "#7F8C8D",
+      label: "Ajuda / FAQ",
+      tipo: "nav",
+      onPress: () => setModalAtivo("faq"),
+    },
+    {
+      id: "faleConosco",
+      icone: "chatbubble",
+      corIcone: "#7F8C8D",
+      label: "Fale Conosco",
+      tipo: "nav",
+      onPress: () =>
+        Linking.openURL(
+          "mailto:suporte@remedioja.com.br?subject=Suporte%20RemédioJá",
+        ),
+    },
+    {
+      id: "privacidade",
+      icone: "shield-checkmark",
+      corIcone: "#7F8C8D",
+      label: "Política de Privacidade",
+      tipo: "nav",
+      onPress: () => setModalAtivo("privacidade"),
+    },
+    {
+      id: "sobre",
+      icone: "information-circle",
+      corIcone: "#7F8C8D",
+      label: "Sobre o RemédioJá",
+      sublabel: "Versão 1.0.0",
+      tipo: "nav",
+      onPress: () =>
+        Alert.alert(
+          "RemédioJá",
+          "Versão 1.0.0\n© 2026 PUC Minas\nTodos os direitos reservados.",
+        ),
+    },
+  ];
 
-    const suporteItens: OpcaoItem[] = [
-        {
-            id: "ajuda",
-            icone: "help-circle",
-            corIcone: "#7F8C8D",
-            label: "Ajuda / FAQ",
-            tipo: "nav",
-            onPress: () => setModalAtivo("faq"),
+  const handleLogout = () => {
+    Alert.alert("Sair", "Deseja encerrar sua sessão?", [
+      { text: "Cancelar", style: "cancel" },
+      {
+        text: "Sair",
+        style: "destructive",
+        onPress: async () => {
+          await AsyncStorage.removeItem("@sessao_ativa");
+          router.replace("/tabs/login");
         },
-        {
-            id: "faleConosco",
-            icone: "chatbubble",
-            corIcone: "#7F8C8D",
-            label: "Fale Conosco",
-            tipo: "nav",
-            onPress: () => Linking.openURL("mailto:suporte@remedioja.com.br?subject=Suporte%20RemédioJá"),
-        },
-        {
-            id: "privacidade",
-            icone: "shield-checkmark",
-            corIcone: "#7F8C8D",
-            label: "Política de Privacidade",
-            tipo: "nav",
-            onPress: () => setModalAtivo("privacidade"),
-        },
-        {
-            id: "sobre",
-            icone: "information-circle",
-            corIcone: "#7F8C8D",
-            label: "Sobre o RemédioJá",
-            sublabel: "Versão 1.0.0",
-            tipo: "nav",
-            onPress: () =>
-                Alert.alert(
-                    "RemédioJá",
-                    "Versão 1.0.0\n© 2026 PUC Minas\nTodos os direitos reservados."
-                ),
-        },
-    ];
+      },
+    ]);
+  };
 
-    const handleLogout = () => {
-        Alert.alert("Sair", "Deseja encerrar sua sessão?", [
-            { text: "Cancelar", style: "cancel" },
-            {
-                text: "Sair",
-                style: "destructive",
-                onPress: async () => {
-                    await AsyncStorage.removeItem("@sessao_ativa");
-                    router.replace("/tabs/login");
-                },
-            },
-        ]);
-    };
-
-    const renderSecao = (itens: OpcaoItem[]) => (
-        <View style={[styles.secaoCard, { backgroundColor: cores.fundoCard }]}>
-            {itens.map((item, i) => (
-                <View key={item.id}>
-                    <OpcaoRow item={item} cores={cores} />
-                    {i < itens.length - 1 && <View style={[styles.divisor, { backgroundColor: cores.separador }]} />}
-                </View>
-            ))}
+  const renderSecao = (itens: OpcaoItem[]) => (
+    <View style={[styles.secaoCard, { backgroundColor: cores.fundoCard }]}>
+      {itens.map((item, i) => (
+        <View key={item.id}>
+          <OpcaoRow item={item} cores={cores} />
+          {i < itens.length - 1 && (
+            <View
+              style={[styles.divisor, { backgroundColor: cores.separador }]}
+            />
+          )}
         </View>
-    );
+      ))}
+    </View>
+  );
 
-    return (
-        <SafeAreaView style={[styles.container, { backgroundColor: cores.fundo }]}>
-            <Stack.Screen options={{ headerShown: false }} />
+  return (
+    <SafeAreaView style={[styles.container, { backgroundColor: cores.fundo }]}>
+      <Stack.Screen options={{ headerShown: false }} />
 
-            <View style={[styles.header, { backgroundColor: cores.headerBg, borderBottomColor: cores.headerBorda }]}>
-                <TouchableOpacity onPress={() => router.back()} style={styles.btnVoltar}>
-                    <Ionicons name="arrow-back" size={24} color={cores.primaria} />
-                </TouchableOpacity>
-                <Text style={[styles.titulo, { color: cores.primaria }]}>Configurações</Text>
-                <View style={{ width: 32 }} />
+      <View
+        style={[
+          styles.header,
+          {
+            backgroundColor: cores.headerBg,
+            borderBottomColor: cores.headerBorda,
+          },
+        ]}
+      >
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={styles.btnVoltar}
+        >
+          <Ionicons name="arrow-back" size={24} color={cores.primaria} />
+        </TouchableOpacity>
+        <Text style={[styles.titulo, { color: cores.primaria }]}>
+          Configurações
+        </Text>
+        <View style={{ width: 32 }} />
+      </View>
+
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* CARD DE PERFIL */}
+        <TouchableOpacity
+          style={[styles.perfilCard, { backgroundColor: cores.fundoCard }]}
+          onPress={() => router.push("/editar-perfil")}
+          activeOpacity={0.85}
+        >
+          <View style={styles.avatarContainer}>
+            {perfilFoto ? (
+              <Image source={{ uri: perfilFoto }} style={styles.avatarFoto} />
+            ) : (
+              <View
+                style={[
+                  styles.avatarCircle,
+                  {
+                    backgroundColor: cores.badgeFundo,
+                    borderColor: cores.primaria,
+                  },
+                ]}
+              >
+                <Ionicons name="person" size={40} color={cores.primaria} />
+              </View>
+            )}
+            <View
+              style={[
+                styles.avatarEditBtn,
+                { backgroundColor: cores.primaria },
+              ]}
+            >
+              <Ionicons name="camera" size={14} color="white" />
             </View>
+          </View>
+          <View style={styles.perfilInfo}>
+            <Text style={[styles.perfilNome, { color: cores.primaria }]}>
+              {perfilNome}
+            </Text>
+            <Text style={[styles.perfilEmail, { color: cores.textoSub }]}>
+              {perfilEmail}
+            </Text>
+            <View style={[styles.planoBadge, { backgroundColor: "#FFF8E1" }]}>
+              <Ionicons name="star" size={12} color="#8A6500" />
+              <Text style={styles.planoTexto}>Plano Gratuito</Text>
+            </View>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={cores.textoMuted} />
+        </TouchableOpacity>
 
-            <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <SecaoTitulo titulo="Minha Conta" cores={cores} />
+        {renderSecao(contaItens)}
 
-                {/* CARD DE PERFIL */}
-                <TouchableOpacity
-                    style={[styles.perfilCard, { backgroundColor: cores.fundoCard }]}
-                    onPress={() => router.push("/editar-perfil")}
-                    activeOpacity={0.85}
-                >
-                    <View style={styles.avatarContainer}>
-                        {perfilFoto ? (
-                            <Image source={{ uri: perfilFoto }} style={styles.avatarFoto} />
-                        ) : (
-                            <View style={[styles.avatarCircle, { backgroundColor: cores.badgeFundo, borderColor: cores.primaria }]}>
-                                <Ionicons name="person" size={40} color={cores.primaria} />
-                            </View>
-                        )}
-                        <View style={[styles.avatarEditBtn, { backgroundColor: cores.primaria }]}>
-                            <Ionicons name="camera" size={14} color="white" />
-                        </View>
-                    </View>
-                    <View style={styles.perfilInfo}>
-                        <Text style={[styles.perfilNome, { color: cores.primaria }]}>{perfilNome}</Text>
-                        <Text style={[styles.perfilEmail, { color: cores.textoSub }]}>{perfilEmail}</Text>
-                        <View style={[styles.planoBadge, { backgroundColor: "#FFF8E1" }]}>
-                            <Ionicons name="star" size={12} color="#8A6500" />
-                            <Text style={styles.planoTexto}>Plano Gratuito</Text>
-                        </View>
-                    </View>
-                    <Ionicons name="chevron-forward" size={18} color={cores.textoMuted} />
-                </TouchableOpacity>
+        <SecaoTitulo titulo="Vínculos" cores={cores} />
+        {renderSecao([
+          {
+            id: "vincular",
+            icone: "qr-code",
+            corIcone: "#004080",
+            label: "Vincular Cuidador / Médico",
+            sublabel: "Escanear QR code ou inserir código",
+            tipo: "nav",
+            onPress: () => router.push("/vincular"),
+          },
+        ])}
 
-                <SecaoTitulo titulo="Minha Conta" cores={cores} />
-                {renderSecao(contaItens)}
+        <SecaoTitulo titulo="Segurança" cores={cores} />
+        {renderSecao(segurancaItens)}
 
-                <SecaoTitulo titulo="Vínculos" cores={cores} />
-                {renderSecao([
-                    {
-                        id: "vincular",
-                        icone: "qr-code",
-                        corIcone: "#004080",
-                        label: "Vincular Cuidador / Médico",
-                        sublabel: "Escanear QR code ou inserir código",
-                        tipo: "nav",
-                        onPress: () => router.push("/vincular"),
-                    },
-                ])}
+        <SecaoTitulo titulo="Plano e Pagamento" cores={cores} />
+        {renderSecao(planoItens)}
 
-                <SecaoTitulo titulo="Segurança" cores={cores} />
-                {renderSecao(segurancaItens)}
+        <SecaoTitulo titulo="Notificações" cores={cores} />
+        {renderSecao(notificacoesItens)}
 
-                <SecaoTitulo titulo="Plano e Pagamento" cores={cores} />
-                {renderSecao(planoItens)}
+        <SecaoTitulo titulo="Preferências" cores={cores} />
+        {renderSecao(preferenciasItens)}
 
-                <SecaoTitulo titulo="Notificações" cores={cores} />
-                {renderSecao(notificacoesItens)}
+        <SecaoTitulo titulo="Suporte" cores={cores} />
+        {renderSecao(suporteItens)}
 
-                <SecaoTitulo titulo="Preferências" cores={cores} />
-                {renderSecao(preferenciasItens)}
+        <TouchableOpacity
+          style={[
+            styles.btnSair,
+            { backgroundColor: cores.fundoCard, borderColor: cores.borda },
+          ]}
+          onPress={handleLogout}
+        >
+          <Ionicons name="log-out" size={22} color="#CC0000" />
+          <Text style={styles.btnSairTexto}>Sair da Conta</Text>
+        </TouchableOpacity>
 
-                <SecaoTitulo titulo="Suporte" cores={cores} />
-                {renderSecao(suporteItens)}
+        <View style={{ height: 20 }} />
+      </ScrollView>
 
-                <TouchableOpacity style={[styles.btnSair, { backgroundColor: cores.fundoCard, borderColor: cores.borda }]} onPress={handleLogout}>
-                    <Ionicons name="log-out" size={22} color="#CC0000" />
-                    <Text style={styles.btnSairTexto}>Sair da Conta</Text>
-                </TouchableOpacity>
-
-                <View style={{ height: 20 }} />
-            </ScrollView>
-
-            {/* MODAL FAQ */}
-            <Modal visible={modalAtivo === "faq"} animationType="slide" onRequestClose={() => setModalAtivo(null)}>
-                <SafeAreaView style={[styles.modalContainer, { backgroundColor: cores.fundo }]}>
-                    <View style={[styles.modalHeader, { backgroundColor: cores.headerBg, borderBottomColor: cores.headerBorda }]}>
-                        <Text style={[styles.modalTitulo, { color: cores.primaria, fontSize: fs(18) }]}>Ajuda / FAQ</Text>
-                        <TouchableOpacity onPress={() => setModalAtivo(null)}>
-                            <Ionicons name="close" size={26} color={cores.primaria} />
-                        </TouchableOpacity>
-                    </View>
-                    <ScrollView contentContainerStyle={styles.modalConteudo}>
-                        {FAQ_ITENS.map((item, i) => (
-                            <View key={i} style={[styles.faqItem, { backgroundColor: cores.fundoCard }]}>
-                                <View style={styles.faqPerguntaRow}>
-                                    <Ionicons name="help-circle" size={18} color={cores.primaria} style={{ marginRight: 8, marginTop: 2 }} />
-                                    <Text style={[styles.faqPergunta, { color: cores.texto, fontSize: fs(14) }]}>{item.q}</Text>
-                                </View>
-                                <Text style={[styles.faqResposta, { color: cores.textoSub, fontSize: fs(13) }]}>{item.r}</Text>
-                            </View>
-                        ))}
-                        <TouchableOpacity
-                            style={[styles.faqContato, { backgroundColor: cores.primaria + "18", borderColor: cores.primaria + "40" }]}
-                            onPress={() => { setModalAtivo(null); Linking.openURL("mailto:suporte@remedioja.com.br?subject=Suporte%20RemédioJá"); }}
-                        >
-                            <Ionicons name="mail" size={18} color={cores.primaria} />
-                            <Text style={[styles.faqContatoTexto, { color: cores.primaria, fontSize: fs(14) }]}>
-                                Não encontrou a resposta? Fale conosco
-                            </Text>
-                        </TouchableOpacity>
-                    </ScrollView>
-                </SafeAreaView>
-            </Modal>
-
-            {/* MODAL POLÍTICA DE PRIVACIDADE */}
-            <Modal visible={modalAtivo === "privacidade"} animationType="slide" onRequestClose={() => setModalAtivo(null)}>
-                <SafeAreaView style={[styles.modalContainer, { backgroundColor: cores.fundo }]}>
-                    <View style={[styles.modalHeader, { backgroundColor: cores.headerBg, borderBottomColor: cores.headerBorda }]}>
-                        <Text style={[styles.modalTitulo, { color: cores.primaria, fontSize: fs(18) }]}>Política de Privacidade</Text>
-                        <TouchableOpacity onPress={() => setModalAtivo(null)}>
-                            <Ionicons name="close" size={26} color={cores.primaria} />
-                        </TouchableOpacity>
-                    </View>
-                    <ScrollView contentContainerStyle={styles.modalConteudo}>
-                        <Text style={[styles.privacidadeTexto, { color: cores.texto, fontSize: fs(14) }]}>
-                            {POLITICA_PRIVACIDADE}
-                        </Text>
-                    </ScrollView>
-                </SafeAreaView>
-            </Modal>
-
-            {/* MODAL TAMANHO DE FONTE */}
-            <Modal visible={modalAtivo === "fonte"} animationType="fade" transparent onRequestClose={() => setModalAtivo(null)}>
-                <View style={styles.fonteOverlay}>
-                    <View style={[styles.fonteCard, { backgroundColor: cores.fundoCard }]}>
-                        <Text style={[styles.fonteTitulo, { color: cores.primaria, fontSize: fs(17) }]}>Tamanho da Fonte</Text>
-                        {OPCOES_FONTE.map((op) => (
-                            <TouchableOpacity
-                                key={op.valor}
-                                style={[styles.fonteOpcao, tamanhoFonte === op.valor && { backgroundColor: cores.primaria + "18" }]}
-                                onPress={() => { setTamanhoFonte(op.valor); setModalAtivo(null); }}
-                            >
-                                <Text style={[{ fontSize: op.exemplo }, tamanhoFonte === op.valor ? { color: cores.primaria, fontWeight: "700" } : { color: cores.texto }]}>
-                                    {op.label}
-                                </Text>
-                                {tamanhoFonte === op.valor && <Ionicons name="checkmark-circle" size={20} color={cores.primaria} />}
-                            </TouchableOpacity>
-                        ))}
-                        <TouchableOpacity onPress={() => setModalAtivo(null)} style={[styles.fonteCancelar, { borderTopColor: cores.separador }]}>
-                            <Text style={[{ color: cores.textoMuted, fontSize: fs(15) }]}>Cancelar</Text>
-                        </TouchableOpacity>
-                    </View>
+      {/* MODAL FAQ */}
+      <Modal
+        visible={modalAtivo === "faq"}
+        animationType="slide"
+        onRequestClose={() => setModalAtivo(null)}
+      >
+        <SafeAreaView
+          style={[styles.modalContainer, { backgroundColor: cores.fundo }]}
+        >
+          <View
+            style={[
+              styles.modalHeader,
+              {
+                backgroundColor: cores.headerBg,
+                borderBottomColor: cores.headerBorda,
+              },
+            ]}
+          >
+            <Text
+              style={[
+                styles.modalTitulo,
+                { color: cores.primaria, fontSize: fs(18) },
+              ]}
+            >
+              Ajuda / FAQ
+            </Text>
+            <TouchableOpacity onPress={() => setModalAtivo(null)}>
+              <Ionicons name="close" size={26} color={cores.primaria} />
+            </TouchableOpacity>
+          </View>
+          <ScrollView contentContainerStyle={styles.modalConteudo}>
+            {FAQ_ITENS.map((item, i) => (
+              <View
+                key={i}
+                style={[styles.faqItem, { backgroundColor: cores.fundoCard }]}
+              >
+                <View style={styles.faqPerguntaRow}>
+                  <Ionicons
+                    name="help-circle"
+                    size={18}
+                    color={cores.primaria}
+                    style={{ marginRight: 8, marginTop: 2 }}
+                  />
+                  <Text
+                    style={[
+                      styles.faqPergunta,
+                      { color: cores.texto, fontSize: fs(14) },
+                    ]}
+                  >
+                    {item.q}
+                  </Text>
                 </View>
-            </Modal>
-
-            <BarraNavegacao />
+                <Text
+                  style={[
+                    styles.faqResposta,
+                    { color: cores.textoSub, fontSize: fs(13) },
+                  ]}
+                >
+                  {item.r}
+                </Text>
+              </View>
+            ))}
+            <TouchableOpacity
+              style={[
+                styles.faqContato,
+                {
+                  backgroundColor: cores.primaria + "18",
+                  borderColor: cores.primaria + "40",
+                },
+              ]}
+              onPress={() => {
+                setModalAtivo(null);
+                Linking.openURL(
+                  "mailto:suporte@remedioja.com.br?subject=Suporte%20RemédioJá",
+                );
+              }}
+            >
+              <Ionicons name="mail" size={18} color={cores.primaria} />
+              <Text
+                style={[
+                  styles.faqContatoTexto,
+                  { color: cores.primaria, fontSize: fs(14) },
+                ]}
+              >
+                Não encontrou a resposta? Fale conosco
+              </Text>
+            </TouchableOpacity>
+          </ScrollView>
         </SafeAreaView>
-    );
+      </Modal>
+
+      {/* MODAL POLÍTICA DE PRIVACIDADE */}
+      <Modal
+        visible={modalAtivo === "privacidade"}
+        animationType="slide"
+        onRequestClose={() => setModalAtivo(null)}
+      >
+        <SafeAreaView
+          style={[styles.modalContainer, { backgroundColor: cores.fundo }]}
+        >
+          <View
+            style={[
+              styles.modalHeader,
+              {
+                backgroundColor: cores.headerBg,
+                borderBottomColor: cores.headerBorda,
+              },
+            ]}
+          >
+            <Text
+              style={[
+                styles.modalTitulo,
+                { color: cores.primaria, fontSize: fs(18) },
+              ]}
+            >
+              Política de Privacidade
+            </Text>
+            <TouchableOpacity onPress={() => setModalAtivo(null)}>
+              <Ionicons name="close" size={26} color={cores.primaria} />
+            </TouchableOpacity>
+          </View>
+          <ScrollView contentContainerStyle={styles.modalConteudo}>
+            <Text
+              style={[
+                styles.privacidadeTexto,
+                { color: cores.texto, fontSize: fs(14) },
+              ]}
+            >
+              {POLITICA_PRIVACIDADE}
+            </Text>
+          </ScrollView>
+        </SafeAreaView>
+      </Modal>
+
+      {/* MODAL TAMANHO DE FONTE */}
+      <Modal
+        visible={modalAtivo === "fonte"}
+        animationType="fade"
+        transparent
+        onRequestClose={() => setModalAtivo(null)}
+      >
+        <View style={styles.fonteOverlay}>
+          <View
+            style={[styles.fonteCard, { backgroundColor: cores.fundoCard }]}
+          >
+            <Text
+              style={[
+                styles.fonteTitulo,
+                { color: cores.primaria, fontSize: fs(17) },
+              ]}
+            >
+              Tamanho da Fonte
+            </Text>
+            {OPCOES_FONTE.map((op) => (
+              <TouchableOpacity
+                key={op.valor}
+                style={[
+                  styles.fonteOpcao,
+                  tamanhoFonte === op.valor && {
+                    backgroundColor: cores.primaria + "18",
+                  },
+                ]}
+                onPress={() => {
+                  setTamanhoFonte(op.valor);
+                  setModalAtivo(null);
+                }}
+              >
+                <Text
+                  style={[
+                    { fontSize: op.exemplo },
+                    tamanhoFonte === op.valor
+                      ? { color: cores.primaria, fontWeight: "700" }
+                      : { color: cores.texto },
+                  ]}
+                >
+                  {op.label}
+                </Text>
+                {tamanhoFonte === op.valor && (
+                  <Ionicons
+                    name="checkmark-circle"
+                    size={20}
+                    color={cores.primaria}
+                  />
+                )}
+              </TouchableOpacity>
+            ))}
+            <TouchableOpacity
+              onPress={() => setModalAtivo(null)}
+              style={[
+                styles.fonteCancelar,
+                { borderTopColor: cores.separador },
+              ]}
+            >
+              <Text style={[{ color: cores.textoMuted, fontSize: fs(15) }]}>
+                Cancelar
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      <BarraNavegacao />
+    </SafeAreaView>
+  );
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: "#F5F7FA" },
-    header: {
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
-        paddingHorizontal: 20,
-        paddingVertical: 15,
-        backgroundColor: "#fff",
-        borderBottomWidth: 1,
-        borderBottomColor: "#E8ECF2",
-    },
-    btnVoltar: { padding: 4 },
-    titulo: { fontSize: 18, fontWeight: "bold", color: "#004080" },
-    scroll: { flex: 1 },
-    scrollContent: { padding: 16 },
-    perfilCard: {
-        flexDirection: "row",
-        backgroundColor: "#fff",
-        borderRadius: 20,
-        padding: 25,
-        marginBottom: 20,
-        elevation: 3,
-        shadowColor: "#000",
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.08,
-        shadowRadius: 3,
-        alignItems: "center",
-    },
-    avatarContainer: { position: "relative", marginRight: 16 },
-    avatarFoto: { width: 70, height: 70, borderRadius: 35 },
-    avatarCircle: {
-        width: 70,
-        height: 70,
-        borderRadius: 35,
-        backgroundColor: "#E8F4FD",
-        justifyContent: "center",
-        alignItems: "center",
-        borderWidth: 2,
-        borderColor: "#004080",
-    },
-    avatarEditBtn: {
-        position: "absolute",
-        bottom: 0,
-        right: 0,
-        backgroundColor: "#004080",
-        width: 24,
-        height: 24,
-        borderRadius: 12,
-        justifyContent: "center",
-        alignItems: "center",
-        borderWidth: 2,
-        borderColor: "white",
-    },
-    perfilInfo: { flex: 1 },
-    perfilNome: { fontSize: 18, fontWeight: "bold", color: "#004080" },
-    perfilEmail: { fontSize: 13, color: "#666", marginTop: 2, marginBottom: 8 },
-    planoBadge: {
-        flexDirection: "row",
-        alignItems: "center",
-        backgroundColor: "#FFF8E1",
-        paddingHorizontal: 10,
-        paddingVertical: 3,
-        borderRadius: 12,
-        alignSelf: "flex-start",
-        gap: 4,
-    },
-    planoTexto: { fontSize: 12, color: "#8A6500", fontWeight: "600" },
-    secaoTitulo: {
-        fontSize: 11,
-        fontWeight: "bold",
-        color: "#888",
-        letterSpacing: 1,
-        marginBottom: 8,
-        marginLeft: 4,
-        marginTop: 8,
-    },
-    secaoCard: {
-        backgroundColor: "#fff",
-        borderRadius: 20,
-        marginBottom: 16,
-        elevation: 3,
-        shadowColor: "#000",
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.06,
-        shadowRadius: 3,
-        overflow: "hidden",
-    },
-    opcaoRow: {
-        flexDirection: "row",
-        alignItems: "center",
-        paddingHorizontal: 16,
-        paddingVertical: 14,
-    },
-    opcaoIconeBg: {
-        width: 38,
-        height: 38,
-        borderRadius: 10,
-        justifyContent: "center",
-        alignItems: "center",
-        marginRight: 14,
-    },
-    opcaoInfo: { flex: 1 },
-    opcaoLabel: { fontSize: 15, color: "#222", fontWeight: "500" },
-    opcaoSublabel: { fontSize: 12, color: "#888", marginTop: 1 },
-    opcaoBadge: {
-        paddingHorizontal: 8,
-        paddingVertical: 2,
-        borderRadius: 10,
-        marginRight: 8,
-    },
-    opcaoBadgeTexto: { fontSize: 11, color: "white", fontWeight: "bold" },
-    divisor: {
-        height: 1,
-        backgroundColor: "#F0F2F5",
-        marginLeft: 68,
-    },
-    btnSair: {
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: "#fff",
-        borderRadius: 20,
-        paddingVertical: 16,
-        marginBottom: 8,
-        elevation: 3,
-        shadowColor: "#000",
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.06,
-        shadowRadius: 3,
-        gap: 8,
-        borderWidth: 1,
-        borderColor: "#E0E4EC",
-    },
-    btnSairTexto: { fontSize: 16, color: "#CC0000", fontWeight: "bold" },
-    // Modais
-    modalContainer: { flex: 1 },
-    modalHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20, paddingVertical: 15, borderBottomWidth: 1 },
-    modalTitulo: { fontWeight: "bold" },
-    modalConteudo: { padding: 20, paddingBottom: 40 },
-    faqItem: { borderRadius: 14, padding: 16, marginBottom: 12 },
-    faqPerguntaRow: { flexDirection: "row", alignItems: "flex-start", marginBottom: 8 },
-    faqPergunta: { fontWeight: "700", flex: 1 },
-    faqResposta: { lineHeight: 20, paddingLeft: 26 },
-    faqContato: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 14, padding: 16, borderWidth: 1, marginTop: 8 },
-    faqContatoTexto: { fontWeight: "600", flex: 1 },
-    privacidadeTexto: { lineHeight: 22 },
-    fonteOverlay: { flex: 1, backgroundColor: "#00000060", justifyContent: "center", alignItems: "center", padding: 32 },
-    fonteCard: { borderRadius: 20, overflow: "hidden", width: "100%", maxWidth: 340 },
-    fonteTitulo: { fontWeight: "bold", textAlign: "center", paddingVertical: 20, paddingHorizontal: 16 },
-    fonteOpcao: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 24, paddingVertical: 16 },
-    fonteCancelar: { alignItems: "center", paddingVertical: 16, borderTopWidth: 1 },
+  container: { flex: 1, backgroundColor: "#F5F7FA" },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 20,
+    paddingVertical: 15,
+    backgroundColor: "#fff",
+    borderBottomWidth: 1,
+    borderBottomColor: "#E8ECF2",
+  },
+  btnVoltar: { padding: 4 },
+  titulo: { fontSize: 18, fontWeight: "bold", color: "#004080" },
+  scroll: { flex: 1 },
+  scrollContent: { padding: 16 },
+  perfilCard: {
+    flexDirection: "row",
+    backgroundColor: "#fff",
+    borderRadius: 20,
+    padding: 25,
+    marginBottom: 20,
+    elevation: 3,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.08,
+    shadowRadius: 3,
+    alignItems: "center",
+  },
+  avatarContainer: { position: "relative", marginRight: 16 },
+  avatarFoto: { width: 70, height: 70, borderRadius: 35 },
+  avatarCircle: {
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    backgroundColor: "#E8F4FD",
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 2,
+    borderColor: "#004080",
+  },
+  avatarEditBtn: {
+    position: "absolute",
+    bottom: 0,
+    right: 0,
+    backgroundColor: "#004080",
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 2,
+    borderColor: "white",
+  },
+  perfilInfo: { flex: 1 },
+  perfilNome: { fontSize: 18, fontWeight: "bold", color: "#004080" },
+  perfilEmail: { fontSize: 13, color: "#666", marginTop: 2, marginBottom: 8 },
+  planoBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#FFF8E1",
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 12,
+    alignSelf: "flex-start",
+    gap: 4,
+  },
+  planoTexto: { fontSize: 12, color: "#8A6500", fontWeight: "600" },
+  secaoTitulo: {
+    fontSize: 11,
+    fontWeight: "bold",
+    color: "#888",
+    letterSpacing: 1,
+    marginBottom: 8,
+    marginLeft: 4,
+    marginTop: 8,
+  },
+  secaoCard: {
+    backgroundColor: "#fff",
+    borderRadius: 20,
+    marginBottom: 16,
+    elevation: 3,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 3,
+    overflow: "hidden",
+  },
+  opcaoRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+  },
+  opcaoIconeBg: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 14,
+  },
+  opcaoInfo: { flex: 1 },
+  opcaoLabel: { fontSize: 15, color: "#222", fontWeight: "500" },
+  opcaoSublabel: { fontSize: 12, color: "#888", marginTop: 1 },
+  opcaoBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 10,
+    marginRight: 8,
+  },
+  opcaoBadgeTexto: { fontSize: 11, color: "white", fontWeight: "bold" },
+  divisor: {
+    height: 1,
+    backgroundColor: "#F0F2F5",
+    marginLeft: 68,
+  },
+  btnSair: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#fff",
+    borderRadius: 20,
+    paddingVertical: 16,
+    marginBottom: 8,
+    elevation: 3,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 3,
+    gap: 8,
+    borderWidth: 1,
+    borderColor: "#E0E4EC",
+  },
+  btnSairTexto: { fontSize: 16, color: "#CC0000", fontWeight: "bold" },
+  // Modais
+  modalContainer: { flex: 1 },
+  modalHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 20,
+    paddingVertical: 15,
+    borderBottomWidth: 1,
+  },
+  modalTitulo: { fontWeight: "bold" },
+  modalConteudo: { padding: 20, paddingBottom: 40 },
+  faqItem: { borderRadius: 14, padding: 16, marginBottom: 12 },
+  faqPerguntaRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    marginBottom: 8,
+  },
+  faqPergunta: { fontWeight: "700", flex: 1 },
+  faqResposta: { lineHeight: 20, paddingLeft: 26 },
+  faqContato: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    borderRadius: 14,
+    padding: 16,
+    borderWidth: 1,
+    marginTop: 8,
+  },
+  faqContatoTexto: { fontWeight: "600", flex: 1 },
+  privacidadeTexto: { lineHeight: 22 },
+  fonteOverlay: {
+    flex: 1,
+    backgroundColor: "#00000060",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 32,
+  },
+  fonteCard: {
+    borderRadius: 20,
+    overflow: "hidden",
+    width: "100%",
+    maxWidth: 340,
+  },
+  fonteTitulo: {
+    fontWeight: "bold",
+    textAlign: "center",
+    paddingVertical: 20,
+    paddingHorizontal: 16,
+  },
+  fonteOpcao: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 24,
+    paddingVertical: 16,
+  },
+  fonteCancelar: {
+    alignItems: "center",
+    paddingVertical: 16,
+    borderTopWidth: 1,
+  },
 });

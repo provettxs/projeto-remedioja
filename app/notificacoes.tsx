@@ -11,7 +11,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import BarraNavegacao from "@components/BarraNavegacao";
+import BarraNavegacao from "../src/RemedioJa/components/BarraNavegacao";
 import {
   buscarPorUsuario,
   criarNotificacao,
@@ -19,12 +19,15 @@ import {
   deletarTodasNotificacoes,
   marcarComoLida,
   marcarTodasComoLidas,
-} from "@database/notificacao_db";
+} from "../src/RemedioJa/database/notificacao_db";
 import {
   agendarNotificacaoTeste,
   enviarNotificacaoNativa,
-} from "@services/notificacaoNativa";
-import { Notificacao, TipoNotificacao } from "@types/Notificacao";
+} from "../src/RemedioJa/services/notificacaoNativa";
+import {
+  Notificacao,
+  TipoNotificacao,
+} from "../src/RemedioJa/types/Notificacao";
 
 // TODO: buscar do AsyncStorage/@sessao_ativa após integrar autenticação
 const USUARIO_ID = 1;
@@ -71,7 +74,9 @@ const TIPO_CONFIG: Record<
 
 function formatarTempo(isoString: string): string {
   // SQLite retorna 'YYYY-MM-DD HH:MM:SS' (sem T e sem Z); JS new Date precisa do formato ISO
-  const normalizado = isoString.includes("T") ? isoString : isoString.replace(" ", "T") + "Z";
+  const normalizado = isoString.includes("T")
+    ? isoString
+    : isoString.replace(" ", "T") + "Z";
   const data = new Date(normalizado);
   if (isNaN(data.getTime())) return "agora";
   const diff = Date.now() - data.getTime();
@@ -91,7 +96,10 @@ export default function NotificacoesScreen() {
   const isWeb = Platform.OS === "web";
 
   const carregarNotificacoes = useCallback(async () => {
-    if (isWeb) { setCarregando(false); return; }
+    if (isWeb) {
+      setCarregando(false);
+      return;
+    }
     try {
       setCarregando(true);
       const dados = await buscarPorUsuario(USUARIO_ID);
@@ -122,7 +130,7 @@ export default function NotificacoesScreen() {
   const marcarLida = async (id: number) => {
     await marcarComoLida(id);
     setNotificacoes((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, lida: true } : n))
+      prev.map((n) => (n.id === id ? { ...n, lida: true } : n)),
     );
   };
 
@@ -138,7 +146,12 @@ export default function NotificacoesScreen() {
 
   const adicionarTeste = async () => {
     if (isWeb) return;
-    const tipos: TipoNotificacao[] = ["ALERTA_DOSE", "DOSE_PERDIDA", "ESTOQUE_BAIXO", "SOS"];
+    const tipos: TipoNotificacao[] = [
+      "ALERTA_DOSE",
+      "DOSE_PERDIDA",
+      "ESTOQUE_BAIXO",
+      "SOS",
+    ];
     const tipo = tipos[Math.floor(Math.random() * tipos.length)];
     const mensagem = `Notificação de teste — ${new Date().toLocaleTimeString("pt-BR")}`;
 
@@ -153,7 +166,14 @@ export default function NotificacoesScreen() {
     await enviarNotificacaoNativa(tipo, mensagem);
 
     setNotificacoes((prev) => [
-      { id, usuario_id: USUARIO_ID, tipo, mensagem, lida: false, criado_em: new Date().toISOString() },
+      {
+        id,
+        usuario_id: USUARIO_ID,
+        tipo,
+        mensagem,
+        lida: false,
+        criado_em: new Date().toISOString(),
+      },
       ...prev,
     ]);
   };
@@ -174,7 +194,10 @@ export default function NotificacoesScreen() {
 
       {/* HEADER */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.btnVoltar}>
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={styles.btnVoltar}
+        >
           <Ionicons name="arrow-back" size={24} color="#003366" />
         </TouchableOpacity>
         <Text style={styles.titulo}>Notificações</Text>
@@ -213,7 +236,10 @@ export default function NotificacoesScreen() {
         {FILTROS.map((f) => (
           <TouchableOpacity
             key={f.key}
-            style={[styles.filtroBotao, filtroAtivo === f.key && styles.filtroAtivo]}
+            style={[
+              styles.filtroBotao,
+              filtroAtivo === f.key && styles.filtroAtivo,
+            ]}
             onPress={() => setFiltroAtivo(f.key)}
           >
             <Text
@@ -232,10 +258,13 @@ export default function NotificacoesScreen() {
       {isWeb ? (
         <View style={styles.avisoWeb}>
           <Ionicons name="phone-portrait-outline" size={48} color="#0081c9" />
-          <Text style={styles.avisoWebTitulo}>Banco de dados não disponível no navegador</Text>
+          <Text style={styles.avisoWebTitulo}>
+            Banco de dados não disponível no navegador
+          </Text>
           <Text style={styles.avisoWebTexto}>
             O SQLite funciona apenas no celular ou emulador (Android/iOS).{"\n"}
-            Execute com: <Text style={styles.avisoWebCodigo}>npx expo start --android</Text>
+            Execute com:{" "}
+            <Text style={styles.avisoWebCodigo}>npx expo start --android</Text>
           </Text>
         </View>
       ) : (
@@ -245,54 +274,58 @@ export default function NotificacoesScreen() {
           contentContainerStyle={styles.listaContent}
           showsVerticalScrollIndicator={false}
         >
-        {carregando ? (
-          <View style={styles.vazio}>
-            <ActivityIndicator size="large" color="#004080" />
-            <Text style={styles.vazioTexto}>Carregando...</Text>
-          </View>
-        ) : notificacoesFiltradas.length === 0 ? (
-          <View style={styles.vazio}>
-            <Ionicons name="notifications-off" size={64} color="#CCC" />
-            <Text style={styles.vazioTexto}>Nenhuma notificação</Text>
-          </View>
-        ) : (
-          notificacoesFiltradas.map((notif) => {
-            const config = TIPO_CONFIG[notif.tipo];
-            return (
-              <TouchableOpacity
-                key={notif.id}
-                style={[styles.card, !notif.lida && styles.cardNaoLido]}
-                onPress={() => marcarLida(notif.id)}
-                activeOpacity={0.85}
-              >
-                <View style={[styles.iconeBg, { backgroundColor: config.corBg }]}>
-                  <Ionicons
-                    name={config.icon as any}
-                    size={22}
-                    color={config.cor}
-                  />
-                </View>
-                <View style={styles.cardConteudo}>
-                  <View style={styles.cardCabecalho}>
-                    <Text style={[styles.tipoLabel, { color: config.cor }]}>
-                      {config.label}
-                    </Text>
-                    {!notif.lida && <View style={styles.ponto} />}
-                  </View>
-                  <Text style={styles.mensagem}>{notif.mensagem}</Text>
-                  <Text style={styles.tempo}>{formatarTempo(notif.criado_em)}</Text>
-                </View>
+          {carregando ? (
+            <View style={styles.vazio}>
+              <ActivityIndicator size="large" color="#004080" />
+              <Text style={styles.vazioTexto}>Carregando...</Text>
+            </View>
+          ) : notificacoesFiltradas.length === 0 ? (
+            <View style={styles.vazio}>
+              <Ionicons name="notifications-off" size={64} color="#CCC" />
+              <Text style={styles.vazioTexto}>Nenhuma notificação</Text>
+            </View>
+          ) : (
+            notificacoesFiltradas.map((notif) => {
+              const config = TIPO_CONFIG[notif.tipo];
+              return (
                 <TouchableOpacity
-                  onPress={() => deletarNotif(notif.id)}
-                  style={{ padding: 6 }}
+                  key={notif.id}
+                  style={[styles.card, !notif.lida && styles.cardNaoLido]}
+                  onPress={() => marcarLida(notif.id)}
+                  activeOpacity={0.85}
                 >
-                  <Ionicons name="trash-outline" size={18} color="#CC0000" />
+                  <View
+                    style={[styles.iconeBg, { backgroundColor: config.corBg }]}
+                  >
+                    <Ionicons
+                      name={config.icon as any}
+                      size={22}
+                      color={config.cor}
+                    />
+                  </View>
+                  <View style={styles.cardConteudo}>
+                    <View style={styles.cardCabecalho}>
+                      <Text style={[styles.tipoLabel, { color: config.cor }]}>
+                        {config.label}
+                      </Text>
+                      {!notif.lida && <View style={styles.ponto} />}
+                    </View>
+                    <Text style={styles.mensagem}>{notif.mensagem}</Text>
+                    <Text style={styles.tempo}>
+                      {formatarTempo(notif.criado_em)}
+                    </Text>
+                  </View>
+                  <TouchableOpacity
+                    onPress={() => deletarNotif(notif.id)}
+                    style={{ padding: 6 }}
+                  >
+                    <Ionicons name="trash-outline" size={18} color="#CC0000" />
+                  </TouchableOpacity>
                 </TouchableOpacity>
-              </TouchableOpacity>
-            );
-          })
-        )}
-        <View style={{ height: 20 }} />
+              );
+            })
+          )}
+          <View style={{ height: 20 }} />
         </ScrollView>
       )}
 
