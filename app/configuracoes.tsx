@@ -4,17 +4,17 @@ import * as LocalAuthentication from "expo-local-authentication";
 import { Stack, useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import {
-    Alert,
-    Image,
-    Linking,
-    Modal,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    Switch,
-    Text,
-    TouchableOpacity,
-    View,
+  Alert,
+  Image,
+  Linking,
+  Modal,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BarraNavegacao from "../src/RemedioJa/components/BarraNavegacao";
@@ -215,7 +215,7 @@ export default function ConfiguracoesScreen() {
   useFocusEffect(
     useCallback(() => {
       carregarPerfil();
-    }, [carregarPerfil])
+    }, [carregarPerfil]),
   );
 
   useEffect(() => {
@@ -447,7 +447,7 @@ export default function ConfiguracoesScreen() {
         style: "destructive",
         onPress: async () => {
           await AsyncStorage.removeItem("@sessao_ativa");
-          router.replace("/tabs/login");
+          router.replace("/login");
         },
       },
     ]);

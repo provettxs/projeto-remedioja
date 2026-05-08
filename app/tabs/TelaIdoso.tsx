@@ -19,6 +19,7 @@ import { MedicamentoService } from "../../src/RemedioJa/database/medicamento_db"
 
 import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
+import BarraNavegacao from "../../src/RemedioJa/components/BarraNavegacao";
 
 // --- COMPONENTE DE STATUS DE BATERIA ---
 const BateriaStatus = ({
@@ -404,6 +405,7 @@ const TelaIdoso = () => {
             🛠️ EXPORTAR SQLITE PARA DEBUG
           </Text>
         </TouchableOpacity>
+        <BarraNavegacao />
       </View>
     </SafeAreaView>
   );
