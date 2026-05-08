@@ -1,7 +1,7 @@
 import { getDatabase } from '../database/database';
 
 export const PlanoService = {
-    // Salva ou Atualiza o plano
+    // CREATE / UPDATE
     salvarPlano: async (usuarioId: number, nomePlano: string) => {
         try {
             const db = await getDatabase();
@@ -15,7 +15,7 @@ export const PlanoService = {
         }
     },
 
-    // Busca o plano atual
+    // READ
     buscarPlano: async (usuarioId: number): Promise<string> => {
         try {
             const db = await getDatabase();
@@ -26,6 +26,20 @@ export const PlanoService = {
             return resultado ? resultado.nome_plano : "Gratuito";
         } catch (error) {
             return "Gratuito";
+        }
+    },
+
+    //DELETE
+    cancelarPlano: async (usuarioId: number) => {
+        try {
+            const db = await getDatabase();
+            await db.runAsync(
+                `DELETE FROM plano_assinatura WHERE usuario_id = ?;`,
+                [usuarioId]
+            );
+        } catch (error) {
+            console.error("Erro ao cancelar plano no banco:", error);
+            throw error;
         }
     }
 };

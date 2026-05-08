@@ -1,24 +1,21 @@
 ﻿import React from "react";
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Alert } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
-import { Alert } from "react-native";
-import { PlanoService } from "@database/plano_db";
+import { Ionicons } from "@expo/vector-icons";
+import { PlanoService } from "../src/RemedioJa/database/plano_db";
 
 export default function TelaPlanos() {
-    const router = useRouter(); // Certifique-se de ter o router aqui
+    const router = useRouter();
 
-    // 1. Função que realmente salva no banco e volta de tela
+    // 1. Função que salva no banco e volta de tela
     const efetivarAssinatura = async (nomeDoPlano: string) => {
         try {
             const jsonValue = await AsyncStorage.getItem("@usuario_logado");
             const usuarioLogado = jsonValue != null ? JSON.parse(jsonValue) : null;
 
             if (usuarioLogado && usuarioLogado.id) {
-                // Salva o plano no SQLite
                 await PlanoService.salvarPlano(usuarioLogado.id, nomeDoPlano);
-
-                // Volta para a Tela do Idoso automaticamente
                 router.back();
             } else {
                 Alert.alert("Erro", "Usuário não identificado.");
@@ -29,22 +26,46 @@ export default function TelaPlanos() {
         }
     };
 
-    // 2. Função disparada ao clicar no botão, que mostra o Alerta
+    // 2. Função de cancelar no banco
+    const efetivarCancelamento = async () => {
+        try {
+            const jsonValue = await AsyncStorage.getItem("@usuario_logado");
+            const usuarioLogado = jsonValue != null ? JSON.parse(jsonValue) : null;
+            const idUsuario = usuarioLogado?.id || 1;
+
+            // CHAMADA REAL AO BANCO
+            await PlanoService.cancelarPlano(idUsuario);
+
+            Alert.alert("Sucesso", "Assinatura cancelada com sucesso!", [
+                { text: "OK", onPress: () => router.back() }
+            ]);
+        } catch (error) {
+            Alert.alert("Erro", "Não foi possível processar o cancelamento no banco.");
+        }
+    };
+
+    // 3. Função Inteligente disparada ao clicar nos botões
     const selecionarPlano = (nomeDoPlano: string) => {
-        Alert.alert(
-            "Confirmar plano",
-            `Deseja confirmar a assinatura do plano ${nomeDoPlano}?`,
-            [
-                {
-                    text: "Cancelar",
-                    style: "cancel", // Estilo nativo que deixa em destaque como botão de cancelar
-                },
-                {
-                    text: "Confirmar",
-                    onPress: () => efetivarAssinatura(nomeDoPlano), // Se confirmar, chama a função de salvar
-                },
-            ]
-        );
+        if (nomeDoPlano === "Gratuito") {
+            Alert.alert(
+                "Cancelar Assinatura",
+                "Deseja usar o plano Gratuito? Se você tiver uma assinatura ativa, ela será cancelada.",
+                [
+                    { text: "Voltar", style: "cancel" },
+                    { text: "Sim, Cancelar", onPress: efetivarCancelamento, style: "destructive" },
+                ]
+            );
+        } else {
+            
+            Alert.alert(
+                "Confirmar plano",
+                `Deseja confirmar a assinatura do plano ${nomeDoPlano}?`,
+                [
+                    { text: "Cancelar", style: "cancel" },
+                    { text: "Confirmar", onPress: () => efetivarAssinatura(nomeDoPlano) },
+                ]
+            );
+        }
     };
 
     const planos = [
@@ -140,8 +161,20 @@ export default function TelaPlanos() {
                             {plano.nome === "Gratuito" ? "Usar grátis" : "Assinar plano"}
                         </Text>
                     </TouchableOpacity>
+
+
                 </View>
             ))}
+
+           
+            <TouchableOpacity
+                style={styles.btnCancelar}
+                onPress={() => selecionarPlano("Gratuito")}
+            >
+                <Ionicons name="close-circle-outline" size={20} color="#FFFFFF" />
+                <Text style={styles.txtCancelar}>CANCELAR MINHA ASSINATURA</Text>
+            </TouchableOpacity>
+
         </ScrollView>
     );
 }
@@ -229,5 +262,23 @@ const styles = StyleSheet.create({
         color: "#FFFFFF",
         fontWeight: "bold",
         fontSize: 15,
+    },
+    btnCancelar: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginTop: 10,
+        marginBottom: 50,
+        padding: 15,
+        borderWidth: 1,
+        borderColor: '#FF3B30',
+        borderRadius: 12,
+        backgroundColor: '#FF3B30'
+    },
+    txtCancelar: {
+        color: '#FFFFFF',
+        fontWeight: 'bold',
+        fontSize: 14,
+        marginLeft: 8,
     },
 });
