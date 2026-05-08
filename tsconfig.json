@@ -3,9 +3,7 @@
   "compilerOptions": {
     "module": "ESNext",
     "strict": true,
-    "forceConsistentCasingInFileNames": true,
-    "ignoreDeprecations": "6.0",
-    "baseUrl": ".",
+    "module": "esnext",
     "paths": {
       "@/*": [ "./*" ],
       "@database/*": [ "../src/RemedioJa/database/*" ],

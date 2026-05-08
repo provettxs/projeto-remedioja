@@ -113,6 +113,12 @@ export async function getDatabase(): Promise<any> {
       FOREIGN KEY (idoso_id) REFERENCES idoso(id) ON DELETE CASCADE
     );
 
+    CREATE TABLE IF NOT EXISTS plano_assinatura (
+      usuario_id INTEGER PRIMARY KEY,
+      nome_plano TEXT NOT NULL DEFAULT 'Gratuito',
+      FOREIGN KEY (usuario_id) REFERENCES usuario(id) ON DELETE CASCADE
+    );
+
     CREATE INDEX IF NOT EXISTS idx_notificacao_usuario ON notificacao(usuario_id, lida);
     CREATE INDEX IF NOT EXISTS idx_medicamento_idoso   ON medicamento(idoso_id);
     CREATE INDEX IF NOT EXISTS idx_agendamento_med     ON agendamento(medicamento_id);

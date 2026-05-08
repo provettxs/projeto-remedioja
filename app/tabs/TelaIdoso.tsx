@@ -3,6 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFocusEffect } from "@react-navigation/native";
 import * as Battery from "expo-battery";
 import { useRouter } from "expo-router"; // Alterado para expo-router
+import { PlanoService } from "@database/plano_db";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -44,6 +45,25 @@ const BateriaStatus = ({
   );
 };
 
+const PlanoBadge = ({ nomePlano }: { nomePlano: string }) => {
+    const getCor = () => {
+        switch (nomePlano) {
+            case "Base": return "#0081c9";
+            case "Premium": return "#2EAD6B";
+            case "Extra Premium": return "#FF9500";
+            default: return "#666";
+        }
+    };
+    return (
+        <View style={[styles.badgePlano, { borderColor: getCor() }]}>
+            <Text style={[styles.textoBadgePlano, { color: getCor() }]}>{nomePlano.toUpperCase()}</Text>
+        </View>
+    );
+};
+
+
+
+
 const TelaIdoso = () => {
   const router = useRouter();
   const hoje = useMemo(() => new Date(), []);
@@ -54,6 +74,7 @@ const TelaIdoso = () => {
   const [nivelBateria, setNivelBateria] = useState<number>(0);
   const [estaCarregando, setEstaCarregando] = useState(false);
   const [remedios, setRemedios] = useState<any[]>([]);
+  const [planoAtivo, setPlanoAtivo] = useState("Gratuito");
 
   // --- BUSCA DE DADOS DINÂMICOS ---
   // --- BUSCA DE DADOS NO BANCO ---
@@ -69,7 +90,10 @@ const TelaIdoso = () => {
 
         // 3. Busca a lista de remédios usando o ID real do usuário
         const dados = await MedicamentoService.getByIdoso(usuarioLogado.id);
-        setRemedios(dados);
+          setRemedios(dados);
+
+          const planoDoBanco = await PlanoService.buscarPlano(usuarioLogado.id);
+          setPlanoAtivo(planoDoBanco);
       } else {
         // Caso não encontre a sessão, redireciona para o login ou avisa
         console.log("Nenhum usuário logado encontrado no AsyncStorage");
@@ -252,24 +276,43 @@ const TelaIdoso = () => {
       </Modal>
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <View style={styles.header}>
-          <View style={styles.perfilContainer}>
-            <View style={styles.bordaAvatar}>
-              <Image
-                style={styles.avatarImage}
-                source={require("../../assets/Image/Iron.jpg")}
-              />
-            </View>
-            <View>
-              <View style={{ flexDirection: "row", alignItems: "center" }}>
-                <Text style={styles.textoNome}>{nomeIdoso}</Text>
-                <Ionicons name="chevron-down" size={18} color="#0081c9" />
+              <View style={styles.header}>
+                  <View style={styles.headerTopRow}>
+
+                      {/* LADO ESQUERDO: Perfil */}
+                      <View style={styles.perfilContainer}>
+                          <View style={styles.bordaAvatar}>
+                              <Image
+                                  style={styles.avatarImage}
+                                  source={require("../../assets/Image/Iron.jpg")}
+                              />
+                          </View>
+                          <View style={styles.textosPerfil}>
+                              <View style={{ flexDirection: "row", alignItems: "center" }}>
+                                  <Text style={styles.textoNome} numberOfLines={1}>
+                                      {nomeIdoso}
+                                  </Text>
+                                  <Ionicons name="chevron-down" size={18} color="#0081c9" />
+                              </View>
+                              <Text style={styles.subtextoPerfil}>Bem-vindo</Text>
+                          </View>
+                      </View>
+
+                      {/* LADO DIREITO: Plano e Bateria */}
+                      <View style={styles.headerDireita}>
+                          <TouchableOpacity
+                              onPress={() => router.push("/TelaPlanos")}
+                              style={styles.btnPlanoContainer}
+                          >
+                              <PlanoBadge nomePlano={planoAtivo || "Gratuito"} />
+                              <Ionicons name="chevron-forward" size={14} color="#666" />
+                          </TouchableOpacity>
+
+                          <BateriaStatus nivel={nivelBateria} carregando={estaCarregando} />
+                      </View>
+
+                  </View>
               </View>
-              <Text style={styles.subtextoPerfil}>Plano de hoje</Text>
-            </View>
-          </View>
-          <BateriaStatus nivel={nivelBateria} carregando={estaCarregando} />
-        </View>
 
         <View style={styles.calendarioContainer}>
           <View style={styles.diasSemana}>
@@ -422,10 +465,11 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 30,
     elevation: 5,
   },
-  perfilContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 15,
+    perfilContainer: {
+        flexDirection: "row",
+        alignItems: "center",
+        flex: 1, // Isso é o que impede o nome de empurrar a bateria para fora da tela
+        paddingRight: 10,
   },
   bordaAvatar: {
     width: 65,
@@ -438,18 +482,20 @@ const styles = StyleSheet.create({
     marginRight: 15,
   },
   avatarImage: { width: 55, height: 55, borderRadius: 27 },
-  textoNome: {
-    color: "#333",
-    fontSize: 22,
-    fontWeight: "bold",
-    marginRight: 5,
-  },
+    textoNome: {
+        color: "#333",
+        fontSize: 20, // Reduzi levemente de 22 para 20 para caber melhor
+        fontWeight: "bold",
+        marginRight: 5,
+        flexShrink: 1, // Se o nome for gigante, ele coloca "..." no final
+    },
   subtextoPerfil: { color: "#666", fontSize: 16 },
-  bateriaTag: {
-    backgroundColor: "#e8f5e9",
-    padding: 5,
-    borderRadius: 5,
-    alignSelf: "flex-start",
+    bateriaTag: {
+        backgroundColor: "#e8f5e9",
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderRadius: 5,
+        // CUIDADO: Se houver um "alignSelf: 'flex-start'" aqui no seu código antigo, APAGUE ELE! 
   },
   textoBateria: { fontWeight: "bold", fontSize: 12, color: "#2e7d32" },
   modalOverlay: {
@@ -583,7 +629,39 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  btnTexto: { color: "white", fontWeight: "bold", marginLeft: 8 },
+    btnTexto: { color: "white", fontWeight: "bold", marginLeft: 8 },
+
+    badgePlano: {
+        borderWidth: 1.5,
+        paddingHorizontal: 8,
+        paddingVertical: 3,
+        borderRadius: 8,
+        backgroundColor: '#fff',
+    },
+    textoBadgePlano: {
+        fontSize: 10,
+        fontWeight: 'bold',
+    },
+    headerTopRow: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center", // Mantém tudo alinhado no meio verticalmente
+        width: "100%",
+    },
+    textosPerfil: {
+        flex: 1, // Permite que o texto quebre ou diminua
+    },
+    headerDireita: {
+        alignItems: "flex-end", // Alinha a bateria e o plano certinho na direita
+        justifyContent: "center",
+    },
+    btnPlanoContainer: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 4,
+        marginBottom: 6, // Dá um espacinho entre a badge e a bateria
+    },
+
 });
 
 export default TelaIdoso;
