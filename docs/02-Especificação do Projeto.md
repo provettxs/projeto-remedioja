@@ -135,7 +135,7 @@ Obs.: todas as informações para gerar os indicadores devem estar no diagrama d
  
 | ID    | Descrição do Requisito                                                                                                            | Prioridade|
 |-------|-----------------------------------------------------------------------------------------------------------------------------------|-----------|
-| RF-01 | Cadastro Simplificado do Idoso: Registo apenas com Nome, Telefone (validação por SMS) e foto de perfil.                           | Alta      |
+| RF-01 | - Cadastro Simplificado do Idoso: Registo apenas com Nome, Telefone (validação por SMS) e foto de perfil.                         | Alta      |
 | RF-02 | - Cadastro do Cuidador/Parente: Registo com E-mail e Telefone, permitindo a gestão de um ou mais perfis de idosos.                | Alta      |
 | RF-03 | - Vinculação por QR Code: O idoso gera um código no ecrã e o parente digitaliza-o para conectar as contas instantaneamente.       | Alta      |
 | RF-04 | - Gestão de Múltiplos Cuidadores (Plano Ouro): Permite que vários familiares monitorem o mesmo idoso (ex: filhos e enfermeira).   | Média     |
@@ -150,6 +150,7 @@ Obs.: todas as informações para gerar os indicadores devem estar no diagrama d
 | RF-13 | - Botão SOS: Botão de pânico que liga para o cuidador e envia a localização GPS atualizada.                                       | Alta      |
 | RF-14 | - Alerta de Bateria Baixa: Notifica o cuidador se o telemóvel do idoso estiver com menos de 10% de bateria.                       | Média     |
 | RF-15 | - Relatório de Adesão (PDF): Documento mensal com a percentagem de doses tomadas corretamente para fins médicos.                  | Baixa     |
+| RF-16 | - Permitir que o usuario faça login na sua conta com email e senha.                                                               | Baixa     |
 
 ### 2. Requisitos Não Funcionais (RNF)
     
