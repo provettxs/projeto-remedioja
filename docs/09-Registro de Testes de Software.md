@@ -29,6 +29,15 @@
 | **Critério de Êxito** | O PDF é exportado com os dados corretos do paciente selecionado. |
 | **Registro de Evidência** | https://drive.google.com/file/d/1-9fRtT31MUg68Dijj1zY7I3Ui1FEgxFa/view?usp=drive_link |
 
+## CT04 – Alterar o plano premium
+
+| Item | Informação |
+|---|---|
+| **Requisito Associado** | RF-04 -  Gestão de Múltiplos Cuidadores (Plano Ouro): Permite que vários familiares monitorem o mesmo idoso (ex: filhos e enfermeira). <br> RF-07 -Configuração Remota (Plano Ouro): O cuidador pode adicionar ou alterar medicamentos no telemóvel do idoso à distância. <br> RF-11 Notificação de Incumprimento (Plano Ouro): Alerta enviado ao cuidador se o idoso não confirmar a dose após X minutos. |
+| **Descrição do Teste na Aplicação** | Na tela do idoso, o usuario clica na badge "Gratuito", é redirecionado para a pagina de seleção de planos, ao selecionar um plano, deve clicar em aceitar e assim que aceito o app retorna a pagina inicial. |
+| **Critério de Êxito** | A badge da pagina inicial do Idoso deve alterar. |
+| **Registro de Evidência** | https://drive.google.com/file/d/1YujT67Ee95Y6vaJor0UrccdX48wwWp93/view?usp=sharing |
+
 
 ## Relatório de testes de software
 
