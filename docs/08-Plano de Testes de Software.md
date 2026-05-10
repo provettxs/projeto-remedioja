@@ -19,4 +19,11 @@
 | Passos 	| - Clicar no botão "Faça Login" <br> - Preencher os campos obrigatórios (e-mail, senha) <br> - Clicar em "ENTRAR NO APP" |
 | Critério de Êxito | - O login foi realizado com sucesso e o usuário é redirecionado para a página inicial autenticado. |
 
- 
+ ---
+| **Caso de Teste** 	| **CT03 – Exportar PDF Tela Medico** |
+|:---:	|:---:	|
+| Requisito Associado | RF-15 -  Relatório de Adesão (PDF): Documento mensal com a percentagem de doses tomadas corretamente para fins médicos. |
+| Objetivo do Teste 	| Verificar se o PDF é exportado com os dados do paciente. |
+| Passos 	| - Clicar no botão "Gerar Relatorio PDF" <br> - Salvar no dispositivo <br> - Abrir o PDF salvo |
+| Critério de Êxito | - O PDF é exportado com os dados corretos do paciente selecionado. |
+
