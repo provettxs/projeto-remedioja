@@ -38,7 +38,7 @@ Exemplo da tela de Login:
 
 #### Requisito atendido
 
-| RF-01 | Deve permitir ao usuário fazer o login na aplicação.
+| RF-16 | Deve permitir ao usuário fazer o login na aplicação.
 
 
 #### Artefatos da funcionalidade
