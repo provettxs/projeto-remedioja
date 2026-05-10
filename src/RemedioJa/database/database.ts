@@ -8,7 +8,7 @@ function isWebPlatform() {
 
 export async function getDatabase(): Promise<any> {
   if (isWebPlatform()) {
-    throw new Error('SQLite n„o est· disponÌvel na web. Use o app no celular.');
+    throw new Error('SQLite n√£o est√° dispon√≠vel na web. Use o app no celular.');
   }
 
   if (db) return db;
@@ -16,21 +16,21 @@ export async function getDatabase(): Promise<any> {
   const SQLite = await import('expo-sqlite');
   db = await SQLite.openDatabaseAsync("remedioja_v6.db");
 
-  // Cada statement em sua prÛpria chamada para evitar NullPointerException no Android
+  // Cada statement em sua pr√≥pria chamada para evitar NullPointerException no Android
   await db.execAsync("PRAGMA foreign_keys = ON");
 
-  await db.execAsync(
-    `CREATE TABLE IF NOT EXISTS usuario (
-      id          INTEGER PRIMARY KEY AUTOINCREMENT,
-      nome        TEXT    NOT NULL,
-      telefone    TEXT    NOT NULL,
-      foto_perfil TEXT,
-      tipo        TEXT    NOT NULL CHECK(tipo IN ('IDOSO', 'CUIDADOR')),
-      email       TEXT    UNIQUE NOT NULL,
-      senha       TEXT    NOT NULL,
-      criado_em   TEXT    NOT NULL DEFAULT (datetime('now'))
-    )`
-  );
+    await db.execAsync(
+        `CREATE TABLE IF NOT EXISTS usuario (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome        TEXT    NOT NULL,
+    telefone    TEXT    NOT NULL,
+    foto_perfil TEXT,
+    tipo        TEXT    NOT NULL CHECK(tipo IN ('IDOSO', 'CUIDADOR', 'MEDICO')),
+    email       TEXT    UNIQUE NOT NULL,
+    senha       TEXT    NOT NULL,
+    criado_em   TEXT    NOT NULL DEFAULT (datetime('now'))
+  )`
+    );
 
   await db.execAsync(
     `CREATE TABLE IF NOT EXISTS idoso (
@@ -46,7 +46,16 @@ export async function getDatabase(): Promise<any> {
       tipo_cuidador TEXT    NOT NULL CHECK(tipo_cuidador IN ('FAMILIAR', 'PROFISSIONAL')),
       FOREIGN KEY (id) REFERENCES usuario(id) ON DELETE CASCADE
     )`
-  );
+    );
+
+    await db.execAsync(
+        `CREATE TABLE IF NOT EXISTS medico (
+    id           INTEGER PRIMARY KEY,
+    especialidade TEXT,
+    crm          TEXT,
+    FOREIGN KEY (id) REFERENCES usuario(id) ON DELETE CASCADE
+  )`
+    );
 
   await db.execAsync(
     `CREATE TABLE IF NOT EXISTS vinculo_cuidador (

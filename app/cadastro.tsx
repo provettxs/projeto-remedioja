@@ -14,6 +14,7 @@ import {
     TouchableOpacity,
     View,
 } from "react-native";
+import { UserService } from "../src/RemedioJa/database/databaseService";
 
 export default function RegisterScreen() {
     const router = useRouter();
@@ -32,10 +33,10 @@ export default function RegisterScreen() {
     const tipoLabels: Record<string, string> = {
         IDOSO: "Idoso",
         CUIDADOR: "Cuidador",
-        MEDICO: "Médico",
+        MEDICO: "Medico",
     };
 
-    const handleCadastro = () => {
+    const handleCadastro = async () => {
         if (!nome || !email || !telefone || !senha || !tipo) {
             setErro("Preencha todos os campos obrigatórios.");
             return;
@@ -45,13 +46,22 @@ export default function RegisterScreen() {
             return;
         }
 
-        setErro("");
-        Alert.alert("Sucesso", "Conta criada com sucesso!", [
-            { text: "Ir para Login", onPress: () => router.replace("/tabs/login") },
-        ]);
+        try {
+            setErro("");
+            await UserService.create(nome, email, senha, telefone, tipo);
+            Alert.alert("Sucesso", "Conta criada com sucesso!", [
+                { text: "Ir para Login", onPress: () => router.replace("/login") },
+            ]);
+        } catch (e: any) {
+            if (e.message && e.message.includes("UNIQUE constraint")) {
+                setErro("Este e-mail já está cadastrado.");
+            } else {
+                setErro("Erro ao criar conta. Tente novamente.");
+            }
+            console.error(e);
+        }
     };
 
-    // Define a cor do botão baseada no tipo
     const buttonBackgroundColor = tipo === "IDOSO" ? "#3eed47" : "#004080";
     const buttonTextColor = tipo === "IDOSO" ? "#000" : "#FFF";
 
@@ -211,7 +221,7 @@ export default function RegisterScreen() {
                     </View>
 
                     <TouchableOpacity
-                        onPress={() => router.push("/tabs/login")}
+                        onPress={() => router.push("/login")}
                         style={styles.loginLink}
                     >
                         <Text style={styles.footerText}>
@@ -271,7 +281,7 @@ export default function RegisterScreen() {
                                 setModalTipoVisivel(false);
                             }}
                             accessibilityRole="button"
-                            accessibilityLabel="Médico"
+                            accessibilityLabel="Medico"
                         >
                             <Ionicons name="medkit" size={24} color="#004080" />
                             <Text style={styles.modalOptionText}>Médico</Text>

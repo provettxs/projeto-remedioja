@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Stack, useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
@@ -12,6 +13,7 @@ import {
     View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { UserService } from "../src/RemedioJa/database/databaseService";
 
 export default function LoginScreen() {
     const router = useRouter();
@@ -19,13 +21,31 @@ export default function LoginScreen() {
     const [password, setPassword] = useState("");
     const [mostrarSenha, setMostrarSenha] = useState(false);
 
-    const handleLogin = () => {
+    const handleLogin = async () => {
         if (!email || !password) {
             Alert.alert("Atenção", "Por favor, preencha todos os campos.");
             return;
         }
 
-        router.replace("/tabs/TelaIdoso");
+        try {
+            const usuario = await UserService.login(email, password);
+            if (usuario) {
+                await AsyncStorage.setItem("@sessao_ativa", JSON.stringify(usuario));
+
+                if (usuario.tipo === "CUIDADOR") {
+                    router.replace("/TelaCuidador");
+                } else if (usuario.tipo === "MEDICO") {
+                    router.replace("/medico");
+                } else {
+                    router.replace("/tabs/TelaIdoso");
+                }
+            } else {
+                Alert.alert("Erro", "E-mail ou senha incorretos.");
+            }
+        } catch (e) {
+            Alert.alert("Erro", "Falha na autenticação.");
+            console.error(e);
+        }
     };
 
     return (
@@ -102,7 +122,7 @@ export default function LoginScreen() {
                 </View>
 
                 <TouchableOpacity
-                    onPress={() => router.push("/tabs/cadastro")}
+                    onPress={() => router.push("/cadastro")}
                     style={styles.cadastroLink}
                 >
                     <Text style={styles.footerText}>
