@@ -47,6 +47,8 @@ Exemplo da tela de Login:
 
 #### Responsável
 
+Enzo Moreira
+
 ---
 ### Tela de Planos
 
@@ -62,6 +64,10 @@ Exemplo da tela de Planos:
 
 | RF-04 | Gestão de Múltiplos Cuidadores (Plano Ouro): Permite que vários familiares monitorem o mesmo idoso (ex: filhos e enfermeira).
 
+| RF-07 | Configuração Remota (Plano Ouro): O cuidador pode adicionar ou alterar medicamentos no telemóvel do idoso à distância.
+
+| RF-11 | Notificação de Incumprimento (Plano Ouro): Alerta enviado ao cuidador se o idoso não confirmar a dose após X minutos.
+
 #### Artefatos da funcionalidade
 
 - TelaPlanos.tsx
@@ -72,3 +78,28 @@ Exemplo da tela de Planos:
 Lucas Puerta Ferreira
 
 ---
+### Botão SOS
+
+As estruturas de dados foram baseadas em TypeScript.
+
+Exemplo do Botão SOS 
+
+<figure> 
+  <img src="./img/botaosos.jpg">
+</figure> 
+
+#### Requisito atendido
+
+| RF-13 | Botão SOS: Botão de pânico que liga para o cuidador e envia a localização GPS atualizada.
+
+
+#### Artefatos da funcionalidade
+
+- telaIdoso.tsx
+
+#### Responsável
+
+Leandro Amélio 
+
+---
+
