@@ -103,3 +103,27 @@ Leandro Amélio
 
 ---
 
+### Botão Exportar PDF
+
+As estruturas de dados foram baseadas em TypeScript.
+
+Exemplo do Botão Exportar PDF
+
+<figure> 
+  <img src="./img/pdf.jpg">
+</figure> 
+
+#### Requisito atendido
+
+| RF-15 | - Relatório de Adesão (PDF): Documento mensal com a percentagem de doses tomadas corretamente para fins médicos.
+
+
+#### Artefatos da funcionalidade
+
+- telaMedico.tsx
+
+#### Responsável
+
+Lucas Puerta Ferreira
+
+---
