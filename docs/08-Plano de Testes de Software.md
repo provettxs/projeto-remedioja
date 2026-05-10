@@ -27,3 +27,10 @@
 | Passos 	| - Clicar no botão "Gerar Relatorio PDF" <br> - Salvar no dispositivo <br> - Abrir o PDF salvo |
 | Critério de Êxito | - O PDF é exportado com os dados corretos do paciente selecionado. |
 
+ ---
+| **Caso de Teste** 	| **CT04 – Selecionar um Plano** |
+|:---:	|:---:	|
+| Requisito Associado | RF-04 -  Gestão de Múltiplos Cuidadores (Plano Ouro): Permite que vários familiares monitorem o mesmo idoso (ex: filhos e enfermeira). <br> RF-07 -Configuração Remota (Plano Ouro): O cuidador pode adicionar ou alterar medicamentos no telemóvel do idoso à distância. <br> RF-11 Notificação de Incumprimento (Plano Ouro): Alerta enviado ao cuidador se o idoso não confirmar a dose após X minutos.|
+| Objetivo do Teste 	| Verificar se a seleção de planos esta funcional. |
+| Passos 	| - Clicar no botão "Gratuito" na pagina do Idoso <br> - Selecionar um plano premium |
+| Critério de Êxito | - A badge na pagina inicial do idoso alterar conforme o plano selecionado. |
