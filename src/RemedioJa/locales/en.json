@@ -1,1 +1,187 @@
-{}
+{
+  "notificacoes": {
+    "titulo": "Notifications",
+    "limpar": "Clear",
+    "naoLidas_one": "{{count}} unread",
+    "naoLidas_other": "{{count}} unread",
+    "marcarTodasLidas": "Mark all as read",
+    "carregando": "Loading...",
+    "nenhuma": "No notifications",
+    "filtros": {
+      "todas": "All",
+      "dose": "Dose",
+      "perdidas": "Missed",
+      "estoque": "Stock",
+      "sos": "SOS"
+    },
+    "tipos": {
+      "alertaDose": "Dose Reminder",
+      "dosePerdida": "Missed Dose",
+      "estoqueBaixo": "Low Stock",
+      "sos": "SOS Emergency"
+    },
+    "tempo": {
+      "agora": "just now",
+      "minAtras": "{{count}} min ago",
+      "hAtras": "{{count}}h ago",
+      "dAtras": "{{count}}d ago"
+    },
+    "avisoWeb": {
+      "titulo": "Database not available in browser",
+      "texto": "SQLite works only on mobile or emulator (Android/iOS).",
+      "execute": "Run with:"
+    }
+  },
+  "farmacias": {
+    "titulo": "Pharmacies",
+    "buscarPlaceholder": "Search pharmacy, address or specialty...",
+    "gps": {
+      "ativo": "Location active - pharmacies sorted by distance",
+      "inativo": "Enable GPS to see nearby pharmacies",
+      "ativar": "Enable",
+      "desativar": "Disable"
+    },
+    "filtros": {
+      "todas": "All",
+      "parceiras": "Partners",
+      "favoritas": "Favorites",
+      "proximas": "Nearby"
+    },
+    "avisoWeb": "Use the app on your phone to see pharmacies",
+    "carregando": "Loading...",
+    "nenhuma": "No pharmacies found",
+    "limparFiltros": "Clear filters",
+    "adicionar": "+ Add pharmacy",
+    "resultados_one": "{{count}} pharmacy found",
+    "resultados_other": "{{count}} pharmacies found",
+    "aberta": "Open",
+    "fechada": "Closed",
+    "parceira": "Partner",
+    "acoes": {
+      "ligar": "Call",
+      "rota": "Route",
+      "editar": "Edit",
+      "remover": "Remove"
+    },
+    "modal": {
+      "nova": "New Pharmacy",
+      "editar": "Edit Pharmacy",
+      "campos": {
+        "nome": "Name *",
+        "endereco": "Address *",
+        "telefone": "Phone",
+        "horario": "Hours",
+        "especialidade": "Specialty"
+      },
+      "placeholders": {
+        "nome": "E.g.: Central Pharmacy",
+        "endereco": "E.g.: 100 Flowers St.",
+        "telefone": "E.g.: (11) 99999-0000",
+        "horario": "E.g.: 08:00 - 22:00",
+        "especialidade": "E.g.: Compounding, Oncology..."
+      },
+      "salvar": "Save",
+      "cancelar": "Cancel"
+    },
+    "alertas": {
+      "atencao": "Warning",
+      "nomeObrigatorio": "Pharmacy name is required.",
+      "enderecoObrigatorio": "Address is required.",
+      "erroSalvar": "Could not save the pharmacy.",
+      "naoPerm": "Not allowed",
+      "parceiraRemover": "Partner pharmacies cannot be removed.",
+      "removerTitulo": "Remove Pharmacy",
+      "removerMsg": "Do you want to remove \"{{nome}}\" from the list?",
+      "cancelar": "Cancel",
+      "remover": "Remove",
+      "erroGps": "Could not get location.",
+      "erroCarregar": "Could not load pharmacies."
+    }
+  },
+  "configuracoes": {
+    "titulo": "Settings",
+    "secoes": {
+      "conta": "My Account",
+      "vinculos": "Links",
+      "seguranca": "Security",
+      "plano": "Plan & Payment",
+      "notificacoes": "Notifications",
+      "preferencias": "Preferences",
+      "suporte": "Support"
+    },
+    "conta": {
+      "perfil": "Edit Profile",
+      "perfilSub": "Name, photo, phone",
+      "remedios": "My Medicines",
+      "remediosSub": "Manage your medication list",
+      "cuidador": "Linked Caregiver",
+      "cuidadorSub": "Manage who can help you"
+    },
+    "vinculos": {
+      "vincular": "Link Caregiver / Doctor",
+      "vincularSub": "Scan QR code or enter code"
+    },
+    "seguranca": {
+      "senha": "Change Password",
+      "biometria": "Biometrics / Face ID",
+      "biometriaAtiva": "Enabled",
+      "biometriaInativa": "Disabled"
+    },
+    "plano": {
+      "meuPlano": "My Plan",
+      "gratuito": "Free Plan",
+      "badgeGratis": "FREE",
+      "pagamento": "Payment Methods",
+      "pagamentoSub": "Card, PIX, bank slip"
+    },
+    "notif": {
+      "dose": "Dose Reminders",
+      "doseSub": "Alerts at medication time",
+      "estoque": "Low Stock Alert",
+      "estoqueSub": "When medicine is running out",
+      "sos": "Emergency Notifications (SOS)",
+      "sosSub": "Alerts sent to caregiver"
+    },
+    "preferencias": {
+      "idioma": "Language",
+      "idiomaDialogo": "Select language:",
+      "modoEscuro": "Dark Mode",
+      "modoEscuroAtivo": "Enabled",
+      "modoEscuroInativo": "Disabled",
+      "fonte": "Font Size",
+      "fontes": {
+        "pequeno": "Small",
+        "normal": "Normal",
+        "grande": "Large",
+        "muitoGrande": "Extra Large"
+      }
+    },
+    "suporte": {
+      "faq": "Help / FAQ",
+      "faleConosco": "Contact Us",
+      "privacidade": "Privacy Policy",
+      "sobre": "About RemédioJá",
+      "sobreSub": "Version 1.0.0"
+    },
+    "sair": "Sign Out",
+    "alertas": {
+      "sairTitulo": "Sign Out",
+      "sairMsg": "Do you want to end your session?",
+      "cancelar": "Cancel",
+      "sair": "Sign Out",
+      "biometriaTitulo": "Biometrics",
+      "biometriaMsg": "Your device does not have biometrics configured.",
+      "permNegadaTitulo": "Permission denied",
+      "permNegadaMsg": "Enable notifications in your phone settings to receive alerts.",
+      "pagamentoMsg": "Manage payment (coming soon)",
+      "sobreMsg": "Version 1.0.0\n© 2026 PUC Minas\nAll rights reserved."
+    },
+    "modais": {
+      "faqTitulo": "Help / FAQ",
+      "faqContato": "Didn't find the answer? Contact us",
+      "privacidadeTitulo": "Privacy Policy",
+      "fonteTitulo": "Font Size",
+      "cancelar": "Cancel"
+    }
+  }
+}

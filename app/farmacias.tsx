@@ -15,11 +15,13 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
 import BarraNavegacao from "../src/RemedioJa/components/BarraNavegacao";
 import { useTema } from "../src/RemedioJa/contexts/TemaContext";
 import {
   Farmacia,
   alternarFavorita,
+  atualizarFarmacia,
   buscarFarmacias,
   criarFarmacia,
   deletarFarmacia,
@@ -52,7 +54,7 @@ function estaAbertaAgora(horario: string): boolean {
   const h = horario.toLowerCase().trim();
   if (h === "24 horas" || h === "24h" || h === "aberto 24h") return true;
   const match = horario.match(
-    /(\d{1,2}):(\d{2})\s*[-`u2013]\s*(\d{1,2}):(\d{2})/,
+    /(\d{1,2}):(\d{2})\s*[-–]\s*(\d{1,2}):(\d{2})/,
   );
   if (!match) return true;
   const agora = new Date();
@@ -77,6 +79,7 @@ function formatarTelefone(tel: string): string {
 }
 
 export default function FarmaciasScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { cores, escalaFonte } = useTema();
   const isWeb = Platform.OS === "web";
@@ -106,10 +109,12 @@ export default function FarmaciasScreen() {
           ...f,
           distanciaKm:
             posicao && f.latitude != null && f.longitude != null
-              ? calcularDistanciaKm(posicao, {
-                  lat: f.latitude,
-                  lng: f.longitude,
-                })
+              ? calcularDistanciaKm(
+                  posicao.latitude,
+                  posicao.longitude,
+                  f.latitude,
+                  f.longitude,
+                )
               : undefined,
         }));
         if (posicao)
@@ -239,41 +244,35 @@ export default function FarmaciasScreen() {
 
   const handleSalvar = async () => {
     if (!form.nome.trim()) {
-      Alert.alert("Atencao", "O nome da farmacia e obrigatorio.");
+      Alert.alert(t("farmacias.alertas.atencao"), t("farmacias.alertas.nomeObrigatorio"));
       return;
     }
     if (!form.endereco.trim()) {
-      Alert.alert("Atencao", "O endereco e obrigatorio.");
+      Alert.alert(t("farmacias.alertas.atencao"), t("farmacias.alertas.enderecoObrigatorio"));
       return;
     }
     try {
       if (editando) {
-        await deletarFarmacia(editando.id);
-        const id = await criarFarmacia({
+        await atualizarFarmacia(editando.id, {
           nome: form.nome.trim(),
           endereco: form.endereco.trim(),
           telefone: form.telefone.trim(),
           horario: form.horario.trim(),
           especialidade: form.especialidade.trim() || undefined,
-          parceira: editando.parceira,
-          desconto: editando.desconto ?? undefined,
         });
-        const atualizada: Farmacia = {
-          id,
-          nome: form.nome.trim(),
-          endereco: form.endereco.trim(),
-          telefone: form.telefone.trim(),
-          horario: form.horario.trim(),
-          latitude: editando.latitude,
-          longitude: editando.longitude,
-          parceira: editando.parceira,
-          desconto: editando.desconto,
-          especialidade: form.especialidade.trim() || null,
-          favorita: editando.favorita,
-          criado_em: editando.criado_em,
-        };
         setFarmacias((prev) =>
-          prev.map((x) => (x.id === editando.id ? atualizada : x)),
+          prev.map((x) =>
+            x.id === editando.id
+              ? {
+                  ...x,
+                  nome: form.nome.trim(),
+                  endereco: form.endereco.trim(),
+                  telefone: form.telefone.trim(),
+                  horario: form.horario.trim(),
+                  especialidade: form.especialidade.trim() || null,
+                }
+              : x,
+          ),
         );
       } else {
         const id = await criarFarmacia({
@@ -303,16 +302,16 @@ export default function FarmaciasScreen() {
       setForm(FORM_VAZIO);
       setEditando(null);
     } catch {
-      Alert.alert("Erro", "Nao foi possivel salvar a farmacia.");
+      Alert.alert(t("farmacias.alertas.atencao"), t("farmacias.alertas.erroSalvar"));
     }
   };
 
   const filtrosBotoes: { valor: Filtro; label: string; icone: any }[] = [
-    { valor: "TODAS", label: "Todas", icone: "list" },
-    { valor: "PARCEIRAS", label: "Parceiras", icone: "ribbon" },
-    { valor: "FAVORITAS", label: "Favoritas", icone: "heart" },
+    { valor: "TODAS", label: t("farmacias.filtros.todas"), icone: "list" },
+    { valor: "PARCEIRAS", label: t("farmacias.filtros.parceiras"), icone: "ribbon" },
+    { valor: "FAVORITAS", label: t("farmacias.filtros.favoritas"), icone: "heart" },
     ...(localizacao
-      ? [{ valor: "PROXIMAS" as Filtro, label: "Proximas", icone: "navigate" }]
+      ? [{ valor: "PROXIMAS" as Filtro, label: t("farmacias.filtros.proximas"), icone: "navigate" }]
       : []),
   ];
 
@@ -338,7 +337,7 @@ export default function FarmaciasScreen() {
         <Text
           style={[styles.titulo, { color: cores.primaria, fontSize: fs(18) }]}
         >
-          Farmacias
+          {t("farmacias.titulo")}
         </Text>
         {!isWeb ? (
           <TouchableOpacity onPress={() => abrirModal()} style={styles.btnAdd}>
@@ -364,7 +363,7 @@ export default function FarmaciasScreen() {
         />
         <TextInput
           style={[styles.inputBusca, { color: cores.texto, fontSize: fs(14) }]}
-          placeholder="Buscar farmacia, endereco ou especialidade..."
+          placeholder={t("farmacias.buscarPlaceholder")}
           placeholderTextColor={cores.textoMuted}
           value={busca}
           onChangeText={setBusca}
@@ -402,8 +401,8 @@ export default function FarmaciasScreen() {
           ]}
         >
           {localizacao
-            ? "Localizacao ativa - farmacias ordenadas por distancia"
-            : "Ative o GPS para ver farmacias proximas"}
+            ? t("farmacias.gps.ativo")
+            : t("farmacias.gps.inativo")}
         </Text>
         {!isWeb && (
           <TouchableOpacity
@@ -427,7 +426,7 @@ export default function FarmaciasScreen() {
               color="white"
             />
             <Text style={[styles.btnGpsTexto, { fontSize: fs(12) }]}>
-              {buscandoGps ? "..." : localizacao ? "Desativar" : "Ativar"}
+              {buscandoGps ? "..." : localizacao ? t("farmacias.gps.desativar") : t("farmacias.gps.ativar")}
             </Text>
           </TouchableOpacity>
         )}
@@ -485,7 +484,7 @@ export default function FarmaciasScreen() {
               { color: cores.textoMuted, fontSize: fs(15) },
             ]}
           >
-            Use o app no celular para ver as farmacias
+            {t("farmacias.avisoWeb")}
           </Text>
         </View>
       ) : carregando ? (
@@ -497,7 +496,7 @@ export default function FarmaciasScreen() {
               { color: cores.textoMuted, fontSize: fs(14) },
             ]}
           >
-            Carregando...
+            {t("farmacias.carregando")}
           </Text>
         </View>
       ) : (
@@ -519,7 +518,7 @@ export default function FarmaciasScreen() {
                   { color: cores.textoMuted, fontSize: fs(15) },
                 ]}
               >
-                Nenhuma farmacia encontrada
+                {t("farmacias.nenhuma")}
               </Text>
               {filtro !== "TODAS" ? (
                 <TouchableOpacity
@@ -537,7 +536,7 @@ export default function FarmaciasScreen() {
                       },
                     ]}
                   >
-                    Limpar filtros
+                    {t("farmacias.limparFiltros")}
                   </Text>
                 </TouchableOpacity>
               ) : (
@@ -554,7 +553,7 @@ export default function FarmaciasScreen() {
                       { fontSize: fs(14) },
                     ]}
                   >
-                    + Adicionar farmacia
+                    {t("farmacias.adicionar")}
                   </Text>
                 </TouchableOpacity>
               )}
@@ -567,9 +566,7 @@ export default function FarmaciasScreen() {
                   { color: cores.textoMuted, fontSize: fs(12) },
                 ]}
               >
-                {farmaciasFiltradas.length} farmacia
-                {farmaciasFiltradas.length !== 1 ? "s" : ""} encontrada
-                {farmaciasFiltradas.length !== 1 ? "s" : ""}
+                {t("farmacias.resultados", { count: farmaciasFiltradas.length })}
               </Text>
               {farmaciasFiltradas.map((f) => {
                 const aberta = estaAbertaAgora(f.horario);
@@ -636,7 +633,7 @@ export default function FarmaciasScreen() {
                               },
                             ]}
                           >
-                            {aberta ? "Aberta" : "Fechada"}
+                            {aberta ? t("farmacias.aberta") : t("farmacias.fechada")}
                           </Text>
                         </View>
                         <TouchableOpacity
@@ -742,7 +739,7 @@ export default function FarmaciasScreen() {
                               { color: "#2E7D32", fontSize: fs(12) },
                             ]}
                           >
-                            Ligar
+                            {t("farmacias.acoes.ligar")}
                           </Text>
                         </TouchableOpacity>
                       ) : null}
@@ -763,7 +760,7 @@ export default function FarmaciasScreen() {
                             { color: "#1565C0", fontSize: fs(12) },
                           ]}
                         >
-                          Rota
+                          {t("farmacias.acoes.rota")}
                         </Text>
                       </TouchableOpacity>
                       {!f.parceira && (
@@ -789,7 +786,7 @@ export default function FarmaciasScreen() {
                                 { color: cores.primaria, fontSize: fs(12) },
                               ]}
                             >
-                              Editar
+                              {t("farmacias.acoes.editar")}
                             </Text>
                           </TouchableOpacity>
                           <TouchableOpacity
@@ -813,7 +810,7 @@ export default function FarmaciasScreen() {
                                 { color: "#C62828", fontSize: fs(12) },
                               ]}
                             >
-                              Remover
+                              {t("farmacias.acoes.remover")}
                             </Text>
                           </TouchableOpacity>
                         </>
@@ -857,7 +854,7 @@ export default function FarmaciasScreen() {
                   { color: cores.primaria, fontSize: fs(17) },
                 ]}
               >
-                {editando ? "Editar Farmacia" : "Nova Farmacia"}
+                {editando ? t("farmacias.modal.editar") : t("farmacias.modal.nova")}
               </Text>
               <TouchableOpacity
                 onPress={() => {
@@ -876,34 +873,34 @@ export default function FarmaciasScreen() {
             <ScrollView showsVerticalScrollIndicator={false}>
               {(
                 [
-                  {
-                    key: "nome",
-                    label: "Nome *",
-                    placeholder: "Ex: Drogaria Central",
-                    keyboard: "default",
-                  },
-                  {
-                    key: "endereco",
-                    label: "Endereco *",
-                    placeholder: "Ex: Rua das Flores, 100",
-                    keyboard: "default",
-                  },
-                  {
-                    key: "telefone",
-                    label: "Telefone",
-                    placeholder: "Ex: (11) 99999-0000",
-                    keyboard: "phone-pad",
-                  },
-                  {
-                    key: "horario",
-                    label: "Horario",
-                    placeholder: "Ex: 08:00 - 22:00",
-                    keyboard: "default",
-                  },
-                  {
+                {
+                  key: "nome",
+                  label: t("farmacias.modal.campos.nome"),
+                  placeholder: t("farmacias.modal.placeholders.nome"),
+                  keyboard: "default",
+                },
+                {
+                  key: "endereco",
+                  label: t("farmacias.modal.campos.endereco"),
+                  placeholder: t("farmacias.modal.placeholders.endereco"),
+                  keyboard: "default",
+                },
+                {
+                  key: "telefone",
+                  label: t("farmacias.modal.campos.telefone"),
+                  placeholder: t("farmacias.modal.placeholders.telefone"),
+                  keyboard: "phone-pad",
+                },
+                {
+                  key: "horario",
+                  label: t("farmacias.modal.campos.horario"),
+                  placeholder: t("farmacias.modal.placeholders.horario"),
+                  keyboard: "default",
+                },
+                {
                     key: "especialidade",
-                    label: "Especialidade",
-                    placeholder: "Ex: Manipulacao, 24 horas",
+                    label: t("farmacias.modal.campos.especialidade"),
+                    placeholder: t("farmacias.modal.placeholders.especialidade"),
                     keyboard: "default",
                   },
                 ] as const

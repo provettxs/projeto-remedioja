@@ -1,1 +1,187 @@
-{}
+{
+  "notificacoes": {
+    "titulo": "Notificaciones",
+    "limpar": "Limpiar",
+    "naoLidas_one": "{{count}} no leída",
+    "naoLidas_other": "{{count}} no leídas",
+    "marcarTodasLidas": "Marcar todas como leídas",
+    "carregando": "Cargando...",
+    "nenhuma": "Sin notificaciones",
+    "filtros": {
+      "todas": "Todas",
+      "dose": "Dosis",
+      "perdidas": "Perdidas",
+      "estoque": "Stock",
+      "sos": "SOS"
+    },
+    "tipos": {
+      "alertaDose": "Recordatorio de Dosis",
+      "dosePerdida": "Dosis Perdida",
+      "estoqueBaixo": "Stock Bajo",
+      "sos": "Emergencia SOS"
+    },
+    "tempo": {
+      "agora": "ahora",
+      "minAtras": "hace {{count}} min",
+      "hAtras": "hace {{count}}h",
+      "dAtras": "hace {{count}}d"
+    },
+    "avisoWeb": {
+      "titulo": "Base de datos no disponible en el navegador",
+      "texto": "SQLite solo funciona en móvil o emulador (Android/iOS).",
+      "execute": "Ejecuta con:"
+    }
+  },
+  "farmacias": {
+    "titulo": "Farmacias",
+    "buscarPlaceholder": "Buscar farmacia, dirección o especialidad...",
+    "gps": {
+      "ativo": "Ubicación activa - farmacias ordenadas por distancia",
+      "inativo": "Activa el GPS para ver farmacias cercanas",
+      "ativar": "Activar",
+      "desativar": "Desactivar"
+    },
+    "filtros": {
+      "todas": "Todas",
+      "parceiras": "Socias",
+      "favoritas": "Favoritas",
+      "proximas": "Cercanas"
+    },
+    "avisoWeb": "Usa la app en tu celular para ver las farmacias",
+    "carregando": "Cargando...",
+    "nenhuma": "No se encontraron farmacias",
+    "limparFiltros": "Limpiar filtros",
+    "adicionar": "+ Agregar farmacia",
+    "resultados_one": "{{count}} farmacia encontrada",
+    "resultados_other": "{{count}} farmacias encontradas",
+    "aberta": "Abierta",
+    "fechada": "Cerrada",
+    "parceira": "Socia",
+    "acoes": {
+      "ligar": "Llamar",
+      "rota": "Ruta",
+      "editar": "Editar",
+      "remover": "Eliminar"
+    },
+    "modal": {
+      "nova": "Nueva Farmacia",
+      "editar": "Editar Farmacia",
+      "campos": {
+        "nome": "Nombre *",
+        "endereco": "Dirección *",
+        "telefone": "Teléfono",
+        "horario": "Horario",
+        "especialidade": "Especialidad"
+      },
+      "placeholders": {
+        "nome": "Ej: Farmacia Central",
+        "endereco": "Ej: Calle Las Flores, 100",
+        "telefone": "Ej: (11) 99999-0000",
+        "horario": "Ej: 08:00 - 22:00",
+        "especialidade": "Ej: Manipulación, Oncológica..."
+      },
+      "salvar": "Guardar",
+      "cancelar": "Cancelar"
+    },
+    "alertas": {
+      "atencao": "Atención",
+      "nomeObrigatorio": "El nombre de la farmacia es obligatorio.",
+      "enderecoObrigatorio": "La dirección es obligatoria.",
+      "erroSalvar": "No se pudo guardar la farmacia.",
+      "naoPerm": "No permitido",
+      "parceiraRemover": "Las farmacias socias no pueden eliminarse.",
+      "removerTitulo": "Eliminar Farmacia",
+      "removerMsg": "¿Deseas eliminar \"{{nome}}\" de la lista?",
+      "cancelar": "Cancelar",
+      "remover": "Eliminar",
+      "erroGps": "No se pudo obtener la ubicación.",
+      "erroCarregar": "No se pudieron cargar las farmacias."
+    }
+  },
+  "configuracoes": {
+    "titulo": "Configuración",
+    "secoes": {
+      "conta": "Mi Cuenta",
+      "vinculos": "Vínculos",
+      "seguranca": "Seguridad",
+      "plano": "Plan y Pago",
+      "notificacoes": "Notificaciones",
+      "preferencias": "Preferencias",
+      "suporte": "Soporte"
+    },
+    "conta": {
+      "perfil": "Editar Perfil",
+      "perfilSub": "Nombre, foto, teléfono",
+      "remedios": "Mis Medicamentos",
+      "remediosSub": "Administra tu lista de medicamentos",
+      "cuidador": "Cuidador Vinculado",
+      "cuidadorSub": "Administra quién puede ayudarte"
+    },
+    "vinculos": {
+      "vincular": "Vincular Cuidador / Médico",
+      "vincularSub": "Escanear código QR o ingresar código"
+    },
+    "seguranca": {
+      "senha": "Cambiar Contraseña",
+      "biometria": "Biometría / Face ID",
+      "biometriaAtiva": "Activada",
+      "biometriaInativa": "Desactivada"
+    },
+    "plano": {
+      "meuPlano": "Mi Plan",
+      "gratuito": "Plan Gratuito",
+      "badgeGratis": "GRATIS",
+      "pagamento": "Métodos de Pago",
+      "pagamentoSub": "Tarjeta, PIX, boleta"
+    },
+    "notif": {
+      "dose": "Recordatorios de Dosis",
+      "doseSub": "Avisos en el horario del medicamento",
+      "estoque": "Alerta de Stock Bajo",
+      "estoqueSub": "Cuando el medicamento se esté agotando",
+      "sos": "Notificaciones de Emergencia (SOS)",
+      "sosSub": "Alertas enviadas al cuidador"
+    },
+    "preferencias": {
+      "idioma": "Idioma",
+      "idiomaDialogo": "Selecciona el idioma:",
+      "modoEscuro": "Modo Oscuro",
+      "modoEscuroAtivo": "Activado",
+      "modoEscuroInativo": "Desactivado",
+      "fonte": "Tamaño de Fuente",
+      "fontes": {
+        "pequeno": "Pequeño",
+        "normal": "Normal",
+        "grande": "Grande",
+        "muitoGrande": "Muy Grande"
+      }
+    },
+    "suporte": {
+      "faq": "Ayuda / FAQ",
+      "faleConosco": "Contáctanos",
+      "privacidade": "Política de Privacidad",
+      "sobre": "Acerca de RemédioJá",
+      "sobreSub": "Versión 1.0.0"
+    },
+    "sair": "Cerrar Sesión",
+    "alertas": {
+      "sairTitulo": "Cerrar Sesión",
+      "sairMsg": "¿Deseas terminar tu sesión?",
+      "cancelar": "Cancelar",
+      "sair": "Cerrar Sesión",
+      "biometriaTitulo": "Biometría",
+      "biometriaMsg": "Tu dispositivo no tiene biometría configurada.",
+      "permNegadaTitulo": "Permiso denegado",
+      "permNegadaMsg": "Activa las notificaciones en la configuración de tu celular para recibir alertas.",
+      "pagamentoMsg": "Administrar pago (próximamente)",
+      "sobreMsg": "Versión 1.0.0\n© 2026 PUC Minas\nTodos los derechos reservados."
+    },
+    "modais": {
+      "faqTitulo": "Ayuda / FAQ",
+      "faqContato": "¿No encontraste la respuesta? Contáctanos",
+      "privacidadeTitulo": "Política de Privacidad",
+      "fonteTitulo": "Tamaño de Fuente",
+      "cancelar": "Cancelar"
+    }
+  }
+}

@@ -1,21 +1,21 @@
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect } from "expo-router";
 import * as Battery from "expo-battery";
-import { useRouter } from "expo-router"; // Alterado para expo-router
+import { useRouter } from "expo-router";
 import { PlanoService } from "../../src/RemedioJa/database/plano_db";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
     Alert,
     Image,
     Modal,
-    SafeAreaView,
     ScrollView,
     StyleSheet,
     Text,
     TouchableOpacity,
     View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { MedicamentoService } from "../../src/RemedioJa/database/medicamento_db";
 import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";

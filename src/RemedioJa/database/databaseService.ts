@@ -57,8 +57,7 @@ export const UserService = {
       senhaDigitada,
     );
 
-    // Passamos <Usuario> para o getFirstAsync para ele saber o formato do retorno
-    return await db.getFirstAsync<Usuario>(
+    return (await db.getFirstAsync(
       `
       SELECT u.id, u.nome, u.email, u.telefone, u.tipo, i.qr_code 
       FROM usuario u 
@@ -66,7 +65,7 @@ export const UserService = {
       WHERE u.email = ? AND u.senha = ?
     `,
       [email.toLowerCase().trim(), passwordHash],
-    );
+    )) as Usuario | null;
   },
 
   // --- READ (Busca) ---
@@ -74,11 +73,11 @@ export const UserService = {
     // Retorna uma lista de Usuários
     const db = await getDatabase();
 
-    return await db.getAllAsync<Usuario>(`
+    return (await db.getAllAsync(`
       SELECT u.id, u.nome, u.email, u.telefone, u.foto_perfil, u.tipo, u.criado_em, i.qr_code 
       FROM usuario u 
       INNER JOIN idoso i ON u.id = i.id
-    `);
+    `)) as Usuario[];
   },
 
   // --- UPDATE (Atualização) ---
