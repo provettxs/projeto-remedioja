@@ -1,24 +1,22 @@
 # Registro de Testes de Software
 
-<span style="color:red">Pré-requisitos: <a href="3-Projeto de Interface.md"> Projeto de Interface</a></span>, <a href="8-Plano de Testes de Software.md"> Plano de Testes de Software</a>
-
-## CT01 – Cadastrar usuário
+## CT01 – Cadastrar Usuário
 
 | Item | Informação |
 |---|---|
-| **Requisito Associado** | RF-01 - Cadastro Simplificado do Idoso: Registo apenas com Nome, Telefone (validação por SMS) e foto de perfil. |
-| **Descrição do Teste na Aplicação** |  |
+| **Requisito Associado** | RF-01 – Cadastro de usuário permitindo os perfis Idoso, Cuidador e Médico com Nome, E-mail, Telefone e Senha. |
+| **Descrição do Teste na Aplicação** | Preencher o formulário de cadastro com dados válidos, selecionar o tipo de perfil desejado (Idoso, Cuidador ou Médico) e acionar o botão "Finalizar Cadastro". |
 | **Critério de Êxito** | Cadastro realizado com sucesso e usuário autenticado. |
-| **Registro de Evidência** | |
+| **Registro de Evidência** | https://drive.google.com/file/d/16uZEl3SIXSlN_k5zZ9YscrITQ59kdkkb/view?usp=sharing |
 
-## CT02 – Login Usuario
+## CT02 – Login Usuário
 
 | Item | Informação |
 |---|---|
-| **Requisito Associado** | RF-16 - Permitir que o usuario faça login na sua conta com email e senha. |
-| **Descrição do Teste na Aplicação** |  |
+| **Requisito Associado** | RF-16 – Permitir que o usuário faça login na sua conta com e-mail e senha. |
+| **Descrição do Teste na Aplicação** | Inserir e-mail e senha previamente cadastrados, acionar o botão "Entrar no App" e verificar o redirecionamento para a tela inicial correspondente ao perfil do usuário (Idoso, Cuidador ou Médico). |
 | **Critério de Êxito** | O login foi realizado com sucesso e o usuário é redirecionado para a página inicial autenticado. |
-| **Registro de Evidência** | |
+| **Registro de Evidência** | https://drive.google.com/file/d/16q8L6Ys5mBgb-AK_l0aYu-AN0MEGJRii/view?usp=sharing |
 
 ## CT03 – Exportar PDF
 
@@ -41,13 +39,35 @@
 
 ## Relatório de testes de software
 
-Apresente e discuta detalhadamente os resultados obtidos nos testes realizados, destacando tanto os pontos fortes quanto as fragilidades identificadas na solução. Explique como os aspectos positivos contribuem para o desempenho e a usabilidade do sistema, e como os pontos fracos impactam sua eficácia.
+Os testes realizados nos fluxos de Cadastro (CT01), Login (CT02), Exportação de PDF (CT03) e Alteração de Plano (CT04) demonstraram que as funcionalidades essenciais do RemédioJá estão operacionais e atendem aos critérios de aceitação definidos. Contudo, também revelaram oportunidades de aprimoramento que serão tratadas nas próximas iterações.
 
-Descreva as principais falhas detectadas durante os testes, fornecendo exemplos concretos e evidências que sustentem essas observações. Explicite os impactos dessas falhas na experiência do usuário, na funcionalidade do sistema e nos objetivos do projeto.
+**Pontos fortes identificados**  
+- O cadastro com três perfis (Idoso, Cuidador e Médico) funcionou de forma fluida, validando corretamente campos obrigatórios e evitando duplicidade de e‑mail. A interface adaptada com botão dinâmico (verde para Idoso, azul para demais) e o modal de seleção de tipo mantiveram a usabilidade prevista para o público‑alvo (fontes ≥18pt, áreas de toque ≥44px).
 
-Com base nessas análises, detalhe as estratégias que o grupo pretende adotar para corrigir as deficiências e aprimorar a solução nas próximas iterações. Inclua ações específicas, como ajustes no código, modificações na interface, otimizações de desempenho ou melhorias na acessibilidade e usabilidade.
+- O login autenticou usuários com sucesso e redirecionou cada perfil para sua respectiva tela inicial, melhorando a experiência de uso e a separação de responsabilidades. 
 
-Por fim, apresente e/ou proponha as melhorias a partir dos testes realizados, destacando os ganhos obtidos e como essas alterações contribuem para a evolução do projeto.
+- A exportação de PDF (CT03) gerou um documento com os dados corretos do paciente, confirmando a viabilidade do relatório de adesão (RF‑15). 
 
-> **Links Úteis**:
-> - [Ferramentas de Test para Java Script](https://geekflare.com/javascript-unit-testing/)
+- A alteração de plano (CT04) respondeu ao toque na badge, permitiu a seleção de um novo plano e atualizou a interface conforme esperado, mostrando a integração entre front‑end e banco de dados para os planos Ouro (RF‑04, RF‑07, RF‑11).
+
+**Fragilidades e falhas detectadas**  
+- No cadastro (CT01), embora o requisito RF‑01 mencione “validação por SMS”, a versão atual não inclui essa verificação, o que pode permitir registros com telefones inválidos.  
+
+- No login (CT02), a ausência de um indicador visual de carregamento durante a autenticação deixa o usuário sem feedback imediato, principalmente em redes lentas.  
+
+- Na exportação de PDF (CT03), o processo funcionou apenas em dispositivos com permissão de armazenamento já concedida; em alguns casos, foi necessário conceder a permissão manualmente, o que pode confundir usuários idosos. 
+
+**Impactos na experiência do usuário e nos objetivos do projeto**  
+A falta de validação por SMS pode reduzir a confiabilidade dos dados de contato, essencial para o envio de alertas de emergência (SOS). A demora sem feedback no login pode gerar ansiedade em cuidadores que dependem do acesso rápido. A falha de permissão afeta diretamente a acessibilidade e a usabilidade, pontos críticos para o público idoso (RNF01).
+
+**Estratégias de correção e melhorias**  
+- **Validação de telefone**: Integrar um serviço de SMS (ex: Twilio) ou, no mínimo, validar formato e enviar código de confirmação local. 
+
+- **Feedback de carregamento**: Adicionar um `ActivityIndicator` no botão de login enquanto a autenticação estiver em andamento.  
+
+- **Permissões e acessibilidade**: Incluir diálogos explicativos antes de solicitar permissões de armazenamento e oferecer atalhos para abrir configurações do sistema. 
+
+- **Acessibilidade contínua**: Revisar contraste de cores e tamanho de toques em todas as novas telas, conforme as diretrizes da WCAG 2.1 AA.
+
+**Conclusão**  
+Os resultados obtidos confirmam que o RemédioJá está evoluindo conforme o planejado, com um sistema de autenticação robusto e funcionalidades de gestão de medicamentos já operantes. As fragilidades apontadas são de baixa severidade e estão mapeadas no backlog para correção nas próximas sprints. As melhorias propostas fortalecerão a segurança, a usabilidade e a confiança dos usuários, alinhando o projeto aos objetivos de saúde e bem-estar (ODS 3) por meio de uma solução inclusiva e eficaz.
