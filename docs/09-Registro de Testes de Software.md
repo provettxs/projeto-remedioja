@@ -2,17 +2,33 @@
 
 <span style="color:red">Pré-requisitos: <a href="3-Projeto de Interface.md"> Projeto de Interface</a></span>, <a href="8-Plano de Testes de Software.md"> Plano de Testes de Software</a>
 
-Para cada caso de teste definido no Plano de Testes de Software, realize o registro das evidências dos testes feitos na aplicação pela equipe, que comprovem que o critério de êxito foi alcançado (ou não!!!). Para isso, utilize uma ferramenta de captura de tela que mostre cada um dos casos de teste definidos (obs.: cada caso de teste deverá possuir um vídeo do tipo _screencast_ para caracterizar uma evidência do referido caso).
+## CT01 – Cadastrar usuário
 
-| **Caso de Teste** 	| **CT01 – Cadastrar perfil** 	|
-|:---:	|:---:	|
-|	Requisito Associado 	| RF-00X - A aplicação deve apresentar, na página principal, a funcionalidade de cadastro de usuários para que esses consigam criar e gerenciar seu perfil. |
-|Registro de evidência | www.teste.com.br/drive/ct-01 |
+| Item | Informação |
+|---|---|
+| **Requisito Associado** | RF-01 - Cadastro Simplificado do Idoso: Registo apenas com Nome, Telefone (validação por SMS) e foto de perfil. |
+| **Descrição do Teste na Aplicação** |  |
+| **Critério de Êxito** | Cadastro realizado com sucesso e usuário autenticado. |
+| **Registro de Evidência** | |
 
-| **Caso de Teste** 	| **CT02 – Realizar login** 	|
-|:---:	|:---:	|
-|	Requisito Associado 	| RF-00Y - A aplicação deve permitir que um usuário previamente cadastrado faça login |
-|Registro de evidência | www.teste.com.br/drive/ct-02 |
+## CT02 – Login Usuario
+
+| Item | Informação |
+|---|---|
+| **Requisito Associado** | RF-16 - Permitir que o usuario faça login na sua conta com email e senha. |
+| **Descrição do Teste na Aplicação** |  |
+| **Critério de Êxito** | O login foi realizado com sucesso e o usuário é redirecionado para a página inicial autenticado. |
+| **Registro de Evidência** | |
+
+## CT03 – Exportar PDF
+
+| Item | Informação |
+|---|---|
+| **Requisito Associado** | RF-15 - Relatório de Adesão (PDF): Documento mensal com a percentagem de doses tomadas corretamente para fins médicos. |
+| **Descrição do Teste na Aplicação** | Na tela do medico, ao rolar ate o final da pagina encontrara um botão para exportar os dados do paciente em um PDF. Ao clicar o PDF deve ser exportado e salvo no celular. |
+| **Critério de Êxito** | O PDF é exportado com os dados corretos do paciente selecionado. |
+| **Registro de Evidência** | https://drive.google.com/file/d/1-9fRtT31MUg68Dijj1zY7I3Ui1FEgxFa/view?usp=drive_link |
+
 
 ## Relatório de testes de software
 
