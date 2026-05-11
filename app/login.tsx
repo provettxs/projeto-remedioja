@@ -30,12 +30,12 @@ export default function LoginScreen() {
         try {
             const usuario = await UserService.login(email, password);
             if (usuario) {
-                await AsyncStorage.setItem("@sessao_ativa", JSON.stringify(usuario));
+                await AsyncStorage.setItem("@usuario_logado", JSON.stringify(usuario));
 
                 if (usuario.tipo === "CUIDADOR") {
                     router.replace("/TelaCuidador");
                 } else if (usuario.tipo === "MEDICO") {
-                    router.replace("/medico");
+                    router.replace("/TelaMedico");
                 } else {
                     router.replace("/tabs/TelaIdoso");
                 }
