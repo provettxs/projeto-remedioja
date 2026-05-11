@@ -92,14 +92,54 @@ Exemplo do Botão SOS
 
 | RF-13 | Botão SOS: Botão de pânico que liga para o cuidador e envia a localização GPS atualizada.
 
+Tela Inicial do Idoso (Dashboard)
+As estruturas de dados foram baseadas em TypeScript e consumo de banco de dados local.
 
-#### Artefatos da funcionalidade
+Exemplo da Tela do Idoso:
+
+<img width="720" height="1600" alt="TelaIdoso" src="https://github.com/user-attachments/assets/18b52130-ede7-4c5e-a95c-b65ca920d6b9" />
+
+
+Requisito atendido
+| RF-09 | Sistema de Alarmes Críticos: Exibição visual dos medicamentos agendados para o dia.
+| RF-10 | Confirmação de Ingestão: Botão proeminente para registrar que o medicamento foi tomado.
+
+Artefatos da funcionalidade
 
 - telaIdoso.tsx
 
+- databaseService.ts
+
+
+## Tela de Adicionar Medicamento (Manual e IA/OCR)
+Implementação de entrada de dados híbrida, permitindo o cadastro manual ou a extração automática de dados via Visão Computacional.
+
+Exemplo da tela de Adicionar Medicamento:
+
+<img width="720" height="1600" alt="novo-remedio" src="https://github.com/user-attachments/assets/ba43f171-33af-45e6-a73f-9f4c3418037a" />
+
+<img width="1080" height="2400" alt="OCR" src="https://github.com/user-attachments/assets/eac0da03-d412-4086-8c1d-31a3322f895b" />
+
+<img width="720" height="1600" alt="scan(OCR)" src="https://github.com/user-attachments/assets/4c9e9e2d-c0a9-4f7c-baca-f3132f805f75" />
+
+<img width="720" height="1600" alt="image" src="https://github.com/user-attachments/assets/60940ba2-d681-44c1-a1c5-aa613ed447bd" />
+
+
+
+Requisito atendido
+| RF-05 | Escaneamento de Receita (IA/OCR): Extração automática do nome, dose e horários a partir de foto da receita.
+| RF-06 | Agendamento Manual Assistido: Interface simplificada para inserção de dados via teclado.
+| RF-08 | Validação de Dados: Tela de revisão dos dados extraídos pela IA ou digitados manualmente.
+
+Artefatos da funcionalidade
+
+scan.tsx (Integração com API externa)
+
+novo-remedio.tsx
+
 #### Responsável
 
-Leandro Amélio 
+Leandro Amélio da Silva
 
 ---
 
