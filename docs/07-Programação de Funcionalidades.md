@@ -139,10 +139,9 @@ Ao ativar a localização, o filtro **Próximas** consulta automaticamente a **O
 O endereço de farmácias cadastradas manualmente sem coordenadas é **geocodificado automaticamente** via Nominatim (OSM) quando o GPS está ativo, permitindo o cálculo de distância.
 
 Exemplo da tela de Farmácias:
+<img width="1080" height="2340" alt="farmacia" src="https://github.com/user-attachments/assets/9c0476c6-3ed3-40c8-9d04-c927d17dd107" />
 
-<figure>
-  <img src="./img/farmacias.jpg">
-</figure>
+
 
 #### Requisito atendido
 
@@ -177,9 +176,9 @@ A tela de notificações centraliza todos os alertas gerados pelo sistema, inclu
 
 Exemplo da tela de Notificações:
 
-<figure>
-  <img src="./img/notificacoes.jpg">
-</figure>
+
+<img width="1080" height="2340" alt="notificacoes" src="https://github.com/user-attachments/assets/f7bae111-1a09-4036-be90-ae82bd4a121e" />
+
 
 #### Requisito atendido
 
@@ -211,9 +210,11 @@ A tela de configurações reúne as preferências do usuário em seções organi
 
 Exemplo da tela de Configurações:
 
-<figure>
-  <img src="./img/configuracoes.jpg">
-</figure>
+
+
+<img width="1080" height="2340" alt="not1" src="https://github.com/user-attachments/assets/cab7ee41-a406-4198-a2ab-a4f3f4b9ca41" />
+<img width="1080" height="2340" alt="not2" src="https://github.com/user-attachments/assets/8971b697-0663-4b92-87bd-8e187b5972ed" />
+<img width="1080" height="2340" alt="not3" src="https://github.com/user-attachments/assets/da82d00f-a4eb-4ad3-8874-64a0bea8acc9" />
 
 #### Requisito atendido
 
