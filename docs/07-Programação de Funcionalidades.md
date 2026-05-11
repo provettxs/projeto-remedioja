@@ -127,3 +127,111 @@ Exemplo do Botão Exportar PDF
 Lucas Puerta Ferreira
 
 ---
+
+### Tela de Farmácias
+
+As estruturas de dados foram baseadas em TypeScript.
+
+A tela de farmácias permite ao usuário consultar, cadastrar, editar e excluir farmácias armazenadas localmente no dispositivo. O usuário pode ativar o GPS para ordenar os resultados por distância e visualizar quais estabelecimentos estão abertos no momento. São oferecidos filtros por categoria: **Todas**, **Parceiras**, **Favoritas** e **Próximas**. Cada farmácia pode ser marcada como favorita, contatada por ligação telefônica diretamente do aplicativo ou ter sua rota aberta no mapa. O cadastro e a edição são realizados por meio de um modal com campos de nome, endereço, telefone, horário de funcionamento e especialidade.
+
+Ao ativar a localização, o filtro **Próximas** consulta automaticamente a **Overpass API (OpenStreetMap)** em tempo real para exibir farmácias reais num raio de 5 km do usuário, ordenadas por distância. Os dados retornados incluem nome, endereço, telefone (quando disponível no OSM) e horário de funcionamento. Para garantir disponibilidade, a busca tenta três servidores Overpass em sequência (`overpass-api.de`, `overpass.kumi.systems`, `maps.mail.ru`), cada um com timeout de 20 s. As farmácias do OSM são distinguidas das cadastradas localmente por um badge azul "OpenStreetMap" e não permitem edição ou exclusão. Enquanto a busca remota está em andamento, um indicador de carregamento é exibido no filtro **Próximas**.
+
+O endereço de farmácias cadastradas manualmente sem coordenadas é **geocodificado automaticamente** via Nominatim (OSM) quando o GPS está ativo, permitindo o cálculo de distância.
+
+Exemplo da tela de Farmácias:
+
+<figure>
+  <img src="./img/farmacias.jpg">
+</figure>
+
+#### Requisito atendido
+
+| História de Usuário – Mariana (Cuidadora Familiar) | Consultar farmácias próximas e preços para repor o estoque de medicamentos de forma rápida e econômica. |
+
+| RF-12 | Gestão de Estoque: a tela de farmácias apoia a reposição de medicamentos ao facilitar a localização de estabelecimentos próximos quando o estoque está baixo. |
+
+#### Artefatos da funcionalidade
+
+- `app/farmacias.tsx`
+- `src/RemedioJa/database/farmacia_db.ts`
+- `src/RemedioJa/services/geolocation.ts`
+
+#### APIs externas utilizadas
+
+| API | Finalidade | URL base |
+|---|---|---|
+| Overpass API (OSM) | Busca de farmácias reais próximas por geolocalização | `https://overpass-api.de/api/interpreter` |
+| Nominatim (OSM) | Geocodificação de endereços para obtenção de coordenadas | `https://nominatim.openstreetmap.org/search` |
+
+#### Responsável
+
+Higor Zanhe
+
+---
+
+### Tela de Notificações
+
+As estruturas de dados foram baseadas em TypeScript.
+
+A tela de notificações centraliza todos os alertas gerados pelo sistema, incluindo alertas de dose, doses perdidas, estoque baixo e eventos SOS. O usuário pode filtrar as notificações por tipo, marcar itens individuais ou todos como lidos e excluir notificações. Cada item exibe ícone e cor de acordo com o tipo, além do tempo relativo desde o evento (ex.: "há 5 min", "há 2 h"). A contagem de não lidas é refletida na barra de navegação inferior por meio de um badge em tempo real. A tela recarrega automaticamente ao receber o foco, garantindo que novos alertas sejam exibidos sem necessidade de reiniciar o aplicativo.
+
+Exemplo da tela de Notificações:
+
+<figure>
+  <img src="./img/notificacoes.jpg">
+</figure>
+
+#### Requisito atendido
+
+| RF-09 | Sistema de Alarmes Críticos: avisos persistentes de dose, dose perdida e SOS são registrados e exibidos na tela de notificações. |
+
+| RF-11 | Notificação de Incumprimento: doses não confirmadas geram alertas do tipo DOSE_PERDIDA visíveis nesta tela. |
+
+| RF-12 | Gestão de Estoque: alertas de estoque baixo são registrados com tipo ESTOQUE_BAIXO e exibidos com destaque visual. |
+
+#### Artefatos da funcionalidade
+
+- `app/notificacoes.tsx`
+- `src/RemedioJa/database/notificacao_db.ts`
+- `src/RemedioJa/services/notificacaoNativa.ts`
+- `src/RemedioJa/services/monitorRemedios.ts`
+- `src/RemedioJa/types/Notificacao.ts`
+
+#### Responsável
+
+Higor Zanhe
+
+---
+
+### Tela de Configurações
+
+As estruturas de dados foram baseadas em TypeScript.
+
+A tela de configurações reúne as preferências do usuário em seções organizadas. Na seção de **Acessibilidade**, o usuário pode ajustar o tamanho da fonte entre quatro opções (Pequena, Média, Grande e Extra Grande) e alternar entre o tema claro e escuro. Na seção de **Idioma**, o app detecta automaticamente o idioma do dispositivo e permite que o usuário selecione manualmente entre Português, Inglês e Espanhol, com a preferência salva localmente. Na seção de **Notificações**, há toggles para ativar ou desativar os alertas de dose e os alertas de estoque baixo, com verificação de permissão do sistema operacional. Na seção de **Segurança**, é possível ativar a autenticação biométrica. O menu também apresenta acesso ao plano atual do usuário, FAQ, política de privacidade e opção de encerrar sessão.
+
+Exemplo da tela de Configurações:
+
+<figure>
+  <img src="./img/configuracoes.jpg">
+</figure>
+
+#### Requisito atendido
+
+| RF-09 | Sistema de Alarmes Críticos: os toggles de notificação permitem que o usuário ative ou desative os alertas de dose e estoque. |
+
+| RNF-01 | Usabilidade para Idosos: o ajuste de tamanho de fonte e de tema de alto contraste atendem às necessidades de acessibilidade do público-alvo. |
+
+#### Artefatos da funcionalidade
+
+- `app/configuracoes.tsx`
+- `src/RemedioJa/contexts/TemaContext.tsx`
+- `src/RemedioJa/i18n/index.ts`
+- `src/RemedioJa/locales/pt.json`, `en.json`, `es.json`
+- `src/RemedioJa/services/monitorRemedios.ts`
+- `src/RemedioJa/services/notificacaoNativa.ts`
+
+#### Responsável
+
+Higor Zanhe
+
+---

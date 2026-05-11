@@ -28,8 +28,11 @@ import {
 } from "../src/RemedioJa/database/farmacia_db";
 import {
   Coordenadas,
+  FarmaciaProxima,
+  buscarFarmaciasProximas,
   calcularDistanciaKm,
   formatarDistancia,
+  geocodificarEndereco,
   obterLocalizacao,
 } from "../src/RemedioJa/services/geolocation";
 
@@ -94,6 +97,8 @@ export default function FarmaciasScreen() {
   const [form, setForm] = useState<FormFarmacia>(FORM_VAZIO);
   const [localizacao, setLocalizacao] = useState<Coordenadas | null>(null);
   const [buscandoGps, setBuscandoGps] = useState(false);
+  const [farmaciasProximas, setFarmaciasProximas] = useState<FarmaciaProxima[]>([]);
+  const [buscandoProximas, setBuscandoProximas] = useState(false);
 
   const carregarFarmacias = useCallback(
     async (loc?: Coordenadas | null) => {
@@ -103,8 +108,31 @@ export default function FarmaciasScreen() {
       }
       setCarregando(true);
       try {
-        const lista = await buscarFarmacias();
+        let lista = await buscarFarmacias();
         const posicao = loc ?? localizacao;
+
+        // Se tiver GPS ativo, geocodifica em background as farmácias sem coordenadas
+        if (posicao) {
+          const semCoords = lista.filter(
+            (f) => f.latitude == null || f.longitude == null,
+          );
+          if (semCoords.length > 0) {
+            await Promise.all(
+              semCoords.map(async (f) => {
+                const coords = await geocodificarEndereco(f.endereco);
+                if (coords) {
+                  await atualizarFarmacia(f.id, {
+                    latitude: coords.latitude,
+                    longitude: coords.longitude,
+                  });
+                }
+              }),
+            );
+            // Rebusca após atualizar as coords
+            lista = await buscarFarmacias();
+          }
+        }
+
         const comDistancia = lista.map((f) => ({
           ...f,
           distanciaKm:
@@ -147,6 +175,35 @@ export default function FarmaciasScreen() {
         setLocalizacao(loc);
         setFiltro("PROXIMAS");
         await carregarFarmacias(loc);
+        setBuscandoProximas(true);
+        try {
+          const proximas = await buscarFarmaciasProximas(loc.latitude, loc.longitude);
+          setFarmaciasProximas(proximas);
+        } catch {
+          Alert.alert(
+            "Serviço indisponível",
+            "Não foi possível buscar farmácias próximas no momento. O serviço de mapas pode estar sobrecarregado. Tente novamente em alguns instantes.",
+            [
+              { text: "OK" },
+              {
+                text: "Tentar novamente",
+                onPress: async () => {
+                  try {
+                    setBuscandoProximas(true);
+                    const proximas = await buscarFarmaciasProximas(loc.latitude, loc.longitude);
+                    setFarmaciasProximas(proximas);
+                  } catch {
+                    Alert.alert("Erro", "Serviço ainda indisponível. Tente mais tarde.");
+                  } finally {
+                    setBuscandoProximas(false);
+                  }
+                },
+              },
+            ],
+          );
+        } finally {
+          setBuscandoProximas(false);
+        }
       } else
         Alert.alert(
           "Localizacao indisponivel",
@@ -157,20 +214,28 @@ export default function FarmaciasScreen() {
     }
   };
 
-  const farmaciasFiltradas = farmacias.filter((f) => {
-    const termo = busca.toLowerCase();
-    const matchBusca =
-      !busca ||
-      f.nome.toLowerCase().includes(termo) ||
-      f.endereco.toLowerCase().includes(termo) ||
-      (f.especialidade ?? "").toLowerCase().includes(termo);
-    const matchFiltro =
-      filtro === "TODAS" ||
-      (filtro === "PARCEIRAS" && f.parceira) ||
-      (filtro === "FAVORITAS" && f.favorita) ||
-      (filtro === "PROXIMAS" && (f.distanciaKm ?? 9999) <= 2.0);
-    return matchBusca && matchFiltro;
-  });
+  // No filtro PROXIMAS mostra farmácias reais do OpenStreetMap, nos demais mostra as do banco local
+  const farmaciasFiltradas: (Farmacia | FarmaciaProxima)[] = filtro === "PROXIMAS"
+    ? farmaciasProximas.filter((f) => {
+        const termo = busca.toLowerCase();
+        return !busca || f.nome.toLowerCase().includes(termo) || f.endereco.toLowerCase().includes(termo);
+      })
+    : farmacias.filter((f) => {
+        const termo = busca.toLowerCase();
+        const matchBusca =
+          !busca ||
+          f.nome.toLowerCase().includes(termo) ||
+          f.endereco.toLowerCase().includes(termo) ||
+          (f.especialidade ?? "").toLowerCase().includes(termo);
+        const matchFiltro =
+          filtro === "TODAS" ||
+          (filtro === "PARCEIRAS" && f.parceira) ||
+          (filtro === "FAVORITAS" && f.favorita);
+        return matchBusca && matchFiltro;
+      });
+
+  const isFarmaciaLocal = (f: Farmacia | FarmaciaProxima): f is Farmacia =>
+    typeof (f as Farmacia).parceira === "boolean";
 
   const handleFavoritar = async (id: number) => {
     const novo = await alternarFavorita(id);
@@ -188,7 +253,7 @@ export default function FarmaciasScreen() {
     Linking.openURL("tel:" + nums);
   };
 
-  const handleRota = (f: Farmacia) => {
+  const handleRota = (f: Farmacia | FarmaciaProxima) => {
     const url =
       f.latitude != null && f.longitude != null
         ? "https://www.google.com/maps/dir/?api=1&destination=" +
@@ -252,6 +317,9 @@ export default function FarmaciasScreen() {
       return;
     }
     try {
+      // Tenta geocodificar o endereço para calcular distância depois
+      const coords = await geocodificarEndereco(form.endereco.trim());
+
       if (editando) {
         await atualizarFarmacia(editando.id, {
           nome: form.nome.trim(),
@@ -259,45 +327,23 @@ export default function FarmaciasScreen() {
           telefone: form.telefone.trim(),
           horario: form.horario.trim(),
           especialidade: form.especialidade.trim() || undefined,
+          latitude: coords?.latitude ?? editando.latitude ?? undefined,
+          longitude: coords?.longitude ?? editando.longitude ?? undefined,
         });
-        setFarmacias((prev) =>
-          prev.map((x) =>
-            x.id === editando.id
-              ? {
-                  ...x,
-                  nome: form.nome.trim(),
-                  endereco: form.endereco.trim(),
-                  telefone: form.telefone.trim(),
-                  horario: form.horario.trim(),
-                  especialidade: form.especialidade.trim() || null,
-                }
-              : x,
-          ),
-        );
       } else {
-        const id = await criarFarmacia({
+        await criarFarmacia({
           nome: form.nome.trim(),
           endereco: form.endereco.trim(),
           telefone: form.telefone.trim(),
           horario: form.horario.trim(),
           especialidade: form.especialidade.trim() || undefined,
+          latitude: coords?.latitude,
+          longitude: coords?.longitude,
         });
-        const nova: Farmacia = {
-          id,
-          nome: form.nome.trim(),
-          endereco: form.endereco.trim(),
-          telefone: form.telefone.trim(),
-          horario: form.horario.trim(),
-          latitude: null,
-          longitude: null,
-          parceira: false,
-          desconto: null,
-          especialidade: form.especialidade.trim() || null,
-          favorita: false,
-          criado_em: new Date().toISOString(),
-        };
-        setFarmacias((prev) => [...prev, nova]);
       }
+
+      // Recarrega do banco para garantir que distanciaKm é calculado com GPS atual
+      await carregarFarmacias(localizacao);
       setModalVisivel(false);
       setForm(FORM_VAZIO);
       setEditando(null);
@@ -415,6 +461,7 @@ export default function FarmaciasScreen() {
                 ? () => {
                     setLocalizacao(null);
                     setFiltro("TODAS");
+                    setFarmaciasProximas([]);
                   }
                 : ativarGps
             }
@@ -568,8 +615,22 @@ export default function FarmaciasScreen() {
               >
                 {t("farmacias.resultados", { count: farmaciasFiltradas.length })}
               </Text>
-              {farmaciasFiltradas.map((f) => {
-                const aberta = estaAbertaAgora(f.horario);
+              {buscandoProximas && filtro === "PROXIMAS" ? (
+                <View style={styles.vazio}>
+                  <ActivityIndicator size="large" color={cores.primaria} />
+                  <Text style={[styles.vazioTexto, { color: cores.textoMuted, fontSize: fs(14) }]}>
+                    Buscando farmácias próximas...
+                  </Text>
+                </View>
+              ) : farmaciasFiltradas.map((f) => {
+                const local = isFarmaciaLocal(f);
+                const aberta = local ? estaAbertaAgora((f as Farmacia).horario) : estaAbertaAgora(f.horario);
+                const telefone = local ? (f as Farmacia).telefone : f.telefone;
+                const horario = local ? (f as Farmacia).horario : f.horario;
+                const parceira = local ? (f as Farmacia).parceira : false;
+                const favorita = local ? (f as Farmacia).favorita : false;
+                const especialidade = local ? (f as Farmacia).especialidade : null;
+                const desconto = local ? (f as Farmacia).desconto : null;
                 return (
                   <View
                     key={f.id}
@@ -586,7 +647,14 @@ export default function FarmaciasScreen() {
                           {f.nome}
                         </Text>
                         <View style={styles.badgesRow}>
-                          {f.parceira && (
+                          {!local && (
+                            <View style={[styles.badgeParceira, { backgroundColor: "#E3F2FD" }]}>
+                              <Text style={[styles.badgeParceiraTexto, { color: "#1565C0", fontSize: fs(11) }]}>
+                                OpenStreetMap
+                              </Text>
+                            </View>
+                          )}
+                          {parceira && (
                             <View style={styles.badgeParceira}>
                               <Text
                                 style={[
@@ -594,11 +662,11 @@ export default function FarmaciasScreen() {
                                   { fontSize: fs(11) },
                                 ]}
                               >
-                                Parceira{f.desconto ? " - " + f.desconto : ""}
+                                Parceira{desconto ? " - " + desconto : ""}
                               </Text>
                             </View>
                           )}
-                          {f.especialidade ? (
+                          {especialidade ? (
                             <View
                               style={[
                                 styles.badgeEsp,
@@ -611,41 +679,45 @@ export default function FarmaciasScreen() {
                                   { color: cores.primaria, fontSize: fs(11) },
                                 ]}
                               >
-                                {f.especialidade}
+                                {especialidade}
                               </Text>
                             </View>
                           ) : null}
                         </View>
                       </View>
                       <View style={styles.cardTopo}>
-                        <View
-                          style={[
-                            styles.statusTag,
-                            { backgroundColor: aberta ? "#E8F5E9" : "#FFEBEE" },
-                          ]}
-                        >
-                          <Text
+                        {local && (
+                          <View
                             style={[
-                              styles.statusTexto,
-                              {
-                                color: aberta ? "#2E7D32" : "#C62828",
-                                fontSize: fs(11),
-                              },
+                              styles.statusTag,
+                              { backgroundColor: aberta ? "#E8F5E9" : "#FFEBEE" },
                             ]}
                           >
-                            {aberta ? t("farmacias.aberta") : t("farmacias.fechada")}
-                          </Text>
-                        </View>
-                        <TouchableOpacity
-                          onPress={() => handleFavoritar(f.id)}
-                          style={styles.btnFavorito}
-                        >
-                          <Ionicons
-                            name={f.favorita ? "heart" : "heart-outline"}
-                            size={20}
-                            color={f.favorita ? "#E53935" : cores.textoMuted}
-                          />
-                        </TouchableOpacity>
+                            <Text
+                              style={[
+                                styles.statusTexto,
+                                {
+                                  color: aberta ? "#2E7D32" : "#C62828",
+                                  fontSize: fs(11),
+                                },
+                              ]}
+                            >
+                              {aberta ? t("farmacias.aberta") : t("farmacias.fechada")}
+                            </Text>
+                          </View>
+                        )}
+                        {local && (
+                          <TouchableOpacity
+                            onPress={() => handleFavoritar((f as Farmacia).id)}
+                            style={styles.btnFavorito}
+                          >
+                            <Ionicons
+                              name={favorita ? "heart" : "heart-outline"}
+                              size={20}
+                              color={favorita ? "#E53935" : cores.textoMuted}
+                            />
+                          </TouchableOpacity>
+                        )}
                       </View>
                     </View>
                     {f.endereco ? (
@@ -665,7 +737,7 @@ export default function FarmaciasScreen() {
                         </Text>
                       </View>
                     ) : null}
-                    {f.horario ? (
+                    {horario ? (
                       <View style={styles.detalheRow}>
                         <Ionicons
                           name="time-outline"
@@ -678,11 +750,11 @@ export default function FarmaciasScreen() {
                             { color: cores.textoSub, fontSize: fs(13) },
                           ]}
                         >
-                          {f.horario}
+                          {horario}
                         </Text>
                       </View>
                     ) : null}
-                    {f.telefone ? (
+                    {telefone ? (
                       <View style={styles.detalheRow}>
                         <Ionicons
                           name="call-outline"
@@ -695,7 +767,7 @@ export default function FarmaciasScreen() {
                             { color: cores.textoSub, fontSize: fs(13) },
                           ]}
                         >
-                          {formatarTelefone(f.telefone)}
+                          {formatarTelefone(telefone)}
                         </Text>
                       </View>
                     ) : null}
@@ -721,7 +793,7 @@ export default function FarmaciasScreen() {
                       </View>
                     ) : null}
                     <View style={styles.acoesRow}>
-                      {f.telefone ? (
+                      {telefone ? (
                         <TouchableOpacity
                           style={[
                             styles.btnAcao,
@@ -730,7 +802,7 @@ export default function FarmaciasScreen() {
                               borderColor: "#A5D6A7",
                             },
                           ]}
-                          onPress={() => handleLigar(f.telefone)}
+                          onPress={() => handleLigar(telefone)}
                         >
                           <Ionicons name="call" size={15} color="#2E7D32" />
                           <Text
@@ -763,7 +835,7 @@ export default function FarmaciasScreen() {
                           {t("farmacias.acoes.rota")}
                         </Text>
                       </TouchableOpacity>
-                      {!f.parceira && (
+                      {local && !parceira && (
                         <>
                           <TouchableOpacity
                             style={[
@@ -773,7 +845,7 @@ export default function FarmaciasScreen() {
                                 borderColor: cores.borda,
                               },
                             ]}
-                            onPress={() => abrirModal(f)}
+                            onPress={() => abrirModal(f as Farmacia)}
                           >
                             <Ionicons
                               name="create-outline"
@@ -797,7 +869,7 @@ export default function FarmaciasScreen() {
                                 borderColor: "#FFCDD2",
                               },
                             ]}
-                            onPress={() => handleDeletar(f)}
+                            onPress={() => handleDeletar(f as Farmacia)}
                           >
                             <Ionicons
                               name="trash-outline"
