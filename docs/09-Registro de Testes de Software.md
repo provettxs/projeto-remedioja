@@ -71,7 +71,9 @@
 | **Requisito Associado** | RF-09 – Sistema de Alarmes Críticos. RF-11 – Notificação de Incumprimento. RF-12 – Gestão de Estoque. |
 | **Descrição do Teste na Aplicação** | O usuário acessa a tela "Alertas" pela barra de navegação e verifica a listagem de notificações de diferentes tipos (dose, dose perdida, estoque baixo, SOS), cada uma com ícone, cor e tempo relativo. Toca em uma notificação para marcá-la como lida e confirma que o badge na barra de navegação é decrementado. Em seguida, exclui uma notificação e confirma a remoção. |
 | **Critério de Êxito** | Notificações exibidas por tipo com visual correto; badge decrementado ao marcar como lida; item removido da lista ao excluir. |
-| **Registro de Evidência** | A preencher. |
+| **Registro de Evidência** |https://github.com/user-attachments/assets/efa9f757-b14f-4aac-b568-c0c8fbe37bee|
+
+
 
 ---
 
