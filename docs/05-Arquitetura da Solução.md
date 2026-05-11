@@ -1,8 +1,10 @@
 ﻿# Arquitetura da Solução
 
-<span style="color:red">Pré-requisitos: <a href="3-Projeto de Interface.md"> Projeto de Interface</a></span>
-
 O **RemédioJá** é uma aplicação móvel desenvolvida em **React Native (Expo)** com armazenamento híbrido: banco de dados **SQLite** local (via `expo-sqlite`) para funcionamento offline e um servidor **JSON Server** para sincronização em nuvem e armazenamento de traduções (PT, EN, ES). A internacionalização é gerenciada pelo **i18next** com detecção automática do idioma do dispositivo via `expo-localization`. A arquitetura segue o padrão de camadas, separando Apresentação, Negócios e Dados.
+
+<sub><em>Referências: REACT NATIVE; EXPO; SQLITE; JSON SERVER; I18NEXT; EXPO LOCALIZATION.</em></sub>
+
+---
 
 ```mermaid
 graph TD
@@ -148,6 +150,8 @@ classDiagram
     Usuario "1" --> "0..*" RegistroIngestao : registra
 ```
 
+<sub><em>Referência: LUCIDCHART (diagramação).</em></sub>
+
 ---
 
 ## Modelo ER
@@ -236,6 +240,8 @@ erDiagram
     USUARIO ||--o{ REGISTRO_INGESTAO : registra
     IDOSO ||--o{ EVENTO_SOS : dispara
 ```
+
+<sub><em>Referência: LUCIDCHART (diagramação).</em></sub>
 
 ---
 
@@ -340,11 +346,15 @@ O Esquema Relacional descreve as tabelas do banco de dados com suas colunas, tip
 | data_hora | DATETIME | NN | Momento do disparo |
 | resolvido | INTEGER | NN | 0 = aberto, 1 = resolvido |
 
+<sub><em>Referência: SQLITE.</em></sub>
+
 ---
 
 ## Modelo Físico
 
 Os scripts de criação das tabelas estão disponíveis no arquivo [`src/RemedioJa/database/database.ts`](../src/RemedioJa/database/database.ts).
+
+<sub><em>Referência: EXPO SQLITE.</em></sub>
 
 ---
 
@@ -367,6 +377,8 @@ Os scripts de criação das tabelas estão disponíveis no arquivo [`src/Remedio
 | **Controle de Versão** | Git + GitHub | Versionamento e colaboração |
 | **Deploy** | Expo Application Services (EAS) | Build e publicação nas lojas |
 
+<sub><em>Referências: REACT NATIVE; EXPO; SQLITE; JSON SERVER; I18NEXT; EXPO LOCALIZATION; EXPO NOTIFICATIONS; OCR.SPACE API; EXPO LOCATION; GIT & GITHUB; VS CODE.</em></sub>
+
 ---
 
 ## Hospedagem
@@ -378,10 +390,7 @@ A plataforma **RemédioJá** é distribuída como aplicativo móvel nativo utili
 - **API REST (JSON Server):** hospedada em nuvem utilizando **Railway** ou **Render**, com endpoint acessível ao app via HTTPS.
 - **Ambiente de testes:** Expo Go + EAS Preview para distribuição interna à equipe.
 
-> **Links Úteis:**
-> - [Expo Application Services (EAS)](https://expo.dev/eas)
-> - [Railway - Deploy em Nuvem](https://railway.app/)
-> - [Render - Hospedagem Gratuita](https://render.com/)
+<sub><em>Referência: EXPO (EAS).</em></sub>
 
 ---
 
