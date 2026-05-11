@@ -106,10 +106,10 @@ export default function FarmaciasScreen() {
           ...f,
           distanciaKm:
             posicao && f.latitude != null && f.longitude != null
-              ? calcularDistanciaKm(posicao, {
-                  lat: f.latitude,
-                  lng: f.longitude,
-                })
+              ? calcularDistanciaKm(
+                  { latitude: posicao.latitude, longitude: posicao.longitude }, // Origem
+                  { latitude: f.latitude, longitude: f.longitude }, // Destino (Farmácia)
+                )
               : undefined,
         }));
         if (posicao)

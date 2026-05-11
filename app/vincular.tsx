@@ -11,7 +11,7 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  View
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTema } from "../src/RemedioJa/contexts/TemaContext";
@@ -387,7 +387,7 @@ export default function VincularScreen() {
         >
           <Stack.Screen options={{ headerShown: false }} />
           <View style={styles.semPermissao}>
-            <Ionicons name="camera-off" size={64} color={cores.textoMuted} />
+            <Ionicons name="videocam-off" size={64} color={cores.textoMuted} />
             <Text
               style={[
                 styles.semPermissaoTexto,

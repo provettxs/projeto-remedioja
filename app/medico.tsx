@@ -205,7 +205,7 @@ export default function MedicoScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View style={[styles.iconeBg, { backgroundColor: cores.badgeFundo }]}>
-            <Ionicons name="hospital" size={38} color="#FF6B35" />
+            <Ionicons name="medical" size={38} color="#FF6B35" />
           </View>
 
           {secoes.map((secao) => (

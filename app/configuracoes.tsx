@@ -200,7 +200,7 @@ export default function ConfiguracoesScreen() {
 
   const carregarPerfil = useCallback(async () => {
     try {
-      const json = await AsyncStorage.getItem("@sessao_ativa");
+      const json = await AsyncStorage.getItem("@usuario_logado");
       if (json) {
         const u = JSON.parse(json);
         setPerfilNome(u.nome ?? "Usuário");
@@ -265,7 +265,7 @@ export default function ConfiguracoesScreen() {
       label: "Editar Perfil",
       sublabel: "Nome, foto, telefone",
       tipo: "nav",
-      onPress: () => router.push("/editar-perfil"),
+      onPress: () => router.push("./editar-perfil"),
     },
     {
       id: "remedios",
@@ -274,7 +274,7 @@ export default function ConfiguracoesScreen() {
       label: "Meus Remédios",
       sublabel: "Gerencie sua lista de medicamentos",
       tipo: "nav",
-      onPress: () => router.push("/tabs/TelaIdoso"),
+      onPress: () => router.push("./tabs/TelaIdoso"),
     },
     {
       id: "cuidador",
@@ -283,7 +283,7 @@ export default function ConfiguracoesScreen() {
       label: "Cuidador Vinculado",
       sublabel: "Gerencie quem pode te ajudar",
       tipo: "nav",
-      onPress: () => router.push("/cuidador"),
+      onPress: () => router.push("./cuidador"),
     },
   ];
 
@@ -294,7 +294,7 @@ export default function ConfiguracoesScreen() {
       corIcone: "#8E44AD",
       label: "Alterar Senha",
       tipo: "nav",
-      onPress: () => router.push("/alterar-senha"),
+      onPress: () => router.push("./alterar-senha"),
     },
     {
       id: "biometria",
@@ -447,7 +447,7 @@ export default function ConfiguracoesScreen() {
         style: "destructive",
         onPress: async () => {
           await AsyncStorage.removeItem("@sessao_ativa");
-          router.replace("/login");
+          router.replace("./login");
         },
       },
     ]);
@@ -501,7 +501,7 @@ export default function ConfiguracoesScreen() {
         {/* CARD DE PERFIL */}
         <TouchableOpacity
           style={[styles.perfilCard, { backgroundColor: cores.fundoCard }]}
-          onPress={() => router.push("/editar-perfil")}
+          onPress={() => router.push("./editar-perfil")}
           activeOpacity={0.85}
         >
           <View style={styles.avatarContainer}>
@@ -556,7 +556,7 @@ export default function ConfiguracoesScreen() {
             label: "Vincular Cuidador / Médico",
             sublabel: "Escanear QR code ou inserir código",
             tipo: "nav",
-            onPress: () => router.push("/vincular"),
+            onPress: () => router.push("./vincular"),
           },
         ])}
 
