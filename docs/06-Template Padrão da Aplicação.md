@@ -2,6 +2,8 @@
 
 O RemédioJá utiliza um modelo de design centrado no usuário (User-Centered Design), focado especificamente nas limitações motoras e visuais da terceira idade. Este template garante que a experiência de uso seja previsível, segura e eficiente em todas as telas da aplicação.
 
+<sub><em>Referências: REACT NATIVE; FIGMA.</em></sub>
+
 ## 1. Identidade Visual e Iconografia
 A identidade visual foi projetada para transmitir sobriedade e urgência controlada.
 
@@ -18,6 +20,8 @@ A identidade visual foi projetada para transmitir sobriedade e urgência control
 - Iconografia:
 
    - Utilizamos ícones do tipo Filled (Preenchidos) para maior peso visual. Todo ícone é acompanhado de um rótulo textual para evitar ambiguidades (ex: ícone de "+" ao lado de "ADICIONAR NOVO REMÉDIO").
+
+<sub><em>Referência: CANVA (paletas e identidade visual).</em></sub>
 
 ## 2. Layout e Estrutura de Páginas
   - Seguindo os princípios de Layout Líquido e Responsividade, o template padrão divide a tela em três zonas de interação:
@@ -61,9 +65,12 @@ const styles = StyleSheet.create({<br>
   }<br>
 });<br>
 
+<sub><em>Referência: REACT NATIVE.</em></sub>
+
 ## 4. Protótipo de Alta Fidelidade
 
   Abaixo, a visualização final do template aplicado ao dashboard diário do paciente. Note a aplicação do calendário semanal simplificado e os alertas de estoque integrados ao card do medicamento.
 
 ![WhatsApp Image 2026-04-03 at 00 37 58](https://github.com/user-attachments/assets/c4bd6fbc-f512-4102-a23a-bc8745468fd7)
 
+<sub><em>Referência: FIGMA (protótipo de alta fidelidade).</em></sub>
