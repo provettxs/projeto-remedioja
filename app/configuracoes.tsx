@@ -17,11 +17,12 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
 import BarraNavegacao from "../src/RemedioJa/components/BarraNavegacao";
 import { TamanhoFonte, useTema } from "../src/RemedioJa/contexts/TemaContext";
+import { useUsuarioId } from "../src/RemedioJa/hooks/useUsuarioId";
 import { sincronizarAlertas } from "../src/RemedioJa/services/monitorRemedios";
-
-const USUARIO_ID = 1;
+import { solicitarPermissaoNotificacao } from "../src/RemedioJa/services/notificacaoNativa";
 
 // --- TIPOS ---
 type OpcaoItem = {
@@ -167,16 +168,12 @@ Para dúvidas: suporte@remedioja.com.br
 
 © 2026 PUC Minas — Todos os direitos reservados.`;
 
-const OPCOES_FONTE: { label: string; valor: TamanhoFonte; exemplo: number }[] =
-  [
-    { label: "Pequeno", valor: "pequeno", exemplo: 13 },
-    { label: "Normal", valor: "normal", exemplo: 15 },
-    { label: "Grande", valor: "grande", exemplo: 18 },
-    { label: "Muito Grande", valor: "muito_grande", exemplo: 22 },
-  ];
+const IDIOMA_KEY = "@config_idioma";
 
 export default function ConfiguracoesScreen() {
   const router = useRouter();
+  const { i18n, t } = useTranslation();
+  const usuarioId = useUsuarioId();
   const {
     cores,
     escuro,
@@ -185,9 +182,17 @@ export default function ConfiguracoesScreen() {
     escalaFonte,
     setTamanhoFonte,
   } = useTema();
+
+  const OPCOES_FONTE: { label: string; valor: TamanhoFonte; exemplo: number }[] = [
+    { label: t("configuracoes.preferencias.fontes.pequeno"), valor: "pequeno", exemplo: 13 },
+    { label: t("configuracoes.preferencias.fontes.normal"), valor: "normal", exemplo: 15 },
+    { label: t("configuracoes.preferencias.fontes.grande"), valor: "grande", exemplo: 18 },
+    { label: t("configuracoes.preferencias.fontes.muitoGrande"), valor: "muito_grande", exemplo: 22 },
+  ];
   const [perfilNome, setPerfilNome] = useState("Carregando...");
   const [perfilEmail, setPerfilEmail] = useState("");
   const [perfilFoto, setPerfilFoto] = useState<string | null>(null);
+  const [idiomaAtual, setIdiomaAtual] = useState(i18n.language ?? "pt");
   const [toggles, setToggles] = useState({
     biometria: false,
     alertaDose: true,
@@ -195,6 +200,18 @@ export default function ConfiguracoesScreen() {
     alertaSOS: true,
   });
   const [modalAtivo, setModalAtivo] = useState<ModalTipo>(null);
+
+  // Carregar idioma salvo
+  useEffect(() => {
+    AsyncStorage.getItem(IDIOMA_KEY).then((lang) => {
+      if (lang && lang !== i18n.language) {
+        i18n.changeLanguage(lang);
+        setIdiomaAtual(lang);
+      }
+    });
+  // i18n é estável — referência não muda entre renders
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const fs = (base: number) => base * escalaFonte;
 
@@ -231,30 +248,41 @@ export default function ConfiguracoesScreen() {
         const registrado = await LocalAuthentication.isEnrolledAsync();
         if (!compativel || !registrado) {
           Alert.alert(
-            "Biometria",
-            "Seu dispositivo não tem biometria configurada.",
+            t("configuracoes.alertas.biometriaTitulo"),
+            t("configuracoes.alertas.biometriaMsg"),
           );
           return;
         }
         const resultado = await LocalAuthentication.authenticateAsync({
           promptMessage: "Confirme sua identidade para ativar a biometria",
-          cancelLabel: "Cancelar",
+          cancelLabel: t("configuracoes.alertas.cancelar"),
         });
         if (!resultado.success) return;
+      }
+      if ((key === "alertaDose" || key === "alertaEstoque" || key === "alertaSOS") && val) {
+        const concedida = await solicitarPermissaoNotificacao();
+        if (!concedida) {
+          Alert.alert(
+            t("configuracoes.alertas.permNegadaTitulo"),
+            t("configuracoes.alertas.permNegadaMsg"),
+          );
+          return;
+        }
       }
       setToggles((prev) => {
         const novo = { ...prev, [key]: val };
         AsyncStorage.setItem(TOGGLES_KEY, JSON.stringify(novo));
         if (
           (key === "alertaDose" || key === "alertaEstoque") &&
-          Platform.OS !== "web"
+          Platform.OS !== "web" &&
+          usuarioId && usuarioId > 0
         ) {
-          sincronizarAlertas(USUARIO_ID).catch(() => {});
+          sincronizarAlertas(usuarioId).catch(() => {});
         }
         return novo;
       });
     },
-    [],
+    [usuarioId, t],
   );
 
   const contaItens: OpcaoItem[] = [
@@ -262,8 +290,8 @@ export default function ConfiguracoesScreen() {
       id: "perfil",
       icone: "person",
       corIcone: "#004080",
-      label: "Editar Perfil",
-      sublabel: "Nome, foto, telefone",
+      label: t("configuracoes.conta.perfil"),
+      sublabel: t("configuracoes.conta.perfilSub"),
       tipo: "nav",
       onPress: () => router.push("./editar-perfil"),
     },
@@ -271,8 +299,8 @@ export default function ConfiguracoesScreen() {
       id: "remedios",
       icone: "medkit",
       corIcone: "#00796B",
-      label: "Meus Remédios",
-      sublabel: "Gerencie sua lista de medicamentos",
+      label: t("configuracoes.conta.remedios"),
+      sublabel: t("configuracoes.conta.remediosSub"),
       tipo: "nav",
       onPress: () => router.push("./tabs/TelaIdoso"),
     },
@@ -280,8 +308,8 @@ export default function ConfiguracoesScreen() {
       id: "cuidador",
       icone: "people",
       corIcone: "#9B59B6",
-      label: "Cuidador Vinculado",
-      sublabel: "Gerencie quem pode te ajudar",
+      label: t("configuracoes.conta.cuidador"),
+      sublabel: t("configuracoes.conta.cuidadorSub"),
       tipo: "nav",
       onPress: () => router.push("./cuidador"),
     },
@@ -292,7 +320,7 @@ export default function ConfiguracoesScreen() {
       id: "senha",
       icone: "lock-closed",
       corIcone: "#8E44AD",
-      label: "Alterar Senha",
+      label: t("configuracoes.seguranca.senha"),
       tipo: "nav",
       onPress: () => router.push("./alterar-senha"),
     },
@@ -300,8 +328,8 @@ export default function ConfiguracoesScreen() {
       id: "biometria",
       icone: "finger-print",
       corIcone: "#8E44AD",
-      label: "Biometria / Face ID",
-      sublabel: toggles.biometria ? "Ativada" : "Desativada",
+      label: t("configuracoes.seguranca.biometria"),
+      sublabel: toggles.biometria ? t("configuracoes.seguranca.biometriaAtiva") : t("configuracoes.seguranca.biometriaInativa"),
       tipo: "toggle",
       valor: toggles.biometria,
       onToggle: setToggle("biometria"),
@@ -313,21 +341,21 @@ export default function ConfiguracoesScreen() {
       id: "assinatura",
       icone: "star",
       corIcone: "#F1C40F",
-      label: "Meu Plano",
-      sublabel: "Plano Gratuito",
-      badge: "GRÁTIS",
+      label: t("configuracoes.plano.meuPlano"),
+      sublabel: t("configuracoes.plano.gratuito"),
+      badge: t("configuracoes.plano.badgeGratis"),
       corBadge: "#27AE60",
       tipo: "nav",
-      onPress: () => Alert.alert("Plano", "Ver planos disponíveis (em breve)"),
+      onPress: () => router.push("/TelaPlanos"),
     },
     {
       id: "pagamento",
       icone: "card",
       corIcone: "#F1C40F",
-      label: "Formas de Pagamento",
-      sublabel: "Cartão, PIX, boleto",
+      label: t("configuracoes.plano.pagamento"),
+      sublabel: t("configuracoes.plano.pagamentoSub"),
       tipo: "nav",
-      onPress: () => Alert.alert("Pagamento", "Gerenciar pagamento (em breve)"),
+      onPress: () => Alert.alert(t("configuracoes.plano.pagamento"), t("configuracoes.alertas.pagamentoMsg")),
     },
   ];
 
@@ -336,8 +364,8 @@ export default function ConfiguracoesScreen() {
       id: "alertaDose",
       icone: "alarm",
       corIcone: "#004080",
-      label: "Lembretes de Dose",
-      sublabel: "Avisos no horário do medicamento",
+      label: t("configuracoes.notif.dose"),
+      sublabel: t("configuracoes.notif.doseSub"),
       tipo: "toggle",
       valor: toggles.alertaDose,
       onToggle: setToggle("alertaDose"),
@@ -346,8 +374,8 @@ export default function ConfiguracoesScreen() {
       id: "alertaEstoque",
       icone: "warning",
       corIcone: "#CC8800",
-      label: "Alerta de Estoque Baixo",
-      sublabel: "Quando o medicamento estiver acabando",
+      label: t("configuracoes.notif.estoque"),
+      sublabel: t("configuracoes.notif.estoqueSub"),
       tipo: "toggle",
       valor: toggles.alertaEstoque,
       onToggle: setToggle("alertaEstoque"),
@@ -356,8 +384,8 @@ export default function ConfiguracoesScreen() {
       id: "alertaSOS",
       icone: "medkit",
       corIcone: "#FF3B30",
-      label: "Notificações de Emergência (SOS)",
-      sublabel: "Alertas enviados ao cuidador",
+      label: t("configuracoes.notif.sos"),
+      sublabel: t("configuracoes.notif.sosSub"),
       tipo: "toggle",
       valor: toggles.alertaSOS,
       onToggle: setToggle("alertaSOS"),
@@ -369,17 +397,49 @@ export default function ConfiguracoesScreen() {
       id: "idioma",
       icone: "language",
       corIcone: "#16A085",
-      label: "Idioma",
-      sublabel: "Português (Brasil)",
+      label: t("configuracoes.preferencias.idioma"),
+      sublabel:
+        idiomaAtual === "en"
+          ? "English"
+          : idiomaAtual === "es"
+            ? "Español"
+            : "Português (Brasil)",
       tipo: "nav",
-      onPress: () => Alert.alert("Idioma", "Seleção de idioma (em breve)"),
+      onPress: () =>
+        Alert.alert(t("configuracoes.preferencias.idioma"), t("configuracoes.preferencias.idiomaDialogo"), [
+          {
+            text: "Português (Brasil)",
+            onPress: () => {
+              i18n.changeLanguage("pt");
+              setIdiomaAtual("pt");
+              AsyncStorage.setItem(IDIOMA_KEY, "pt");
+            },
+          },
+          {
+            text: "English",
+            onPress: () => {
+              i18n.changeLanguage("en");
+              setIdiomaAtual("en");
+              AsyncStorage.setItem(IDIOMA_KEY, "en");
+            },
+          },
+          {
+            text: "Español",
+            onPress: () => {
+              i18n.changeLanguage("es");
+              setIdiomaAtual("es");
+              AsyncStorage.setItem(IDIOMA_KEY, "es");
+            },
+          },
+          { text: t("configuracoes.alertas.cancelar"), style: "cancel" },
+        ]),
     },
     {
       id: "modoEscuro",
       icone: "moon",
       corIcone: "#16A085",
-      label: "Modo Escuro",
-      sublabel: escuro ? "Ativado" : "Desativado",
+      label: t("configuracoes.preferencias.modoEscuro"),
+      sublabel: escuro ? t("configuracoes.preferencias.modoEscuroAtivo") : t("configuracoes.preferencias.modoEscuroInativo"),
       tipo: "toggle",
       valor: escuro,
       onToggle: () => alternarTema(),
@@ -388,9 +448,9 @@ export default function ConfiguracoesScreen() {
       id: "fonte",
       icone: "text",
       corIcone: "#16A085",
-      label: "Tamanho da Fonte",
+      label: t("configuracoes.preferencias.fonte"),
       sublabel:
-        OPCOES_FONTE.find((o) => o.valor === tamanhoFonte)?.label ?? "Normal",
+        OPCOES_FONTE.find((o) => o.valor === tamanhoFonte)?.label ?? t("configuracoes.preferencias.fontes.normal"),
       tipo: "nav",
       onPress: () => setModalAtivo("fonte"),
     },
@@ -440,10 +500,10 @@ export default function ConfiguracoesScreen() {
   ];
 
   const handleLogout = () => {
-    Alert.alert("Sair", "Deseja encerrar sua sessão?", [
-      { text: "Cancelar", style: "cancel" },
+    Alert.alert(t("configuracoes.alertas.sairTitulo"), t("configuracoes.alertas.sairMsg"), [
+      { text: t("configuracoes.alertas.cancelar"), style: "cancel" },
       {
-        text: "Sair",
+        text: t("configuracoes.alertas.sair"),
         style: "destructive",
         onPress: async () => {
           await AsyncStorage.removeItem("@sessao_ativa");
@@ -488,7 +548,7 @@ export default function ConfiguracoesScreen() {
           <Ionicons name="arrow-back" size={24} color={cores.primaria} />
         </TouchableOpacity>
         <Text style={[styles.titulo, { color: cores.primaria }]}>
-          Configurações
+          {t("configuracoes.titulo")}
         </Text>
         <View style={{ width: 32 }} />
       </View>
@@ -538,41 +598,41 @@ export default function ConfiguracoesScreen() {
             </Text>
             <View style={[styles.planoBadge, { backgroundColor: "#FFF8E1" }]}>
               <Ionicons name="star" size={12} color="#8A6500" />
-              <Text style={styles.planoTexto}>Plano Gratuito</Text>
+              <Text style={styles.planoTexto}>{t("configuracoes.plano.gratuito")}</Text>
             </View>
           </View>
           <Ionicons name="chevron-forward" size={18} color={cores.textoMuted} />
         </TouchableOpacity>
 
-        <SecaoTitulo titulo="Minha Conta" cores={cores} />
+        <SecaoTitulo titulo={t("configuracoes.secoes.conta")} cores={cores} />
         {renderSecao(contaItens)}
 
-        <SecaoTitulo titulo="Vínculos" cores={cores} />
+        <SecaoTitulo titulo={t("configuracoes.secoes.vinculos")} cores={cores} />
         {renderSecao([
           {
             id: "vincular",
             icone: "qr-code",
             corIcone: "#004080",
-            label: "Vincular Cuidador / Médico",
-            sublabel: "Escanear QR code ou inserir código",
+            label: t("configuracoes.vinculos.vincular"),
+            sublabel: t("configuracoes.vinculos.vincularSub"),
             tipo: "nav",
             onPress: () => router.push("./vincular"),
           },
         ])}
 
-        <SecaoTitulo titulo="Segurança" cores={cores} />
+        <SecaoTitulo titulo={t("configuracoes.secoes.seguranca")} cores={cores} />
         {renderSecao(segurancaItens)}
 
-        <SecaoTitulo titulo="Plano e Pagamento" cores={cores} />
+        <SecaoTitulo titulo={t("configuracoes.secoes.plano")} cores={cores} />
         {renderSecao(planoItens)}
 
-        <SecaoTitulo titulo="Notificações" cores={cores} />
+        <SecaoTitulo titulo={t("configuracoes.secoes.notificacoes")} cores={cores} />
         {renderSecao(notificacoesItens)}
 
-        <SecaoTitulo titulo="Preferências" cores={cores} />
+        <SecaoTitulo titulo={t("configuracoes.secoes.preferencias")} cores={cores} />
         {renderSecao(preferenciasItens)}
 
-        <SecaoTitulo titulo="Suporte" cores={cores} />
+        <SecaoTitulo titulo={t("configuracoes.secoes.suporte")} cores={cores} />
         {renderSecao(suporteItens)}
 
         <TouchableOpacity
@@ -583,7 +643,7 @@ export default function ConfiguracoesScreen() {
           onPress={handleLogout}
         >
           <Ionicons name="log-out" size={22} color="#CC0000" />
-          <Text style={styles.btnSairTexto}>Sair da Conta</Text>
+          <Text style={styles.btnSairTexto}>{t("configuracoes.sair")}</Text>
         </TouchableOpacity>
 
         <View style={{ height: 20 }} />
@@ -613,7 +673,7 @@ export default function ConfiguracoesScreen() {
                 { color: cores.primaria, fontSize: fs(18) },
               ]}
             >
-              Ajuda / FAQ
+              {t("configuracoes.modais.faqTitulo")}
             </Text>
             <TouchableOpacity onPress={() => setModalAtivo(null)}>
               <Ionicons name="close" size={26} color={cores.primaria} />
@@ -673,7 +733,7 @@ export default function ConfiguracoesScreen() {
                   { color: cores.primaria, fontSize: fs(14) },
                 ]}
               >
-                Não encontrou a resposta? Fale conosco
+                {t("configuracoes.modais.faqContato")}
               </Text>
             </TouchableOpacity>
           </ScrollView>
@@ -704,7 +764,7 @@ export default function ConfiguracoesScreen() {
                 { color: cores.primaria, fontSize: fs(18) },
               ]}
             >
-              Política de Privacidade
+              {t("configuracoes.modais.privacidadeTitulo")}
             </Text>
             <TouchableOpacity onPress={() => setModalAtivo(null)}>
               <Ionicons name="close" size={26} color={cores.primaria} />
@@ -740,7 +800,7 @@ export default function ConfiguracoesScreen() {
                 { color: cores.primaria, fontSize: fs(17) },
               ]}
             >
-              Tamanho da Fonte
+              {t("configuracoes.modais.fonteTitulo")}
             </Text>
             {OPCOES_FONTE.map((op) => (
               <TouchableOpacity
@@ -783,7 +843,7 @@ export default function ConfiguracoesScreen() {
               ]}
             >
               <Text style={[{ color: cores.textoMuted, fontSize: fs(15) }]}>
-                Cancelar
+                {t("configuracoes.modais.cancelar")}
               </Text>
             </TouchableOpacity>
           </View>

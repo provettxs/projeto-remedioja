@@ -3,42 +3,20 @@
     "ignoreDeprecations": "6.0",
     "target": "ESNext",
     "module": "ESNext",
-    "lib": [
-      "DOM",
-      "ESNext"
-    ],
+    "lib": ["DOM", "ESNext"],
     "jsx": "react-native",
     "noEmit": true,
     "strict": true,
-    "moduleResolution": "bundler",
-    "allowSyntheticDefaultImports": true,
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true,
+    "module": "esnext",
     "paths": {
-      "@/*": [
-        "./*"
-      ],
-      "@database/*": [
-        "../src/RemedioJa/database/*"
-      ],
-      "@components/*": [
-        "../src/RemedioJa/components/*"
-      ],
-      "@contexts/*": [
-        "../src/RemedioJa/contexts/*"
-      ],
-      "@services/*": [
-        "../src/RemedioJa/services/*"
-      ],
-      "@types/*": [
-        "../../src/RemedioJa/types/*"
-      ]
+      "@/*": ["./*"],
+      "@database/*": ["../src/RemedioJa/database/*"],
+      "@components/*": ["../src/RemedioJa/components/*"],
+      "@contexts/*": ["../src/RemedioJa/contexts/*"],
+      "@services/*": ["../src/RemedioJa/services/*"],
+      "@types/*": ["../../src/RemedioJa/types/*"]
     }
   },
-  "include": [
-    "**/*.ts",
-    "**/*.tsx"
-  ],
+  "include": ["**/*.ts", "**/*.tsx"],
   "extends": "expo/tsconfig.base"
 }

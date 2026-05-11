@@ -39,3 +39,27 @@ MICROSOFT. **Visual Studio Code: Code editing. Redefined**. 2026. Disponível em
 SQLITE. **SQLite Documentation**. 2026. Disponível em: <https://www.sqlite.org/>.
 
 WHATSAPP. **WhatsApp: Simples. Seguro. Confiável**. 2026. Disponível em: <https://www.whatsapp.com/>.
+
+OCR.SPACE. **Free OCR API**. 2026. Disponível em: <https://ocr.space/ocrapi>.
+
+BCRYPT.JS. **bcryptjs**: Optimized bcrypt in JavaScript with zero dependencies. 2026. Disponível em: <https://github.com/dcodeIO/bcrypt.js>.
+
+I18NEXT. **i18next**: Internationalization-framework. 2026. Disponível em: <https://www.i18next.com/>.
+
+EXPO SQLITE. **expo-sqlite**: Library that provides access to SQLite databases on Android and iOS. 2026. Disponível em: <https://docs.expo.dev/versions/latest/sdk/sqlite/>.
+
+EXPO LOCAL AUTHENTICATION. **expo-local-authentication**: Authenticate users with biometrics and device credentials. 2026. Disponível em: <https://docs.expo.dev/versions/latest/sdk/local-authentication/>.
+
+EXPO NOTIFICATIONS. **expo-notifications**: Schedule and manage local and push notifications. 2026. Disponível em: <https://docs.expo.dev/versions/latest/sdk/notifications/>.
+
+EXPO LOCATION. **expo-location**: Access the device's location. 2026. Disponível em: <https://docs.expo.dev/versions/latest/sdk/location/>.
+
+EXPO FILE SYSTEM. **expo-file-system**: Provides access to the local file system on the device. 2026. Disponível em: <https://docs.expo.dev/versions/latest/sdk/filesystem/>.
+
+REACT NATIVE PAPER. **React Native Paper**: Material Design for React Native. 2026. Disponível em: <https://callstack.github.io/react-native-paper/>.
+
+REACT NATIVE GESTURE HANDLER. **React Native Gesture Handler**: Provides native-driven gesture management. 2026. Disponível em: <https://docs.swmansion.com/react-native-gesture-handler/>.
+
+REACT NATIVE REANIMATED. **React Native Reanimated**: A comprehensive animation library for React Native. 2026. Disponível em: <https://docs.swmansion.com/react-native-reanimated/>.
+
+REACT NATIVE ASYNC STORAGE. **Async Storage**: An asynchronous, persistent, key-value storage system for React Native. 2026. Disponível em: <https://react-native-async-storage.github.io/async-storage/>.

@@ -29,10 +29,10 @@ export async function criarNotificacao(dto: CriarNotificacaoDTO): Promise<number
  */
 export async function buscarPorUsuario(usuarioId: number): Promise<Notificacao[]> {
   const db = await getDatabase();
-  const rows = await db.getAllAsync<NotificacaoRow>(
+  const rows = (await db.getAllAsync(
     'SELECT * FROM notificacao WHERE usuario_id = ? ORDER BY criado_em DESC;',
     [usuarioId],
-  );
+  )) as NotificacaoRow[];
   return rows.map(mapRow);
 }
 
@@ -41,10 +41,10 @@ export async function buscarPorUsuario(usuarioId: number): Promise<Notificacao[]
  */
 export async function buscarPorId(id: number): Promise<Notificacao | null> {
   const db = await getDatabase();
-  const row = await db.getFirstAsync<NotificacaoRow>(
+  const row = (await db.getFirstAsync(
     'SELECT * FROM notificacao WHERE id = ?;',
     [id],
-  );
+  )) as NotificacaoRow | null;
   return row ? mapRow(row) : null;
 }
 
@@ -53,10 +53,10 @@ export async function buscarPorId(id: number): Promise<Notificacao | null> {
  */
 export async function buscarNaoLidas(usuarioId: number): Promise<Notificacao[]> {
   const db = await getDatabase();
-  const rows = await db.getAllAsync<NotificacaoRow>(
+  const rows = (await db.getAllAsync(
     'SELECT * FROM notificacao WHERE usuario_id = ? AND lida = 0 ORDER BY criado_em DESC;',
     [usuarioId],
-  );
+  )) as NotificacaoRow[];
   return rows.map(mapRow);
 }
 
@@ -65,10 +65,10 @@ export async function buscarNaoLidas(usuarioId: number): Promise<Notificacao[]> 
  */
 export async function contarNaoLidas(usuarioId: number): Promise<number> {
   const db = await getDatabase();
-  const row = await db.getFirstAsync<{ total: number }>(
+  const row = (await db.getFirstAsync(
     'SELECT COUNT(*) AS total FROM notificacao WHERE usuario_id = ? AND lida = 0;',
     [usuarioId],
-  );
+  )) as { total: number } | null;
   return row?.total ?? 0;
 }
 

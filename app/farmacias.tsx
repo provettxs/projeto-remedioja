@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   Alert,
@@ -20,14 +21,18 @@ import { useTema } from "../src/RemedioJa/contexts/TemaContext";
 import {
   Farmacia,
   alternarFavorita,
+  atualizarFarmacia,
   buscarFarmacias,
   criarFarmacia,
   deletarFarmacia,
 } from "../src/RemedioJa/database/farmacia_db";
 import {
   Coordenadas,
+  FarmaciaProxima,
+  buscarFarmaciasProximas,
   calcularDistanciaKm,
   formatarDistancia,
+  geocodificarEndereco,
   obterLocalizacao,
 } from "../src/RemedioJa/services/geolocation";
 
@@ -51,9 +56,7 @@ function estaAbertaAgora(horario: string): boolean {
   if (!horario) return true;
   const h = horario.toLowerCase().trim();
   if (h === "24 horas" || h === "24h" || h === "aberto 24h") return true;
-  const match = horario.match(
-    /(\d{1,2}):(\d{2})\s*[-`u2013]\s*(\d{1,2}):(\d{2})/,
-  );
+  const match = horario.match(/(\d{1,2}):(\d{2})\s*[-–]\s*(\d{1,2}):(\d{2})/);
   if (!match) return true;
   const agora = new Date();
   const mins = agora.getHours() * 60 + agora.getMinutes();
@@ -77,6 +80,7 @@ function formatarTelefone(tel: string): string {
 }
 
 export default function FarmaciasScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { cores, escalaFonte } = useTema();
   const isWeb = Platform.OS === "web";
@@ -91,6 +95,10 @@ export default function FarmaciasScreen() {
   const [form, setForm] = useState<FormFarmacia>(FORM_VAZIO);
   const [localizacao, setLocalizacao] = useState<Coordenadas | null>(null);
   const [buscandoGps, setBuscandoGps] = useState(false);
+  const [farmaciasProximas, setFarmaciasProximas] = useState<FarmaciaProxima[]>(
+    [],
+  );
+  const [buscandoProximas, setBuscandoProximas] = useState(false);
 
   const carregarFarmacias = useCallback(
     async (loc?: Coordenadas | null) => {
@@ -100,15 +108,40 @@ export default function FarmaciasScreen() {
       }
       setCarregando(true);
       try {
-        const lista = await buscarFarmacias();
+        let lista = await buscarFarmacias();
         const posicao = loc ?? localizacao;
+
+        // Se tiver GPS ativo, geocodifica em background as farmácias sem coordenadas
+        if (posicao) {
+          const semCoords = lista.filter(
+            (f) => f.latitude == null || f.longitude == null,
+          );
+          if (semCoords.length > 0) {
+            await Promise.all(
+              semCoords.map(async (f) => {
+                const coords = await geocodificarEndereco(f.endereco);
+                if (coords) {
+                  await atualizarFarmacia(f.id, {
+                    latitude: coords.latitude,
+                    longitude: coords.longitude,
+                  });
+                }
+              }),
+            );
+            // Rebusca após atualizar as coords
+            lista = await buscarFarmacias();
+          }
+        }
+
         const comDistancia = lista.map((f) => ({
           ...f,
           distanciaKm:
             posicao && f.latitude != null && f.longitude != null
               ? calcularDistanciaKm(
-                  { latitude: posicao.latitude, longitude: posicao.longitude }, // Origem
-                  { latitude: f.latitude, longitude: f.longitude }, // Destino (Farmácia)
+                  posicao.latitude,
+                  posicao.longitude,
+                  f.latitude,
+                  f.longitude,
                 )
               : undefined,
         }));
@@ -142,6 +175,44 @@ export default function FarmaciasScreen() {
         setLocalizacao(loc);
         setFiltro("PROXIMAS");
         await carregarFarmacias(loc);
+        setBuscandoProximas(true);
+        try {
+          const proximas = await buscarFarmaciasProximas(
+            loc.latitude,
+            loc.longitude,
+          );
+          setFarmaciasProximas(proximas);
+        } catch {
+          Alert.alert(
+            "Serviço indisponível",
+            "Não foi possível buscar farmácias próximas no momento. O serviço de mapas pode estar sobrecarregado. Tente novamente em alguns instantes.",
+            [
+              { text: "OK" },
+              {
+                text: "Tentar novamente",
+                onPress: async () => {
+                  try {
+                    setBuscandoProximas(true);
+                    const proximas = await buscarFarmaciasProximas(
+                      loc.latitude,
+                      loc.longitude,
+                    );
+                    setFarmaciasProximas(proximas);
+                  } catch {
+                    Alert.alert(
+                      "Erro",
+                      "Serviço ainda indisponível. Tente mais tarde.",
+                    );
+                  } finally {
+                    setBuscandoProximas(false);
+                  }
+                },
+              },
+            ],
+          );
+        } finally {
+          setBuscandoProximas(false);
+        }
       } else
         Alert.alert(
           "Localizacao indisponivel",
@@ -152,20 +223,33 @@ export default function FarmaciasScreen() {
     }
   };
 
-  const farmaciasFiltradas = farmacias.filter((f) => {
-    const termo = busca.toLowerCase();
-    const matchBusca =
-      !busca ||
-      f.nome.toLowerCase().includes(termo) ||
-      f.endereco.toLowerCase().includes(termo) ||
-      (f.especialidade ?? "").toLowerCase().includes(termo);
-    const matchFiltro =
-      filtro === "TODAS" ||
-      (filtro === "PARCEIRAS" && f.parceira) ||
-      (filtro === "FAVORITAS" && f.favorita) ||
-      (filtro === "PROXIMAS" && (f.distanciaKm ?? 9999) <= 2.0);
-    return matchBusca && matchFiltro;
-  });
+  // No filtro PROXIMAS mostra farmácias reais do OpenStreetMap, nos demais mostra as do banco local
+  const farmaciasFiltradas: (Farmacia | FarmaciaProxima)[] =
+    filtro === "PROXIMAS"
+      ? farmaciasProximas.filter((f) => {
+          const termo = busca.toLowerCase();
+          return (
+            !busca ||
+            f.nome.toLowerCase().includes(termo) ||
+            f.endereco.toLowerCase().includes(termo)
+          );
+        })
+      : farmacias.filter((f) => {
+          const termo = busca.toLowerCase();
+          const matchBusca =
+            !busca ||
+            f.nome.toLowerCase().includes(termo) ||
+            f.endereco.toLowerCase().includes(termo) ||
+            (f.especialidade ?? "").toLowerCase().includes(termo);
+          const matchFiltro =
+            filtro === "TODAS" ||
+            (filtro === "PARCEIRAS" && f.parceira) ||
+            (filtro === "FAVORITAS" && f.favorita);
+          return matchBusca && matchFiltro;
+        });
+
+  const isFarmaciaLocal = (f: Farmacia | FarmaciaProxima): f is Farmacia =>
+    typeof (f as Farmacia).parceira === "boolean";
 
   const handleFavoritar = async (id: number) => {
     const novo = await alternarFavorita(id);
@@ -183,7 +267,7 @@ export default function FarmaciasScreen() {
     Linking.openURL("tel:" + nums);
   };
 
-  const handleRota = (f: Farmacia) => {
+  const handleRota = (f: Farmacia | FarmaciaProxima) => {
     const url =
       f.latitude != null && f.longitude != null
         ? "https://www.google.com/maps/dir/?api=1&destination=" +
@@ -239,80 +323,78 @@ export default function FarmaciasScreen() {
 
   const handleSalvar = async () => {
     if (!form.nome.trim()) {
-      Alert.alert("Atencao", "O nome da farmacia e obrigatorio.");
+      Alert.alert(
+        t("farmacias.alertas.atencao"),
+        t("farmacias.alertas.nomeObrigatorio"),
+      );
       return;
     }
     if (!form.endereco.trim()) {
-      Alert.alert("Atencao", "O endereco e obrigatorio.");
+      Alert.alert(
+        t("farmacias.alertas.atencao"),
+        t("farmacias.alertas.enderecoObrigatorio"),
+      );
       return;
     }
     try {
+      // Tenta geocodificar o endereço para calcular distância depois
+      const coords = await geocodificarEndereco(form.endereco.trim());
+
       if (editando) {
-        await deletarFarmacia(editando.id);
-        const id = await criarFarmacia({
+        await atualizarFarmacia(editando.id, {
           nome: form.nome.trim(),
           endereco: form.endereco.trim(),
           telefone: form.telefone.trim(),
           horario: form.horario.trim(),
           especialidade: form.especialidade.trim() || undefined,
-          parceira: editando.parceira,
-          desconto: editando.desconto ?? undefined,
+          latitude: coords?.latitude ?? editando.latitude ?? undefined,
+          longitude: coords?.longitude ?? editando.longitude ?? undefined,
         });
-        const atualizada: Farmacia = {
-          id,
-          nome: form.nome.trim(),
-          endereco: form.endereco.trim(),
-          telefone: form.telefone.trim(),
-          horario: form.horario.trim(),
-          latitude: editando.latitude,
-          longitude: editando.longitude,
-          parceira: editando.parceira,
-          desconto: editando.desconto,
-          especialidade: form.especialidade.trim() || null,
-          favorita: editando.favorita,
-          criado_em: editando.criado_em,
-        };
-        setFarmacias((prev) =>
-          prev.map((x) => (x.id === editando.id ? atualizada : x)),
-        );
       } else {
-        const id = await criarFarmacia({
+        await criarFarmacia({
           nome: form.nome.trim(),
           endereco: form.endereco.trim(),
           telefone: form.telefone.trim(),
           horario: form.horario.trim(),
           especialidade: form.especialidade.trim() || undefined,
+          latitude: coords?.latitude,
+          longitude: coords?.longitude,
         });
-        const nova: Farmacia = {
-          id,
-          nome: form.nome.trim(),
-          endereco: form.endereco.trim(),
-          telefone: form.telefone.trim(),
-          horario: form.horario.trim(),
-          latitude: null,
-          longitude: null,
-          parceira: false,
-          desconto: null,
-          especialidade: form.especialidade.trim() || null,
-          favorita: false,
-          criado_em: new Date().toISOString(),
-        };
-        setFarmacias((prev) => [...prev, nova]);
       }
+
+      // Recarrega do banco para garantir que distanciaKm é calculado com GPS atual
+      await carregarFarmacias(localizacao);
       setModalVisivel(false);
       setForm(FORM_VAZIO);
       setEditando(null);
     } catch {
-      Alert.alert("Erro", "Nao foi possivel salvar a farmacia.");
+      Alert.alert(
+        t("farmacias.alertas.atencao"),
+        t("farmacias.alertas.erroSalvar"),
+      );
     }
   };
 
   const filtrosBotoes: { valor: Filtro; label: string; icone: any }[] = [
-    { valor: "TODAS", label: "Todas", icone: "list" },
-    { valor: "PARCEIRAS", label: "Parceiras", icone: "ribbon" },
-    { valor: "FAVORITAS", label: "Favoritas", icone: "heart" },
+    { valor: "TODAS", label: t("farmacias.filtros.todas"), icone: "list" },
+    {
+      valor: "PARCEIRAS",
+      label: t("farmacias.filtros.parceiras"),
+      icone: "ribbon",
+    },
+    {
+      valor: "FAVORITAS",
+      label: t("farmacias.filtros.favoritas"),
+      icone: "heart",
+    },
     ...(localizacao
-      ? [{ valor: "PROXIMAS" as Filtro, label: "Proximas", icone: "navigate" }]
+      ? [
+          {
+            valor: "PROXIMAS" as Filtro,
+            label: t("farmacias.filtros.proximas"),
+            icone: "navigate",
+          },
+        ]
       : []),
   ];
 
@@ -338,7 +420,7 @@ export default function FarmaciasScreen() {
         <Text
           style={[styles.titulo, { color: cores.primaria, fontSize: fs(18) }]}
         >
-          Farmacias
+          {t("farmacias.titulo")}
         </Text>
         {!isWeb ? (
           <TouchableOpacity onPress={() => abrirModal()} style={styles.btnAdd}>
@@ -364,7 +446,7 @@ export default function FarmaciasScreen() {
         />
         <TextInput
           style={[styles.inputBusca, { color: cores.texto, fontSize: fs(14) }]}
-          placeholder="Buscar farmacia, endereco ou especialidade..."
+          placeholder={t("farmacias.buscarPlaceholder")}
           placeholderTextColor={cores.textoMuted}
           value={busca}
           onChangeText={setBusca}
@@ -401,9 +483,7 @@ export default function FarmaciasScreen() {
             },
           ]}
         >
-          {localizacao
-            ? "Localizacao ativa - farmacias ordenadas por distancia"
-            : "Ative o GPS para ver farmacias proximas"}
+          {localizacao ? t("farmacias.gps.ativo") : t("farmacias.gps.inativo")}
         </Text>
         {!isWeb && (
           <TouchableOpacity
@@ -416,6 +496,7 @@ export default function FarmaciasScreen() {
                 ? () => {
                     setLocalizacao(null);
                     setFiltro("TODAS");
+                    setFarmaciasProximas([]);
                   }
                 : ativarGps
             }
@@ -427,7 +508,11 @@ export default function FarmaciasScreen() {
               color="white"
             />
             <Text style={[styles.btnGpsTexto, { fontSize: fs(12) }]}>
-              {buscandoGps ? "..." : localizacao ? "Desativar" : "Ativar"}
+              {buscandoGps
+                ? "..."
+                : localizacao
+                  ? t("farmacias.gps.desativar")
+                  : t("farmacias.gps.ativar")}
             </Text>
           </TouchableOpacity>
         )}
@@ -485,7 +570,7 @@ export default function FarmaciasScreen() {
               { color: cores.textoMuted, fontSize: fs(15) },
             ]}
           >
-            Use o app no celular para ver as farmacias
+            {t("farmacias.avisoWeb")}
           </Text>
         </View>
       ) : carregando ? (
@@ -497,7 +582,7 @@ export default function FarmaciasScreen() {
               { color: cores.textoMuted, fontSize: fs(14) },
             ]}
           >
-            Carregando...
+            {t("farmacias.carregando")}
           </Text>
         </View>
       ) : (
@@ -519,7 +604,7 @@ export default function FarmaciasScreen() {
                   { color: cores.textoMuted, fontSize: fs(15) },
                 ]}
               >
-                Nenhuma farmacia encontrada
+                {t("farmacias.nenhuma")}
               </Text>
               {filtro !== "TODAS" ? (
                 <TouchableOpacity
@@ -537,7 +622,7 @@ export default function FarmaciasScreen() {
                       },
                     ]}
                   >
-                    Limpar filtros
+                    {t("farmacias.limparFiltros")}
                   </Text>
                 </TouchableOpacity>
               ) : (
@@ -554,7 +639,7 @@ export default function FarmaciasScreen() {
                       { fontSize: fs(14) },
                     ]}
                   >
-                    + Adicionar farmacia
+                    {t("farmacias.adicionar")}
                   </Text>
                 </TouchableOpacity>
               )}
@@ -567,261 +652,320 @@ export default function FarmaciasScreen() {
                   { color: cores.textoMuted, fontSize: fs(12) },
                 ]}
               >
-                {farmaciasFiltradas.length} farmacia
-                {farmaciasFiltradas.length !== 1 ? "s" : ""} encontrada
-                {farmaciasFiltradas.length !== 1 ? "s" : ""}
+                {t("farmacias.resultados", {
+                  count: farmaciasFiltradas.length,
+                })}
               </Text>
-              {farmaciasFiltradas.map((f) => {
-                const aberta = estaAbertaAgora(f.horario);
-                return (
-                  <View
-                    key={f.id}
-                    style={[styles.card, { backgroundColor: cores.fundoCard }]}
+              {buscandoProximas && filtro === "PROXIMAS" ? (
+                <View style={styles.vazio}>
+                  <ActivityIndicator size="large" color={cores.primaria} />
+                  <Text
+                    style={[
+                      styles.vazioTexto,
+                      { color: cores.textoMuted, fontSize: fs(14) },
+                    ]}
                   >
-                    <View style={styles.cardHeader}>
-                      <View style={{ flex: 1, marginRight: 8 }}>
-                        <Text
-                          style={[
-                            styles.cardNome,
-                            { color: cores.primaria, fontSize: fs(15) },
-                          ]}
-                        >
-                          {f.nome}
-                        </Text>
-                        <View style={styles.badgesRow}>
-                          {f.parceira && (
-                            <View style={styles.badgeParceira}>
-                              <Text
+                    Buscando farmácias próximas...
+                  </Text>
+                </View>
+              ) : (
+                farmaciasFiltradas.map((f) => {
+                  const local = isFarmaciaLocal(f);
+                  const aberta = local
+                    ? estaAbertaAgora((f as Farmacia).horario)
+                    : estaAbertaAgora(f.horario);
+                  const telefone = local
+                    ? (f as Farmacia).telefone
+                    : f.telefone;
+                  const horario = local ? (f as Farmacia).horario : f.horario;
+                  const parceira = local ? (f as Farmacia).parceira : false;
+                  const favorita = local ? (f as Farmacia).favorita : false;
+                  const especialidade = local
+                    ? (f as Farmacia).especialidade
+                    : null;
+                  const desconto = local ? (f as Farmacia).desconto : null;
+                  return (
+                    <View
+                      key={f.id}
+                      style={[
+                        styles.card,
+                        { backgroundColor: cores.fundoCard },
+                      ]}
+                    >
+                      <View style={styles.cardHeader}>
+                        <View style={{ flex: 1, marginRight: 8 }}>
+                          <Text
+                            style={[
+                              styles.cardNome,
+                              { color: cores.primaria, fontSize: fs(15) },
+                            ]}
+                          >
+                            {f.nome}
+                          </Text>
+                          <View style={styles.badgesRow}>
+                            {!local && (
+                              <View
                                 style={[
-                                  styles.badgeParceiraTexto,
-                                  { fontSize: fs(11) },
+                                  styles.badgeParceira,
+                                  { backgroundColor: "#E3F2FD" },
                                 ]}
                               >
-                                Parceira{f.desconto ? " - " + f.desconto : ""}
-                              </Text>
-                            </View>
-                          )}
-                          {f.especialidade ? (
+                                <Text
+                                  style={[
+                                    styles.badgeParceiraTexto,
+                                    { color: "#1565C0", fontSize: fs(11) },
+                                  ]}
+                                >
+                                  OpenStreetMap
+                                </Text>
+                              </View>
+                            )}
+                            {parceira && (
+                              <View style={styles.badgeParceira}>
+                                <Text
+                                  style={[
+                                    styles.badgeParceiraTexto,
+                                    { fontSize: fs(11) },
+                                  ]}
+                                >
+                                  Parceira{desconto ? " - " + desconto : ""}
+                                </Text>
+                              </View>
+                            )}
+                            {especialidade ? (
+                              <View
+                                style={[
+                                  styles.badgeEsp,
+                                  { backgroundColor: cores.badgeFundo },
+                                ]}
+                              >
+                                <Text
+                                  style={[
+                                    styles.badgeEspTexto,
+                                    { color: cores.primaria, fontSize: fs(11) },
+                                  ]}
+                                >
+                                  {especialidade}
+                                </Text>
+                              </View>
+                            ) : null}
+                          </View>
+                        </View>
+                        <View style={styles.cardTopo}>
+                          {local && (
                             <View
                               style={[
-                                styles.badgeEsp,
-                                { backgroundColor: cores.badgeFundo },
+                                styles.statusTag,
+                                {
+                                  backgroundColor: aberta
+                                    ? "#E8F5E9"
+                                    : "#FFEBEE",
+                                },
                               ]}
                             >
                               <Text
                                 style={[
-                                  styles.badgeEspTexto,
-                                  { color: cores.primaria, fontSize: fs(11) },
+                                  styles.statusTexto,
+                                  {
+                                    color: aberta ? "#2E7D32" : "#C62828",
+                                    fontSize: fs(11),
+                                  },
                                 ]}
                               >
-                                {f.especialidade}
+                                {aberta
+                                  ? t("farmacias.aberta")
+                                  : t("farmacias.fechada")}
                               </Text>
                             </View>
-                          ) : null}
+                          )}
+                          {local && (
+                            <TouchableOpacity
+                              onPress={() =>
+                                handleFavoritar((f as Farmacia).id)
+                              }
+                              style={styles.btnFavorito}
+                            >
+                              <Ionicons
+                                name={favorita ? "heart" : "heart-outline"}
+                                size={20}
+                                color={favorita ? "#E53935" : cores.textoMuted}
+                              />
+                            </TouchableOpacity>
+                          )}
                         </View>
                       </View>
-                      <View style={styles.cardTopo}>
-                        <View
-                          style={[
-                            styles.statusTag,
-                            { backgroundColor: aberta ? "#E8F5E9" : "#FFEBEE" },
-                          ]}
-                        >
+                      {f.endereco ? (
+                        <View style={styles.detalheRow}>
+                          <Ionicons
+                            name="location-outline"
+                            size={14}
+                            color={cores.textoMuted}
+                          />
                           <Text
                             style={[
-                              styles.statusTexto,
+                              styles.detalheTexto,
+                              { color: cores.textoSub, fontSize: fs(13) },
+                            ]}
+                          >
+                            {f.endereco}
+                          </Text>
+                        </View>
+                      ) : null}
+                      {horario ? (
+                        <View style={styles.detalheRow}>
+                          <Ionicons
+                            name="time-outline"
+                            size={14}
+                            color={cores.textoMuted}
+                          />
+                          <Text
+                            style={[
+                              styles.detalheTexto,
+                              { color: cores.textoSub, fontSize: fs(13) },
+                            ]}
+                          >
+                            {horario}
+                          </Text>
+                        </View>
+                      ) : null}
+                      {telefone ? (
+                        <View style={styles.detalheRow}>
+                          <Ionicons
+                            name="call-outline"
+                            size={14}
+                            color={cores.textoMuted}
+                          />
+                          <Text
+                            style={[
+                              styles.detalheTexto,
+                              { color: cores.textoSub, fontSize: fs(13) },
+                            ]}
+                          >
+                            {formatarTelefone(telefone)}
+                          </Text>
+                        </View>
+                      ) : null}
+                      {f.distanciaKm != null ? (
+                        <View style={styles.detalheRow}>
+                          <Ionicons
+                            name="navigate-outline"
+                            size={14}
+                            color={cores.textoMuted}
+                          />
+                          <Text
+                            style={[
+                              styles.detalheTexto,
                               {
-                                color: aberta ? "#2E7D32" : "#C62828",
-                                fontSize: fs(11),
+                                color: cores.secundaria,
+                                fontWeight: "600",
+                                fontSize: fs(13),
                               },
                             ]}
                           >
-                            {aberta ? "Aberta" : "Fechada"}
+                            {formatarDistancia(f.distanciaKm)}
                           </Text>
                         </View>
-                        <TouchableOpacity
-                          onPress={() => handleFavoritar(f.id)}
-                          style={styles.btnFavorito}
-                        >
-                          <Ionicons
-                            name={f.favorita ? "heart" : "heart-outline"}
-                            size={20}
-                            color={f.favorita ? "#E53935" : cores.textoMuted}
-                          />
-                        </TouchableOpacity>
-                      </View>
-                    </View>
-                    {f.endereco ? (
-                      <View style={styles.detalheRow}>
-                        <Ionicons
-                          name="location-outline"
-                          size={14}
-                          color={cores.textoMuted}
-                        />
-                        <Text
-                          style={[
-                            styles.detalheTexto,
-                            { color: cores.textoSub, fontSize: fs(13) },
-                          ]}
-                        >
-                          {f.endereco}
-                        </Text>
-                      </View>
-                    ) : null}
-                    {f.horario ? (
-                      <View style={styles.detalheRow}>
-                        <Ionicons
-                          name="time-outline"
-                          size={14}
-                          color={cores.textoMuted}
-                        />
-                        <Text
-                          style={[
-                            styles.detalheTexto,
-                            { color: cores.textoSub, fontSize: fs(13) },
-                          ]}
-                        >
-                          {f.horario}
-                        </Text>
-                      </View>
-                    ) : null}
-                    {f.telefone ? (
-                      <View style={styles.detalheRow}>
-                        <Ionicons
-                          name="call-outline"
-                          size={14}
-                          color={cores.textoMuted}
-                        />
-                        <Text
-                          style={[
-                            styles.detalheTexto,
-                            { color: cores.textoSub, fontSize: fs(13) },
-                          ]}
-                        >
-                          {formatarTelefone(f.telefone)}
-                        </Text>
-                      </View>
-                    ) : null}
-                    {f.distanciaKm != null ? (
-                      <View style={styles.detalheRow}>
-                        <Ionicons
-                          name="navigate-outline"
-                          size={14}
-                          color={cores.textoMuted}
-                        />
-                        <Text
-                          style={[
-                            styles.detalheTexto,
-                            {
-                              color: cores.secundaria,
-                              fontWeight: "600",
-                              fontSize: fs(13),
-                            },
-                          ]}
-                        >
-                          {formatarDistancia(f.distanciaKm)}
-                        </Text>
-                      </View>
-                    ) : null}
-                    <View style={styles.acoesRow}>
-                      {f.telefone ? (
+                      ) : null}
+                      <View style={styles.acoesRow}>
+                        {telefone ? (
+                          <TouchableOpacity
+                            style={[
+                              styles.btnAcao,
+                              {
+                                backgroundColor: "#E8F5E9",
+                                borderColor: "#A5D6A7",
+                              },
+                            ]}
+                            onPress={() => handleLigar(telefone)}
+                          >
+                            <Ionicons name="call" size={15} color="#2E7D32" />
+                            <Text
+                              style={[
+                                styles.btnAcaoTexto,
+                                { color: "#2E7D32", fontSize: fs(12) },
+                              ]}
+                            >
+                              {t("farmacias.acoes.ligar")}
+                            </Text>
+                          </TouchableOpacity>
+                        ) : null}
                         <TouchableOpacity
                           style={[
                             styles.btnAcao,
                             {
-                              backgroundColor: "#E8F5E9",
-                              borderColor: "#A5D6A7",
+                              backgroundColor: "#E3F2FD",
+                              borderColor: "#90CAF9",
                             },
                           ]}
-                          onPress={() => handleLigar(f.telefone)}
+                          onPress={() => handleRota(f)}
                         >
-                          <Ionicons name="call" size={15} color="#2E7D32" />
+                          <Ionicons name="map" size={15} color="#1565C0" />
                           <Text
                             style={[
                               styles.btnAcaoTexto,
-                              { color: "#2E7D32", fontSize: fs(12) },
+                              { color: "#1565C0", fontSize: fs(12) },
                             ]}
                           >
-                            Ligar
+                            {t("farmacias.acoes.rota")}
                           </Text>
                         </TouchableOpacity>
-                      ) : null}
-                      <TouchableOpacity
-                        style={[
-                          styles.btnAcao,
-                          {
-                            backgroundColor: "#E3F2FD",
-                            borderColor: "#90CAF9",
-                          },
-                        ]}
-                        onPress={() => handleRota(f)}
-                      >
-                        <Ionicons name="map" size={15} color="#1565C0" />
-                        <Text
-                          style={[
-                            styles.btnAcaoTexto,
-                            { color: "#1565C0", fontSize: fs(12) },
-                          ]}
-                        >
-                          Rota
-                        </Text>
-                      </TouchableOpacity>
-                      {!f.parceira && (
-                        <>
-                          <TouchableOpacity
-                            style={[
-                              styles.btnAcao,
-                              {
-                                backgroundColor: cores.fundoInput,
-                                borderColor: cores.borda,
-                              },
-                            ]}
-                            onPress={() => abrirModal(f)}
-                          >
-                            <Ionicons
-                              name="create-outline"
-                              size={15}
-                              color={cores.primaria}
-                            />
-                            <Text
+                        {local && !parceira && (
+                          <>
+                            <TouchableOpacity
                               style={[
-                                styles.btnAcaoTexto,
-                                { color: cores.primaria, fontSize: fs(12) },
+                                styles.btnAcao,
+                                {
+                                  backgroundColor: cores.fundoInput,
+                                  borderColor: cores.borda,
+                                },
                               ]}
+                              onPress={() => abrirModal(f as Farmacia)}
                             >
-                              Editar
-                            </Text>
-                          </TouchableOpacity>
-                          <TouchableOpacity
-                            style={[
-                              styles.btnAcao,
-                              {
-                                backgroundColor: "#FFEBEE",
-                                borderColor: "#FFCDD2",
-                              },
-                            ]}
-                            onPress={() => handleDeletar(f)}
-                          >
-                            <Ionicons
-                              name="trash-outline"
-                              size={15}
-                              color="#C62828"
-                            />
-                            <Text
+                              <Ionicons
+                                name="create-outline"
+                                size={15}
+                                color={cores.primaria}
+                              />
+                              <Text
+                                style={[
+                                  styles.btnAcaoTexto,
+                                  { color: cores.primaria, fontSize: fs(12) },
+                                ]}
+                              >
+                                {t("farmacias.acoes.editar")}
+                              </Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
                               style={[
-                                styles.btnAcaoTexto,
-                                { color: "#C62828", fontSize: fs(12) },
+                                styles.btnAcao,
+                                {
+                                  backgroundColor: "#FFEBEE",
+                                  borderColor: "#FFCDD2",
+                                },
                               ]}
+                              onPress={() => handleDeletar(f as Farmacia)}
                             >
-                              Remover
-                            </Text>
-                          </TouchableOpacity>
-                        </>
-                      )}
+                              <Ionicons
+                                name="trash-outline"
+                                size={15}
+                                color="#C62828"
+                              />
+                              <Text
+                                style={[
+                                  styles.btnAcaoTexto,
+                                  { color: "#C62828", fontSize: fs(12) },
+                                ]}
+                              >
+                                {t("farmacias.acoes.remover")}
+                              </Text>
+                            </TouchableOpacity>
+                          </>
+                        )}
+                      </View>
                     </View>
-                  </View>
-                );
-              })}
+                  );
+                })
+              )}
             </>
           )}
           <View style={{ height: 20 }} />
@@ -857,7 +1001,9 @@ export default function FarmaciasScreen() {
                   { color: cores.primaria, fontSize: fs(17) },
                 ]}
               >
-                {editando ? "Editar Farmacia" : "Nova Farmacia"}
+                {editando
+                  ? t("farmacias.modal.editar")
+                  : t("farmacias.modal.nova")}
               </Text>
               <TouchableOpacity
                 onPress={() => {
@@ -878,32 +1024,34 @@ export default function FarmaciasScreen() {
                 [
                   {
                     key: "nome",
-                    label: "Nome *",
-                    placeholder: "Ex: Drogaria Central",
+                    label: t("farmacias.modal.campos.nome"),
+                    placeholder: t("farmacias.modal.placeholders.nome"),
                     keyboard: "default",
                   },
                   {
                     key: "endereco",
-                    label: "Endereco *",
-                    placeholder: "Ex: Rua das Flores, 100",
+                    label: t("farmacias.modal.campos.endereco"),
+                    placeholder: t("farmacias.modal.placeholders.endereco"),
                     keyboard: "default",
                   },
                   {
                     key: "telefone",
-                    label: "Telefone",
-                    placeholder: "Ex: (11) 99999-0000",
+                    label: t("farmacias.modal.campos.telefone"),
+                    placeholder: t("farmacias.modal.placeholders.telefone"),
                     keyboard: "phone-pad",
                   },
                   {
                     key: "horario",
-                    label: "Horario",
-                    placeholder: "Ex: 08:00 - 22:00",
+                    label: t("farmacias.modal.campos.horario"),
+                    placeholder: t("farmacias.modal.placeholders.horario"),
                     keyboard: "default",
                   },
                   {
                     key: "especialidade",
-                    label: "Especialidade",
-                    placeholder: "Ex: Manipulacao, 24 horas",
+                    label: t("farmacias.modal.campos.especialidade"),
+                    placeholder: t(
+                      "farmacias.modal.placeholders.especialidade",
+                    ),
                     keyboard: "default",
                   },
                 ] as const

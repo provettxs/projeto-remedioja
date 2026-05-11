@@ -42,34 +42,34 @@ function mapRow(row: FarmaciaRow): Farmacia {
 
 export async function buscarFarmacias(): Promise<Farmacia[]> {
   const db = await getDatabase();
-  const rows = await db.getAllAsync<FarmaciaRow>(
+  const rows = (await db.getAllAsync(
     'SELECT * FROM farmacia ORDER BY favorita DESC, nome ASC;',
-  );
+  )) as FarmaciaRow[];
   return rows.map(mapRow);
 }
 
 export async function buscarFarmaciaPorId(id: number): Promise<Farmacia | null> {
   const db = await getDatabase();
-  const row = await db.getFirstAsync<FarmaciaRow>(
+  const row = (await db.getFirstAsync(
     'SELECT * FROM farmacia WHERE id = ?;',
     [id],
-  );
+  )) as FarmaciaRow | null;
   return row ? mapRow(row) : null;
 }
 
 export async function buscarFarmaciasParcerias(): Promise<Farmacia[]> {
   const db = await getDatabase();
-  const rows = await db.getAllAsync<FarmaciaRow>(
+  const rows = (await db.getAllAsync(
     'SELECT * FROM farmacia WHERE parceira = 1 ORDER BY nome ASC;',
-  );
+  )) as FarmaciaRow[];
   return rows.map(mapRow);
 }
 
 export async function buscarFarmaciasFavoritas(): Promise<Farmacia[]> {
   const db = await getDatabase();
-  const rows = await db.getAllAsync<FarmaciaRow>(
+  const rows = (await db.getAllAsync(
     'SELECT * FROM farmacia WHERE favorita = 1 ORDER BY nome ASC;',
-  );
+  )) as FarmaciaRow[];
   return rows.map(mapRow);
 }
 
@@ -99,10 +99,10 @@ export async function criarFarmacia(dto: CriarFarmaciaDTO): Promise<number> {
 
 export async function alternarFavorita(id: number): Promise<boolean> {
   const db = await getDatabase();
-  const atual = await db.getFirstAsync<{ favorita: number }>(
+  const atual = (await db.getFirstAsync(
     'SELECT favorita FROM farmacia WHERE id = ?;',
     [id],
-  );
+  )) as { favorita: number } | null;
   const novoValor = atual?.favorita === 1 ? 0 : 1;
   await db.runAsync('UPDATE farmacia SET favorita = ? WHERE id = ?;', [novoValor, id]);
   return novoValor === 1;

@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "remedioja",
-    "slug": "snack-28f52ed5-e92c-48bd-bc22-a9d603ab628f",
+    "slug": "remedioja",
     "scheme": "remedioja",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -25,10 +25,8 @@
     "web": {
       "favicon": "./assets/Image/icon.png"
     },
-    "extra": {
-      "eas": {
-        "projectId": "022c7acd-27cb-496d-8f37-0e8a587610b0"
-      }
+    "updates": {
+      "enabled": false
     },
     "plugins": [
       "expo-router",
@@ -37,7 +35,11 @@
       "expo-localization",
       "expo-font",
       "expo-web-browser",
-      "expo-secure-store"
+      "expo-notifications",
+      "expo-camera",
+      "expo-local-authentication",
+      "expo-image-picker",
+      "expo-location"
     ]
   }
 }

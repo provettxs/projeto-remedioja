@@ -5,17 +5,20 @@ import { TipoNotificacao } from '../types/Notificacao';
 
 // ─── CONFIGURAÇÃO ────────────────────────────────────────────────────────────
 
-/**
- * Configura o comportamento padrão quando uma notificação chega com o app aberto.
- */
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: true,
-    shouldSetBadge: true,
-  }),
-});
+// Guard: no Expo Go com SDK 53+ push remoto foi removido, mas notificações
+// locais ainda funcionam. Evitamos crash configurando o handler com try/catch.
+try {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: true,
+      shouldSetBadge: true,
+    }),
+  });
+} catch (e) {
+  console.warn('[Notificações] setNotificationHandler falhou (Expo Go):', e);
+}
 
 // ─── CANAL ANDROID ──────────────────────────────────────────────────────────
 
@@ -25,37 +28,40 @@ Notifications.setNotificationHandler({
  */
 export async function configurarCanaisAndroid(): Promise<void> {
   if (Platform.OS !== 'android') return;
+  try {
+    await Notifications.setNotificationChannelAsync('alerta-dose', {
+      name: 'Lembrete de Dose',
+      description: 'Avisos sobre horários de tomar medicamentos',
+      importance: Notifications.AndroidImportance.HIGH,
+      sound: 'default',
+      vibrationPattern: [0, 250, 250, 250],
+      lightColor: '#004080',
+    });
 
-  await Notifications.setNotificationChannelAsync('alerta-dose', {
-    name: 'Lembrete de Dose',
-    description: 'Avisos sobre horários de tomar medicamentos',
-    importance: Notifications.AndroidImportance.HIGH,
-    sound: 'default',
-    vibrationPattern: [0, 250, 250, 250],
-    lightColor: '#004080',
-  });
+    await Notifications.setNotificationChannelAsync('dose-perdida', {
+      name: 'Dose Perdida',
+      description: 'Alertas quando uma dose não foi tomada',
+      importance: Notifications.AndroidImportance.HIGH,
+      sound: 'default',
+    });
 
-  await Notifications.setNotificationChannelAsync('dose-perdida', {
-    name: 'Dose Perdida',
-    description: 'Alertas quando uma dose não foi tomada',
-    importance: Notifications.AndroidImportance.HIGH,
-    sound: 'default',
-  });
+    await Notifications.setNotificationChannelAsync('estoque-baixo', {
+      name: 'Estoque Baixo',
+      description: 'Avisos quando o medicamento está acabando',
+      importance: Notifications.AndroidImportance.DEFAULT,
+      sound: 'default',
+    });
 
-  await Notifications.setNotificationChannelAsync('estoque-baixo', {
-    name: 'Estoque Baixo',
-    description: 'Avisos quando o medicamento está acabando',
-    importance: Notifications.AndroidImportance.DEFAULT,
-    sound: 'default',
-  });
-
-  await Notifications.setNotificationChannelAsync('sos', {
-    name: 'Emergência SOS',
-    description: 'Alertas de emergência',
-    importance: Notifications.AndroidImportance.MAX,
-    sound: 'default',
-    vibrationPattern: [0, 500, 200, 500],
-  });
+    await Notifications.setNotificationChannelAsync('sos', {
+      name: 'Emergência SOS',
+      description: 'Alertas de emergência',
+      importance: Notifications.AndroidImportance.MAX,
+      sound: 'default',
+      vibrationPattern: [0, 500, 200, 500],
+    });
+  } catch (e) {
+    console.warn('[Notificações] Erro ao configurar canais Android:', e);
+  }
 }
 
 // ─── PERMISSÕES ──────────────────────────────────────────────────────────────
@@ -65,16 +71,18 @@ export async function configurarCanaisAndroid(): Promise<void> {
  * Retorna true se concedida.
  */
 export async function solicitarPermissaoNotificacao(): Promise<boolean> {
-  if (!Device.isDevice) {
-    console.warn('[Notificações] Notificações não funcionam em emulador virtual.');
-    // Em emuladores pode funcionar parcialmente, mas tentamos mesmo assim
+  try {
+    if (!Device.isDevice) {
+      console.warn('[Notificações] Notificações não funcionam em emulador virtual.');
+    }
+    const { status: existente } = await Notifications.getPermissionsAsync();
+    if (existente === 'granted') return true;
+    const { status } = await Notifications.requestPermissionsAsync();
+    return status === 'granted';
+  } catch (e) {
+    console.warn('[Notificações] Erro ao solicitar permissão:', e);
+    return false;
   }
-
-  const { status: existente } = await Notifications.getPermissionsAsync();
-  if (existente === 'granted') return true;
-
-  const { status } = await Notifications.requestPermissionsAsync();
-  return status === 'granted';
 }
 
 // ─── MAPEAMENTO TIPO → CANAL ────────────────────────────────────────────────
@@ -102,21 +110,26 @@ export async function enviarNotificacaoNativa(
   tipo: TipoNotificacao,
   mensagem: string,
 ): Promise<string> {
-  const id = await Notifications.scheduleNotificationAsync({
-    content: {
-      title: TITULO_POR_TIPO[tipo],
-      body: mensagem,
-      sound: 'default',
-      priority: tipo === 'SOS'
-        ? Notifications.AndroidNotificationPriority.MAX
-        : Notifications.AndroidNotificationPriority.HIGH,
-      ...(Platform.OS === 'android' && {
-        channelId: CANAL_POR_TIPO[tipo],
-      }),
-    },
-    trigger: null, // null = dispara imediatamente
-  });
-  return id;
+  try {
+    const id = await Notifications.scheduleNotificationAsync({
+      content: {
+        title: TITULO_POR_TIPO[tipo],
+        body: mensagem,
+        sound: 'default',
+        priority: tipo === 'SOS'
+          ? Notifications.AndroidNotificationPriority.MAX
+          : Notifications.AndroidNotificationPriority.HIGH,
+        ...(Platform.OS === 'android' && {
+          channelId: CANAL_POR_TIPO[tipo],
+        }),
+      },
+      trigger: null,
+    });
+    return id;
+  } catch (e) {
+    console.warn('[Notificações] Erro ao enviar notificação nativa:', e);
+    return '';
+  }
 }
 
 // ─── AGENDAMENTO ─────────────────────────────────────────────────────────────
@@ -131,21 +144,26 @@ export async function agendarNotificacaoDose(
   minuto: number,
   repeticaoDiaria: boolean = true,
 ): Promise<string> {
-  const id = await Notifications.scheduleNotificationAsync({
-    content: {
-      title: '💊 Hora do Remédio!',
-      body: `Está na hora de tomar ${medicamento}`,
-      sound: 'default',
-      priority: Notifications.AndroidNotificationPriority.HIGH,
-      ...(Platform.OS === 'android' && { channelId: 'alerta-dose' }),
-    },
-    trigger: {
-      type: Notifications.SchedulableTriggerInputTypes.DAILY,
-      hour: hora,
-      minute: minuto,
-    },
-  });
-  return id;
+  try {
+    const id = await Notifications.scheduleNotificationAsync({
+      content: {
+        title: '💊 Hora do Remédio!',
+        body: `Está na hora de tomar ${medicamento}`,
+        sound: 'default',
+        priority: Notifications.AndroidNotificationPriority.HIGH,
+        ...(Platform.OS === 'android' && { channelId: 'alerta-dose' }),
+      },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.DAILY,
+        hour: hora,
+        minute: minuto,
+      },
+    });
+    return id;
+  } catch (e) {
+    console.warn('[Notificações] Erro ao agendar dose:', e);
+    return '';
+  }
 }
 
 /**

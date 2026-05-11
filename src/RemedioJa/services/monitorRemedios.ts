@@ -66,7 +66,7 @@ export async function sincronizarAlertas(usuarioId: number): Promise<void> {
     await cancelarTodosAgendamentos();
 
     const db = await getDatabase();
-    const agendamentos = await db.getAllAsync<AgendamentoComMed>(`
+    const agendamentos = (await db.getAllAsync(`
       SELECT
         a.id          AS agendamento_id,
         m.id          AS medicamento_id,
@@ -84,7 +84,7 @@ export async function sincronizarAlertas(usuarioId: number): Promise<void> {
       WHERE a.ativo = 1
         AND i.id = (SELECT id FROM idoso WHERE id = ?)
       ORDER BY a.horario ASC;
-    `, [usuarioId]);
+    `, [usuarioId])) as AgendamentoComMed[];
 
     const novoMapa: Record<number, string> = {};
 
@@ -124,16 +124,14 @@ export async function verificarEstoqueBaixo(usuarioId: number): Promise<void> {
 
   try {
     const db = await getDatabase();
-    const medicamentos = await db.getAllAsync<{
-      id: number; nome: string; quantidade_estoque: number; quantidade_alerta: number;
-    }>(`
+    const medicamentos = (await db.getAllAsync(`
       SELECT m.id, m.nome, m.quantidade_estoque, m.quantidade_alerta
       FROM medicamento m
       JOIN idoso i ON i.id = m.idoso_id
       WHERE i.id = ?
         AND m.quantidade_estoque <= m.quantidade_alerta
         AND m.quantidade_estoque > 0;
-    `, [usuarioId]);
+    `, [usuarioId])) as { id: number; nome: string; quantidade_estoque: number; quantidade_alerta: number; }[];
 
     for (const med of medicamentos) {
       const mensagem = `${med.nome} está acabando — apenas ${med.quantidade_estoque} unidade(s) restante(s).`;

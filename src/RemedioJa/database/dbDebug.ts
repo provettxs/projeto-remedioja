@@ -7,9 +7,9 @@ export async function debugDatabaseDump() {
     console.log("\n--- 🔍 INICIANDO DUMP DO BANCO DE DADOS ---");
 
     // 1. Busca os nomes de todas as tabelas criadas pelo usuário
-    const tables = await db.getAllAsync<{ name: string }>(
+    const tables = (await db.getAllAsync(
       "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%';",
-    );
+    )) as { name: string }[];
 
     if (tables.length === 0) {
       console.log("⚠️ Nenhuma tabela encontrada.");

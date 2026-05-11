@@ -1,6 +1,4 @@
 import { Ionicons } from "@expo/vector-icons";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import * as Crypto from "expo-crypto";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import {
@@ -14,7 +12,6 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { UserService } from "../src/RemedioJa/database/databaseService";
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -22,41 +19,13 @@ export default function LoginScreen() {
   const [password, setPassword] = useState("");
   const [mostrarSenha, setMostrarSenha] = useState(false);
 
-  const handleLogin = async () => {
+  const handleLogin = () => {
     if (!email || !password) {
-      Alert.alert("Atenção", "Preencha todos os campos.");
+      Alert.alert("Atenção", "Por favor, preencha todos os campos.");
       return;
     }
 
-    try {
-      // Busca no SQLite
-      const passwordHash = await Crypto.digestStringAsync(
-        Crypto.CryptoDigestAlgorithm.SHA256,
-        password,
-      );
-
-      const usuarioNoBanco = await UserService.login(email, password);
-
-      if (usuarioNoBanco) {
-        const dadosSessao = JSON.stringify({
-          id: usuarioNoBanco.id,
-          nome: usuarioNoBanco.nome,
-          email: usuarioNoBanco.email,
-          tipo: usuarioNoBanco.tipo,
-          telefone: usuarioNoBanco.telefone,
-          foto_perfil: usuarioNoBanco.foto_perfil,
-        });
-
-        await AsyncStorage.setItem("@usuario_logado", dadosSessao);
-
-        router.replace("./tabs/TelaIdoso");
-      } else {
-        Alert.alert("Erro", "E-mail ou senha incorretos.");
-      }
-    } catch (error: any) {
-      console.error(error);
-      Alert.alert("Erro", "Falha ao acessar o banco de dados.");
-    }
+    router.replace("/tabs/TelaIdoso");
   };
 
   return (
@@ -133,7 +102,7 @@ export default function LoginScreen() {
         </View>
 
         <TouchableOpacity
-          onPress={() => router.push("./cadastro")}
+          onPress={() => router.push("/tabs/cadastro")}
           style={styles.cadastroLink}
         >
           <Text style={styles.footerText}>
