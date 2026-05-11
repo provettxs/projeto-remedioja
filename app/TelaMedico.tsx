@@ -1,0 +1,673 @@
+﻿import React, { useEffect, useState } from 'react';
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View, Modal, Alert } from 'react-native';
+import { buscarDashboardMedico, buscarPacientesDoCuidador, DashboardMedico, } from '../src/RemedioJa/services/medicoDashboardService';
+import * as Print from 'expo-print';
+import * as Sharing from 'expo-sharing';
+import { seedParaMeuUsuario } from "../src/RemedioJa/services/seedDatabase";
+
+export default function TelaMedico() {
+
+    const [cuidadorId, setCuidadorId] = useState<number | null>(null);
+    const [pacientes, setPacientes] = useState<{ id: number; nome: string }[]>([]);
+    const [idosoSelecionadoId, setIdosoSelecionadoId] = useState<number | null>(null);
+    const [dados, setDados] = useState<DashboardMedico | null>(null);
+    const [carregando, setCarregando] = useState(true);
+    const [erro, setErro] = useState('');
+    const [modalPacientesVisivel, setModalPacientesVisivel] = useState(false);
+
+
+    useEffect(() => {
+        const carregarUsuarioLogado = async () => {
+            try {
+                const jsonValue = await AsyncStorage.getItem("@usuario_logado");
+                const usuarioLogado = jsonValue != null ? JSON.parse(jsonValue) : null;
+
+                if (usuarioLogado && usuarioLogado.id) {
+                    setCuidadorId(usuarioLogado.id);
+                } else {
+                    setErro("Usuário não identificado.");
+                    setCarregando(false);
+                }
+            } catch (error) {
+                console.error("Erro ao ler sessão:", error);
+            }
+        };
+        carregarUsuarioLogado();
+    }, []);
+
+    function abrirListaPacientes() { setModalPacientesVisivel(true); }
+    function fecharListaPacientes() { setModalPacientesVisivel(false); }
+    function selecionarPaciente(id: number) { setIdosoSelecionadoId(id); setModalPacientesVisivel(false); }
+
+    async function gerarPDF() {
+        if (!dados) return;
+
+        const {
+            nomeMedico,
+            paciente,
+            adesao,
+            evolucao,
+            alertas,
+            historico,
+            frequenciaSOS,
+        } = dados;
+
+        const html = `
+    <html>
+      <body style="font-family: Arial; padding: 20px;">
+        <h1>Relatório Médico</h1>
+
+        <h2>Médico: ${nomeMedico}</h2>
+        <h3>Paciente: ${paciente.nome}</h3>
+
+        <hr/>
+
+        <h2>Adesão ao Tratamento</h2>
+        <p><strong>${adesao.percentual}%</strong></p>
+        <p>Dias corretos: ${adesao.diasCorretos}</p>
+        <p>Dias com falha: ${adesao.diasFalha}</p>
+
+        <hr/>
+
+        <h2>Evolução (últimos dias)</h2>
+        <ul>
+          ${evolucao
+                .map((e) => `<li>${e.dia} - ${e.percentual}%</li>`)
+                .join('')}
+        </ul>
+
+        <hr/>
+
+        <h2>Alertas</h2>
+        <ul>
+          ${alertas.map((a) => `<li>${a}</li>`).join('')}
+        </ul>
+
+        <hr/>
+
+        <h2>Histórico</h2>
+        <ul>
+          ${historico.map((h) => `<li>${h.texto}</li>`).join('')}
+        </ul>
+
+        <hr/>
+
+        <h2>Frequência SOS</h2>
+        <p>Últimos 7 dias: ${frequenciaSOS.ultimos7Dias}</p>
+        <p>Últimos 30 dias: ${frequenciaSOS.ultimos30Dias}</p>
+
+      </body>
+    </html>
+  `;
+
+        const { uri } = await Print.printToFileAsync({ html });
+
+        await Sharing.shareAsync(uri);
+    }
+
+    async function carregarPacientes() {
+        if (!cuidadorId) return; // Segurança extra
+
+        try {
+            setCarregando(true);
+            setErro('');
+
+            const lista = await buscarPacientesDoCuidador(cuidadorId);
+            setPacientes(lista);
+
+            if (lista.length > 0) {
+                setIdosoSelecionadoId((atual) => atual ?? lista[0].id);
+            } else {
+                setDados(null);
+                // Em vez de tratar como erro fatal, deixamos um aviso amigável
+                setErro('Você ainda não tem pacientes vinculados à sua conta.');
+            }
+        } catch (e: any) {
+            setErro('Erro ao carregar pacientes.');
+        } finally {
+            setCarregando(false);
+        }
+    }
+
+    async function carregarDashboard(idosoId: number) {
+        if (!cuidadorId) return;
+
+        try {
+            setCarregando(true);
+            setErro('');
+
+            const dashboard = await buscarDashboardMedico(cuidadorId, idosoId);
+            setDados(dashboard);
+        } catch (e: any) {
+            setErro(e.message || 'Erro ao carregar dashboard');
+        } finally {
+            setCarregando(false);
+        }
+    }
+
+    useEffect(() => {
+        carregarPacientes();
+    }, [cuidadorId]); // <-- AJUSTE: Depende do cuidadorId para carregar na hora certa
+
+    useEffect(() => {
+        if (idosoSelecionadoId) {
+            carregarDashboard(idosoSelecionadoId);
+        }
+    }, [idosoSelecionadoId]);
+
+    if (carregando) {
+        return (
+            <View style={styles.loadingContainer}>
+                <ActivityIndicator size="large" color="#0A4C97" />
+                <Text style={styles.loadingText}>Carregando dados...</Text>
+            </View>
+        );
+    }
+
+    if (erro && !dados) {
+        return (
+            <View style={styles.loadingContainer}>
+                <Text style={styles.errorText}>{erro}</Text>
+
+                {/* BOTÃO DE GERAR DADOS AGORA APARECE AQUI NA TELA VAZIA */}
+                <TouchableOpacity
+                    style={{ backgroundColor: '#f39c12', padding: 15, borderRadius: 10, marginTop: 30, paddingHorizontal: 20 }}
+                    onPress={async () => {
+                        if (cuidadorId) {
+                            setCarregando(true); // Mostra a rodinha enquanto gera os dados
+                            try {
+                                await seedParaMeuUsuario(cuidadorId);
+                                Alert.alert("Sucesso", "Dados de teste criados para sua conta!");
+                                await carregarPacientes(); // Recarrega os dados imediatamente
+                            } catch (e: any) {
+                                Alert.alert("Erro Técnico", "Detalhe: " + e.message);
+                                setCarregando(false);
+                            }
+                        }
+                    }}
+                >
+                    <Text style={{ color: 'white', fontWeight: 'bold', textAlign: 'center' }}>
+                        🧪 GERAR MEUS DADOS DE TESTE
+                    </Text>
+                </TouchableOpacity>
+
+            </View>
+        );
+    }
+
+    if (!dados) {
+        return (
+            <View style={styles.loadingContainer}>
+                <Text style={styles.errorText}>Nenhum dado encontrado.</Text>
+            </View>
+        );
+    }
+
+    const {
+        nomeMedico,
+        paciente,
+        adesao,
+        evolucao,
+        alertas,
+        historico,
+        frequenciaSOS,
+    } = dados;
+
+    return (
+        <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+            {/* HEADER */}
+            <View style={styles.header}>
+                <Text style={styles.doctorName}>👨‍⚕️ {nomeMedico}</Text>
+
+                <View style={styles.selectBox}>
+                    <Text style={styles.selectedLabel}>Paciente selecionado:</Text>
+
+                    <TouchableOpacity
+                        style={styles.selectedPatientButton}
+                        onPress={abrirListaPacientes}
+                        activeOpacity={0.8}
+                    >
+                        <Text style={styles.selectedPatientButtonText}>
+                            {paciente.nome} ▼
+                        </Text>
+                    </TouchableOpacity>
+                </View>
+            </View>
+
+            <Modal
+                visible={modalPacientesVisivel}
+                transparent
+                animationType="fade"
+                onRequestClose={fecharListaPacientes}
+            >
+                <TouchableOpacity
+                    style={styles.modalOverlay}
+                    activeOpacity={1}
+                    onPress={fecharListaPacientes}
+                >
+                    <View style={styles.modalContent}>
+                        <Text style={styles.modalTitle}>Selecionar paciente</Text>
+
+                        {pacientes.map((p) => {
+                            const selecionado = p.id === idosoSelecionadoId;
+
+                            return (
+                                <TouchableOpacity
+                                    key={p.id}
+                                    style={[
+                                        styles.patientOption,
+                                        selecionado && styles.patientOptionActive,
+                                    ]}
+                                    onPress={() => selecionarPaciente(p.id)}
+                                >
+                                    <Text
+                                        style={[
+                                            styles.patientOptionText,
+                                            selecionado && styles.patientOptionTextActive,
+                                        ]}
+                                    >
+                                        {p.nome}
+                                    </Text>
+
+                                    {selecionado && <Text style={styles.checkText}>✓</Text>}
+                                </TouchableOpacity>
+                            );
+                        })}
+                    </View>
+                </TouchableOpacity>
+            </Modal>
+
+            {/* CARD RESUMO */}
+            <View style={styles.card}>
+                <Text style={styles.cardTitle}>📊 Adesão do tratamento</Text>
+
+                <View style={styles.centerBox}>
+                    <Text
+                        style={[
+                            styles.percentText,
+                            {
+                                color:
+                                    adesao.percentual >= 80
+                                        ? '#3eed47'
+                                        : adesao.percentual >= 50
+                                            ? '#FEDF00'
+                                            : '#fc1919',
+                            },
+                        ]}>
+                        {adesao.percentual}%
+                    </Text>
+
+                    <Text
+                        style={[
+                            styles.successText,
+                            {
+                                color:
+                                    adesao.percentual >= 80
+                                        ? '#3eed47'
+                                        : adesao.percentual >= 50
+                                            ? '#FEDF00'
+                                            : '#fc1919',
+                            },
+                        ]}>
+                        {adesao.percentual >= 80
+                            ? '✅ Bom acompanhamento'
+                            : adesao.percentual >= 50
+                                ? '⚠️ Atenção ao acompanhamento'
+                                : '🚨 Baixa adesão'}
+                    </Text>
+                </View>
+
+                <View style={styles.rowBetween}>
+                    <Text style={styles.goodText}>
+                        🟢 {adesao.diasCorretos} dias corretos
+                    </Text>
+                    <Text style={styles.badText}>
+                        🔴 {adesao.diasFalha} dias com falha
+                    </Text>
+                </View>
+            </View>
+
+            {/* CARD EVOLUÇÃO */}
+            <View style={styles.card}>
+                <Text style={styles.cardTitle}>📈 Evolução (7 dias)</Text>
+
+                <View style={styles.chartBox}>
+                    {evolucao.length > 0 ? (
+                        evolucao.map((item, index) => (
+                            <View key={index} style={styles.barWrapper}>
+                                <View
+                                    style={[
+                                        styles.bar,
+                                        {
+                                            height: Math.max(12, item.percentual),
+                                            backgroundColor:
+                                                item.percentual >= 80
+                                                    ? '#3eed47'
+                                                    : item.percentual >= 50
+                                                        ? '#FEDF00'
+                                                        : '#fc1919',
+                                        },
+                                    ]}
+                                />
+                                <Text style={styles.barLabel}>{item.dia}</Text>
+                            </View>
+                        ))
+                    ) : (
+                        <Text style={styles.emptyText}>Sem dados de evolução.</Text>
+                    )}
+                </View>
+            </View>
+
+            {/* ALERTAS */}
+            <View style={styles.alertCard}>
+                <Text style={styles.cardTitle}>🚨 Alertas recentes</Text>
+
+                {alertas.length > 0 ? (
+                    alertas.map((alerta, index) => (
+                        <Text key={index} style={styles.alertText}>
+                            ⚠️ {alerta}
+                        </Text>
+                    ))
+                ) : (
+                    <Text style={styles.emptyText}>Nenhum alerta recente.</Text>
+                )}
+            </View>
+
+            {/* HISTÓRICO */}
+            <View style={styles.card}>
+                <Text style={styles.cardTitle}>🕒 Histórico recente</Text>
+
+                {historico.length > 0 ? (
+                    historico.map((item) => (
+                        <View key={item.id} style={styles.historyItem}>
+                            <Text
+                                style={[
+                                    styles.historyText,
+                                    item.status === 'ok' && styles.historyOk,
+                                    item.status === 'alerta' && styles.historyWarning,
+                                    item.status === 'erro' && styles.historyError,
+                                ]}>
+                                {item.status === 'ok' && '✔️ '}
+                                {item.status === 'alerta' && '⚠️ '}
+                                {item.status === 'erro' && '🚨 '}
+                                {item.texto}
+                            </Text>
+                        </View>
+                    ))
+                ) : (
+                    <Text style={styles.emptyText}>Sem histórico recente.</Text>
+                )}
+            </View>
+
+            {/* SOS */}
+            <View style={styles.card}>
+                <Text style={styles.cardTitle}>🚑 Frequência de SOS</Text>
+                <Text style={styles.infoText}>
+                    Últimos 7 dias: {frequenciaSOS.ultimos7Dias} eventos
+                </Text>
+                <Text style={styles.infoText}>
+                    Últimos 30 dias: {frequenciaSOS.ultimos30Dias} eventos
+                </Text>
+            </View>
+
+            <TouchableOpacity style={styles.primaryButton} onPress={gerarPDF}>
+                <Text style={styles.primaryButtonText}>📄 GERAR RELATÓRIO PDF</Text>
+            </TouchableOpacity>
+
+        </ScrollView>
+    );
+}
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: '#dadde0',
+        paddingTop: 40,
+        paddingBottom: 5,
+    },
+    content: {
+        padding: 16,
+        paddingBottom: 32,
+    },
+    loadingContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: '#E9EAEC',
+        padding: 20,
+    },
+    loadingText: {
+        marginTop: 12,
+        fontSize: 16,
+        color: '#0A3D7A',
+    },
+    errorText: {
+        fontSize: 16,
+        color: '#D62828',
+        fontWeight: 'bold',
+        textAlign: 'center',
+    },
+    emptyText: {
+        fontSize: 15,
+        color: '#666',
+    },
+    header: {
+        marginBottom: 16,
+    },
+    doctorName: {
+        fontSize: 24,
+        fontWeight: 'bold',
+        color: '#004080',
+        marginBottom: 10,
+    },
+    selectBox: {
+        backgroundColor: '#FFFFFF',
+        borderRadius: 16,
+        padding: 12,
+        shadowColor: '#000',
+        shadowOpacity: 0.08,
+        shadowRadius: 4,
+        elevation: 3,
+    },
+    card: {
+        backgroundColor: '#FFFFFF',
+        borderRadius: 20,
+        padding: 16,
+        marginBottom: 16,
+        shadowColor: '#000',
+        shadowOpacity: 0.08,
+        shadowRadius: 4,
+        elevation: 3,
+    },
+    alertCard: {
+        backgroundColor: '#FFF7D6',
+        borderRadius: 20,
+        padding: 16,
+        marginBottom: 16,
+        shadowColor: '#000',
+        shadowOpacity: 0.08,
+        shadowRadius: 4,
+        elevation: 3,
+    },
+    cardTitle: {
+        fontSize: 20,
+        fontWeight: 'bold',
+        color: '#004080',
+        marginBottom: 12,
+    },
+    centerBox: {
+        alignItems: 'center',
+        marginBottom: 14,
+
+    },
+    percentText: {
+        fontSize: 38,
+        fontWeight: 'bold',
+    },
+    successText: {
+        fontSize: 15,
+        fontWeight: '600',
+        marginTop: 4,
+    },
+    rowBetween: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        gap: 10,
+        flexWrap: 'wrap',
+    },
+    goodText: {
+        fontSize: 15,
+        fontWeight: '600',
+        color: '#3eed47',
+    },
+    badText: {
+        fontSize: 15,
+        fontWeight: '600',
+        color: '#fc1919',
+        paddingBottom: 5,
+    },
+    chartBox: {
+        minHeight: 160,
+        flexDirection: 'row',
+        alignItems: 'flex-end',
+        justifyContent: 'space-around',
+        marginTop: 10,
+        marginBottom: 12,
+        backgroundColor: '#F4F6F8',
+        borderRadius: 16,
+        padding: 12,
+    },
+    barWrapper: {
+        alignItems: 'center',
+        justifyContent: 'flex-end',
+        gap: 6,
+    },
+    bar: {
+        width: 22,
+        borderRadius: 8,
+    },
+    barLabel: {
+        fontSize: 11,
+        color: '#555',
+    },
+    alertText: {
+        fontSize: 15,
+        color: '#7A5A00',
+        marginBottom: 8,
+        fontWeight: '600',
+    },
+    historyItem: {
+        marginBottom: 10,
+        paddingBottom: 10,
+        borderBottomWidth: 1,
+        borderBottomColor: '#EFEFEF',
+    },
+    historyText: {
+        fontSize: 15,
+        fontWeight: '600',
+    },
+    historyOk: {
+        color: '#3eed47',
+    },
+    historyWarning: {
+        color: '#f5fc19',
+    },
+    historyError: {
+        color: '#fc1919',
+    },
+    infoText: {
+        fontSize: 16,
+        color: '#333',
+        marginBottom: 8,
+        fontWeight: '500',
+    },
+    primaryButton: {
+        backgroundColor: '#004080',
+        paddingVertical: 18,
+        borderRadius: 999,
+        alignItems: 'center',
+        marginTop: 4,
+        marginBottom: 20,
+    },
+    primaryButtonText: {
+        color: '#FFFFFF',
+        fontSize: 18,
+        fontWeight: 'bold',
+    },
+
+    selectedLabel: {
+        fontSize: 16,
+        color: "#555",
+        marginBottom: 8,
+        fontWeight: "bold",
+    },
+
+    selectedPatientButton: {
+        backgroundColor: "#004080",
+        paddingVertical: 10,
+        paddingHorizontal: 22,
+        borderRadius: 999,
+        alignSelf: "flex-start",
+    },
+
+    selectedPatientButtonText: {
+        color: "#FFFFFF",
+        fontSize: 18,
+        fontWeight: "bold",
+    },
+
+    modalOverlay: {
+        flex: 1,
+        backgroundColor: "rgba(0,0,0,0.35)",
+        justifyContent: "center",
+        paddingHorizontal: 24,
+    },
+
+    modalContent: {
+        backgroundColor: "#FFFFFF",
+        borderRadius: 24,
+        padding: 20,
+    },
+
+    modalTitle: {
+        fontSize: 22,
+        fontWeight: "bold",
+        color: "#004080",
+        marginBottom: 16,
+    },
+
+    patientOption: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+        backgroundColor: "#F4F6F8",
+        borderRadius: 16,
+        paddingVertical: 14,
+        paddingHorizontal: 14,
+        marginBottom: 10,
+    },
+
+    patientOptionActive: {
+        borderWidth: 1,
+        borderColor: "#004080",
+        backgroundColor: "#E8EEF7",
+    },
+
+    patientOptionText: {
+        fontSize: 18,
+        color: "#333",
+        fontWeight: "600",
+    },
+
+    patientOptionTextActive: {
+        color: "#004080",
+        fontWeight: "bold",
+    },
+
+    checkText: {
+        fontSize: 20,
+        color: "#004080",
+        fontWeight: "bold",
+    },
+});

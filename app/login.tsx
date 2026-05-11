@@ -19,13 +19,31 @@ export default function LoginScreen() {
   const [password, setPassword] = useState("");
   const [mostrarSenha, setMostrarSenha] = useState(false);
 
-  const handleLogin = () => {
+  const handleLogin = async async () => {
     if (!email || !password) {
       Alert.alert("Atenção", "Por favor, preencha todos os campos.");
       return;
     }
 
-    router.replace("/tabs/TelaIdoso");
+    try {
+      const usuario = await UserService.login(email, password);
+      if (usuario) {
+        await AsyncStorage.setItem("@usuario_logado", JSON.stringify(usuario));
+
+        if (usuario.tipo === "CUIDADOR") {
+          router.replace("/TelaCuidador");
+        } else if (usuario.tipo === "MEDICO") {
+          router.replace("/TelaMedico");
+        } else {
+          router.replace("/tabs/TelaIdoso");
+        }
+      } else {
+        Alert.alert("Erro", "E-mail ou senha incorretos.");
+      }
+    } catch (e) {
+      Alert.alert("Erro", "Falha na autenticação.");
+      console.error(e);
+    }
   };
 
   return (
