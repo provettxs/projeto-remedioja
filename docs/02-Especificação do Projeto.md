@@ -2,6 +2,8 @@
 
 Esta seção detalha a estrutura técnica e funcional do **RemédioJá**, um assistente móvel desenvolvido em React Native para otimizar a adesão de medicamentos de idosos, em conformidade com a **ODS 3 (Saúde e Bem-Estar)**. A definição do problema parte da dificuldade de autogerenciamento de polifarmácia na terceira idade e da ansiedade de cuidadores, propondo como solução uma interface intuitiva com monitoramento remoto e alertas persistentes. Para fundamentar esta especificação, utilizamos o mapeamento de **Personas** e a técnica de **Histórias de Usuários** para garantir que o desenvolvimento seja centrado no usuário, além de elencar **Requisitos Funcionais (RF), Não Funcionais (RNF)** e as **Restrições** que orientam o uso de **SQLite, JSONServer** e APIs externas. Toda a organização do backlog e a priorização das entregas seguem a metodologia ágil **Scrum**, assegurando a rastreabilidade entre as necessidades dos stakeholders e a implementação técnica da equipe.
 
+<sub><em>Referências: REACT NATIVE; SCRUM GUIDE (2020); SQLITE; JSON SERVER.</em></sub>
+
 ## Personas
 
 **1. Dona Marlene (Usuária Final)**
@@ -72,6 +74,8 @@ Esta seção detalha a estrutura técnica e funcional do **RemédioJá**, um ass
 
 - **Dor:** Pacientes que relatam que "estão tomando tudo certo", mas os exames clínicos mostram que a terapia não está surtindo efeito por falta de adesão.
 
+<sub><em>Referência: CANVA (criação das imagens).</em></sub>
+
 ## Histórias de Usuários
 
 Com base na análise das personas foram identificadas as seguintes histórias de usuários:
@@ -86,6 +90,8 @@ Com base na análise das personas foram identificadas as seguintes histórias de
 |Mariana (Cuidadora Familiar)       | Consultar farmácias próximas e preços via API externa                 | Eu possa repor o estoque de medicamentos de forma rápida e econômica |
 |Desenvolvedor  | Persistir os dados de agendamento localmente via SQLite           | O aplicativo funcione mesmo se o idoso estiver sem internet momentaneamente               |
 
+<sub><em>Referência: SCRUM GUIDE (2020).</em></sub>
+
 ## Modelagem do Processo de Negócio 
 
 ### Análise da Situação Atual
@@ -95,6 +101,8 @@ Atualmente, o controle de medicação para idosos no Brasil baseia-se majoritari
 ### Descrição Geral da Proposta
 
 O **RemédioJá** propõe a digitalização e automação desse fluxo. A solução foca na interface entre o cuidador/idoso e a gestão de horários, utilizando notificações em tempo real e persistência de dados híbrida (SQLite para uso offline e NoSQL para sincronização em nuvem). Os limites do projeto englobam o cadastro do remédio até a confirmação da ingestão, permitindo que as oportunidades de melhoria se concentrem na precisão dos horários, visibilidade remota para o médico e redução do erro humano através de uma interface de alta legibilidade.
+
+<sub><em>Referências: SQLITE; EXPO NOTIFICATIONS; JSON SERVER.</em></sub>
 
 ### Processo 1 – Cadastro e Agendamento de Medicamentos
 
@@ -127,12 +135,13 @@ Apresente aqui os principais indicadores de desempenho e algumas metas para o pr
 Usar o seguinte modelo: 
 
 ![Indicadores de Desempenho](img/02-indic-desemp.png)
+
 Obs.: todas as informações para gerar os indicadores devem estar no diagrama de classe a ser apresentado a posteriori. 
 
 ## Requisitos
 
 ### 1.Requisitos Funcionais (RF) 
- 
+
 | ID    | Descrição do Requisito                                                                                                            | Prioridade|
 |-------|-----------------------------------------------------------------------------------------------------------------------------------|-----------|
 | RF-01 | - Cadastro Simplificado do Idoso: Registo apenas com Nome, Telefone (validação por SMS) e foto de perfil.                         | Alta      |
@@ -152,6 +161,8 @@ Obs.: todas as informações para gerar os indicadores devem estar no diagrama d
 | RF-15 | - Relatório de Adesão (PDF): Documento mensal com a percentagem de doses tomadas corretamente para fins médicos.                  | Baixa     |
 | RF-16 | - Permitir que o usuario faça login na sua conta com email e senha.                                                               | Baixa     |
 
+<sub><em>Referências: OCR.SPACE API; EXPO NOTIFICATIONS; EXPO LOCATION; EXPO LOCAL AUTHENTICATION; BCRYPT.JS.</em></sub>
+
 ### 2. Requisitos Não Funcionais (RNF)
     
 | ID    | Descrição do Requisito                                                                                                             | Prioridade|
@@ -165,7 +176,7 @@ Obs.: todas as informações para gerar os indicadores devem estar no diagrama d
 | RNF07 |- Todas as ações críticas (ex.: alteração de medicação, envio de SOS) devem registrar logs seguros para fins de auditoria.          | Alta      |
 | RNF08 |- A taxa de falha de disparo de alarmes deve ser inferior a 0,1%                                                                    | Alta      |
   
- ### 3. Restrições do Projeto (RE)
+### 3. Restrições do Projeto (RE)
 
 | ID    | Descrição do Requisito                                                                                                                   | Prioridade|
 |-------|------------------------------------------------------------------------------------------------------------------------------------------|-----------|
@@ -174,6 +185,8 @@ Obs.: todas as informações para gerar os indicadores devem estar no diagrama d
 | RE03 |- Limitações de Sistema: Funcionalidades de "sobreposição de ecrã" para alarmes podem variar conforme a versão do Android/iOS.             | Alta      |
 | RE04 |- Termos de Responsabilidade: Aviso jurídico obrigatório de que o app é uma ferramenta de auxílio e não substitui a supervisão humana.     | Alta      |
 | RE05 |- Limite de Custos de IA: O uso do OCR (leitura de fotos) deve ser limitado no plano gratuito para garantir a saúde financeira do projeto. | Média     |
+
+<sub><em>Referências: REACT NATIVE; EXPO; SQLITE.</em></sub>     
      
 ## Diagrama de Casos de Uso
 
@@ -266,7 +279,7 @@ UC8 -.->|<<extend>>| UC11
 
 ```
 
-
+<sub><em>Referência: LUCIDCHART (ferramenta de diagramação).</em></sub>
 
 # Matriz de Rastreabilidade
 
@@ -274,20 +287,12 @@ A matriz de rastreabilidade é uma ferramenta usada para facilitar a visualizaç
 
 <img width="1698" height="648" alt="matriz" src="https://github.com/user-attachments/assets/465ae93f-0468-4a89-86e3-052a1b286d7a" />
 
-
-
-
-
-
 # Gerenciamento de Projeto
-
 
 <img width="1745" height="848" alt="gantt" src="https://github.com/user-attachments/assets/2acb2ad0-8db6-4654-bedb-8167771b9f42" />
 
-
-
+<sub><em>Referências: MICROSOFT PLANNER; GITHUB.</em></sub>
 
 ## Gestão de Orçamento
 
 <img width="435" height="158" alt="orcamento" src="https://github.com/user-attachments/assets/c5eb4259-d998-4efe-adbe-bb4340ac849b" />
-
