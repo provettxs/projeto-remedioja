@@ -88,6 +88,52 @@
 
 ---
 
+Aqui está a continuação dos registros, formatados exatamente no mesmo padrão para você apenas copiar e colar no seu arquivo do GitHub:
+
+---
+
+## CT09 – Acionamento do Botão SOS
+
+| Item | Informação |
+| --- | --- |
+| **Requisito Associado** | RF-13 – Botão SOS: Botão de pânico que liga para o cuidador e envia a localização GPS atualizada. |
+| **Descrição do Teste na Aplicação** | Na tela principal do Idoso, o usuário pressiona o botão "SOS". O sistema captura as coordenadas geográficas via `expo-location` e aciona o discador padrão do sistema operacional com o número de emergência do cuidador vinculado. |
+| **Critério de Êxito** | O discador é aberto com o número correto e a localização é processada sem travamentos na interface. |
+| **Registro de Evidência** |  |
+
+---
+
+## CT10 – Cadastro de Medicamento via IA (OCR)
+
+| Item | Informação |
+| --- | --- |
+| **Requisito Associado** | RF-05 – Escaneamento de Receita (IA/OCR): Extração automática do nome do remédio, dose e horários a partir de uma foto da receita. |
+| **Descrição do Teste na Aplicação** | Na tela "Novo Remédio", o usuário aciona a câmera, captura a imagem de uma receita médica impressa e aguarda o processamento. O sistema envia a imagem para a API de visão computacional e preenche os campos do formulário com os dados extraídos. |
+| **Critério de Êxito** | Os campos "Nome" e "Dosagem" são preenchidos automaticamente com base no texto lido na imagem. |
+| **Registro de Evidência** |  |
+
+---
+
+## CT11 – Confirmação de Ingestão e Persistência SQLite
+
+| Item | Informação |
+| --- | --- |
+| **Requisito Associado** | RF-10 – Confirmação de Ingestão: Botão proeminente para registrar que o medicamento foi tomado. <br> RNF-02 – Funcionamento Offline. |
+| **Descrição do Teste na Aplicação** | Na listagem da Tela Idoso, o usuário clica no botão de confirmação de uma dose pendente. Após a alteração visual, o aplicativo é encerrado e reaberto para validar se o estado da dose foi mantido no banco de dados local. |
+| **Critério de Êxito** | A dose é marcada como concluída e o dado persiste corretamente no banco SQLite após a reinicialização. |
+| **Registro de Evidência** |  |
+
+---
+
+## CT12 – Edição de Perfil e Persistência de Foto
+
+| Item | Informação |
+| --- | --- |
+| **Requisito Associado** | RF-01 – Cadastro/Edição de usuário com Nome, Telefone e Foto de Perfil. |
+| **Descrição do Teste na Aplicação** | O usuário acessa a tela "Editar Perfil", altera a foto através da galeria e atualiza o telefone. Após salvar, o usuário realiza o logout e um novo login para verificar se os dados e a imagem foram recuperados corretamente. |
+| **Critério de Êxito** | Os dados e o caminho da imagem de perfil são recuperados com sucesso do SQLite/AsyncStorage após nova autenticação. |
+| **Registro de Evidência** |  |
+
 ## Relatório de testes de software
 
 **Pontos fortes identificados**  
