@@ -8,14 +8,19 @@ import { PlanoService } from "../src/RemedioJa/database/plano_db";
 export default function TelaPlanos() {
     const router = useRouter();
 
-    // 1. Função que salva no banco e volta de tela
     const efetivarAssinatura = async (nomeDoPlano: string) => {
         try {
             const jsonValue = await AsyncStorage.getItem("@usuario_logado");
             const usuarioLogado = jsonValue != null ? JSON.parse(jsonValue) : null;
 
             if (usuarioLogado && usuarioLogado.id) {
+                // 1. Salva no Banco de Dados
                 await PlanoService.salvarPlano(usuarioLogado.id, nomeDoPlano);
+
+                // 2. ATUALIZA O CRACHÁ (AsyncStorage) para a tela de Configurações ver
+                const usuarioAtualizado = { ...usuarioLogado, plano: nomeDoPlano };
+                await AsyncStorage.setItem("@usuario_logado", JSON.stringify(usuarioAtualizado));
+
                 router.back();
             } else {
                 Alert.alert("Erro", "Usuário não identificado.");
@@ -26,21 +31,25 @@ export default function TelaPlanos() {
         }
     };
 
-    // 2. Função de cancelar no banco
     const efetivarCancelamento = async () => {
         try {
             const jsonValue = await AsyncStorage.getItem("@usuario_logado");
             const usuarioLogado = jsonValue != null ? JSON.parse(jsonValue) : null;
-            const idUsuario = usuarioLogado?.id || 1;
 
-            // CHAMADA REAL AO BANCO
-            await PlanoService.cancelarPlano(idUsuario);
+            if (usuarioLogado && usuarioLogado.id) {
+                // 1. Cancela no Banco
+                await PlanoService.cancelarPlano(usuarioLogado.id);
 
-            Alert.alert("Sucesso", "Assinatura cancelada com sucesso!", [
-                { text: "OK", onPress: () => router.back() }
-            ]);
+                // 2. ATUALIZA O CRACHÁ para "Gratuito"
+                const usuarioAtualizado = { ...usuarioLogado, plano: "Gratuito" };
+                await AsyncStorage.setItem("@usuario_logado", JSON.stringify(usuarioAtualizado));
+
+                Alert.alert("Sucesso", "Assinatura cancelada com sucesso!", [
+                    { text: "OK", onPress: () => router.back() }
+                ]);
+            }
         } catch (error) {
-            Alert.alert("Erro", "Não foi possível processar o cancelamento no banco.");
+            Alert.alert("Erro", "Não foi possível processar o cancelamento.");
         }
     };
 

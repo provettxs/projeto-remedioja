@@ -3,6 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as LocalAuthentication from "expo-local-authentication";
 import { Stack, useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
+import { getDatabase } from "../src/RemedioJa/database/database";
 import {
   Alert,
   Image,
@@ -192,6 +193,7 @@ export default function ConfiguracoesScreen() {
   const [perfilNome, setPerfilNome] = useState("Carregando...");
   const [perfilEmail, setPerfilEmail] = useState("");
   const [perfilFoto, setPerfilFoto] = useState<string | null>(null);
+  const [planoAtual, setPlanoAtual] = useState("Gratuito");
   const [idiomaAtual, setIdiomaAtual] = useState(i18n.language ?? "pt");
   const [toggles, setToggles] = useState({
     biometria: false,
@@ -200,6 +202,22 @@ export default function ConfiguracoesScreen() {
     alertaSOS: true,
   });
   const [modalAtivo, setModalAtivo] = useState<ModalTipo>(null);
+
+    const obterCoresDoPlano = (nomePlano: string) => {
+        switch (nomePlano) {
+            case "Base":
+                return { fundo: "#E8F4FD", texto: "#0081c9" }; 
+            case "Premium":
+                return { fundo: "#EAFBF1", texto: "#2EAD6B" }; 
+            case "Extra Premium":
+                return { fundo: "#FFF8E1", texto: "#FF9500" }; 
+            case "Gratuito":
+            default:
+                return { fundo: "#F0F2F5", texto: "#666666" }; 
+        }
+    };
+
+    const coresPlano = obterCoresDoPlano(planoAtual);
 
   // Carregar idioma salvo
   useEffect(() => {
@@ -215,19 +233,33 @@ export default function ConfiguracoesScreen() {
 
   const fs = (base: number) => base * escalaFonte;
 
-  const carregarPerfil = useCallback(async () => {
-    try {
-      const json = await AsyncStorage.getItem("@usuario_logado");
-      if (json) {
-        const u = JSON.parse(json);
-        setPerfilNome(u.nome ?? "Usuário");
-        setPerfilEmail(u.email ?? "");
-        setPerfilFoto(u.foto_perfil ?? null);
-      }
-    } catch (e) {
-      console.warn("Erro ao carregar perfil:", e);
-    }
-  }, []);
+    const carregarPerfil = useCallback(async () => {
+        try {
+            const json = await AsyncStorage.getItem("@usuario_logado");
+            if (json) {
+                const u = JSON.parse(json);
+                setPerfilNome(u.nome ?? "Usuário");
+                setPerfilEmail(u.email ?? "");
+                setPerfilFoto(u.foto_perfil ?? null);
+
+                // --- LENDO DO MESMO LUGAR QUE A TELA DO IDOSO LÊ ---
+                // Opção 1: Se o plano estiver salvo junto com o usuário logado
+                if (u.plano) {
+                    setPlanoAtual(u.plano);
+                } else {
+                    // Opção 2: Se o plano estiver salvo em uma chave separada no AsyncStorage
+                    const planoSalvo = await AsyncStorage.getItem("@plano_ativo"); // Veja se sua TelaPlanos usa essa chave!
+                    if (planoSalvo) {
+                        setPlanoAtual(planoSalvo);
+                    } else {
+                        setPlanoAtual("Gratuito");
+                    }
+                }
+            }
+        } catch (e) {
+            console.warn("Erro ao carregar perfil:", e);
+        }
+    }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -336,28 +368,20 @@ export default function ConfiguracoesScreen() {
     },
   ];
 
-  const planoItens: OpcaoItem[] = [
-    {
-      id: "assinatura",
-      icone: "star",
-      corIcone: "#F1C40F",
-      label: t("configuracoes.plano.meuPlano"),
-      sublabel: t("configuracoes.plano.gratuito"),
-      badge: t("configuracoes.plano.badgeGratis"),
-      corBadge: "#27AE60",
-      tipo: "nav",
-      onPress: () => router.push("/TelaPlanos"),
-    },
-    {
-      id: "pagamento",
-      icone: "card",
-      corIcone: "#F1C40F",
-      label: t("configuracoes.plano.pagamento"),
-      sublabel: t("configuracoes.plano.pagamentoSub"),
-      tipo: "nav",
-      onPress: () => Alert.alert(t("configuracoes.plano.pagamento"), t("configuracoes.alertas.pagamentoMsg")),
-    },
-  ];
+    const planoItens: OpcaoItem[] = [
+        {
+            id: "assinatura",
+            icone: "star",
+            corIcone: coresPlano.texto, // Puxa a cor dinâmica
+            label: t("configuracoes.plano.meuPlano"),
+            sublabel: planoAtual === "Gratuito" ? t("configuracoes.plano.gratuito") : `Plano ${planoAtual}`,
+            badge: planoAtual === "Gratuito" ? "GRÁTIS" : "VIP",
+            corBadge: coresPlano.texto, // Fundo da badge dinâmica
+            tipo: "nav",
+            onPress: () => router.push("/TelaPlanos"),
+        },
+        { id: "pagamento", icone: "card", corIcone: "#F1C40F", label: t("configuracoes.plano.pagamento"), sublabel: t("configuracoes.plano.pagamentoSub"), tipo: "nav", onPress: () => Alert.alert(t("configuracoes.plano.pagamento"), t("configuracoes.alertas.pagamentoMsg")) },
+    ];
 
   const notificacoesItens: OpcaoItem[] = [
     {
@@ -596,9 +620,11 @@ export default function ConfiguracoesScreen() {
             <Text style={[styles.perfilEmail, { color: cores.textoSub }]}>
               {perfilEmail}
             </Text>
-            <View style={[styles.planoBadge, { backgroundColor: "#FFF8E1" }]}>
-              <Ionicons name="star" size={12} color="#8A6500" />
-              <Text style={styles.planoTexto}>{t("configuracoes.plano.gratuito")}</Text>
+            <View style={[styles.planoBadge, { backgroundColor: coresPlano.fundo }]}>
+             <Ionicons name="star" size={12} color={coresPlano.texto} />
+             <Text style={[styles.planoTexto, { color: coresPlano.texto }]}>
+             {planoAtual === "Gratuito" ? t("configuracoes.plano.gratuito") : `Plano ${planoAtual}`}
+             </Text>
             </View>
           </View>
           <Ionicons name="chevron-forward" size={18} color={cores.textoMuted} />

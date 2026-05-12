@@ -43,27 +43,6 @@ const BateriaStatus = ({
   );
 };
 
-const PlanoBadge = ({ nomePlano }: { nomePlano: string }) => {
-  const getCor = () => {
-    switch (nomePlano) {
-      case "Base":
-        return "#0081c9";
-      case "Premium":
-        return "#2EAD6B";
-      case "Extra Premium":
-        return "#FF9500";
-      default:
-        return "#666";
-    }
-  };
-  return (
-    <View style={[styles.badgePlano, { borderColor: getCor() }]}>
-      <Text style={[styles.textoBadgePlano, { color: getCor() }]}>
-        {nomePlano.toUpperCase()}
-      </Text>
-    </View>
-  );
-};
 
 const TelaIdoso = () => {
   const router = useRouter();
@@ -75,20 +54,8 @@ const TelaIdoso = () => {
   const [nivelBateria, setNivelBateria] = useState<number>(0);
   const [estaCarregando, setEstaCarregando] = useState(false);
   const [remedios, setRemedios] = useState<any[]>([]);
-  const [planoAtivo, setPlanoAtivo] = useState("Gratuito");
   const [perfilFoto, setPerfilFoto] = useState<string | null>(null);
 
-  const carregarPlano = async () => {
-    try {
-      const jsonValue = await AsyncStorage.getItem("@usuario_logado");
-      const usuarioLogado = jsonValue != null ? JSON.parse(jsonValue) : null;
-      const idParaBuscar = usuarioLogado?.id || 1;
-      const planoDoBanco = await PlanoService.buscarPlano(idParaBuscar);
-      setPlanoAtivo(planoDoBanco || "Gratuito");
-    } catch (e) {
-      setPlanoAtivo("Gratuito");
-    }
-  };
 
   // --- BUSCA DE DADOS NO BANCO ---
   const carregarDados = useCallback(async () => {
@@ -124,7 +91,6 @@ const TelaIdoso = () => {
   useFocusEffect(
     useCallback(() => {
       carregarDados();
-      carregarPlano();
     }, [carregarDados]),
   );
 
@@ -318,14 +284,6 @@ const TelaIdoso = () => {
 
           <View style={styles.statusContainer}>
             <BateriaStatus nivel={nivelBateria} carregando={estaCarregando} />
-
-            <TouchableOpacity
-              onPress={() => router.push("../TelaPlanos")}
-              style={styles.btnPlanoContainer}
-            >
-              <PlanoBadge nomePlano={planoAtivo || "Gratuito"} />
-              <Ionicons name="chevron-forward" size={14} color="#666" />
-            </TouchableOpacity>
           </View>
         </View>
 
