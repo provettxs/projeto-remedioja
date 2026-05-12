@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { default as React, default as React } from "react";
+import { default as React } from "react";
 import {
   FlatList,
   StyleSheet,

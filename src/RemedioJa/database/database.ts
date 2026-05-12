@@ -31,7 +31,7 @@ export async function getDatabase(): Promise<any> {
     criado_em   TEXT    NOT NULL DEFAULT (datetime('now'))
   )`
     );
-  `);
+  
 
   await db.execAsync(
     `CREATE TABLE IF NOT EXISTS idoso (

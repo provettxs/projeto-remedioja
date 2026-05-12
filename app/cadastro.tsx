@@ -12,6 +12,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  SafeAreaView
 } from "react-native";
 import { UserService } from "../src/RemedioJa/database/databaseService";
 
@@ -67,7 +68,7 @@ export default function RegisterScreen() {
     const buttonTextColor = tipo === "IDOSO" ? "#000" : "#FFF";
 
   return (
-    <SafeAreaProvider style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <Stack.Screen options={{ title: "Criar Conta", headerShown: true }} />
 
       <KeyboardAvoidingView

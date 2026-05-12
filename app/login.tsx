@@ -1,6 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { UserService } from "../src/RemedioJa/database/databaseService";
 import {
   Alert,
   KeyboardAvoidingView,
@@ -19,7 +21,7 @@ export default function LoginScreen() {
   const [password, setPassword] = useState("");
   const [mostrarSenha, setMostrarSenha] = useState(false);
 
-  const handleLogin = async async () => {
+  const handleLogin =  async () => {
     if (!email || !password) {
       Alert.alert("Atenção", "Por favor, preencha todos os campos.");
       return;
