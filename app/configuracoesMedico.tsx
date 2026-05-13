@@ -17,7 +17,6 @@ import {
     TouchableOpacity,
     View,
 } from "react-native";
-// Adicionado o useSafeAreaInsets aqui
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import BarraNavegacaoMedico from '../src/RemedioJa/components/BarraNavegacaoMedico';
@@ -176,7 +175,6 @@ export default function ConfiguracoesScreen() {
     const router = useRouter();
     const { i18n, t } = useTranslation();
     const usuarioId = useUsuarioId();
-    // Chamamos o hook para descobrir o tamanho do "notch" da câmera do celular
     const insets = useSafeAreaInsets();
 
     const {
@@ -503,7 +501,7 @@ export default function ConfiguracoesScreen() {
     );
 
     return (
-        // MUDEI AQUI PARA <View> E ADICIONEI O paddingTop PARA SALVAR O HEADER DO IPHONE
+        
         <View style={[styles.container, { backgroundColor: cores.fundo, paddingTop: insets.top }]}>
             <Stack.Screen options={{ headerShown: false }} />
 
@@ -623,7 +621,7 @@ export default function ConfiguracoesScreen() {
                 <View style={{ height: 20 }} />
             </ScrollView>
 
-            {/* MODAL FAQ (Aqui mantemos o SafeAreaView para que os modais respeitem a margem toda) */}
+            {/* MODAL FAQ */}
             <Modal
                 visible={modalAtivo === "faq"}
                 animationType="slide"

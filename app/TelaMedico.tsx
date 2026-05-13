@@ -1,6 +1,6 @@
 ﻿import React, { useEffect, useState, useRef } from 'react';
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View, Modal, Alert } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View, Modal, Alert, Image } from 'react-native';
 import { buscarDashboardMedico, buscarPacientesDoCuidador, DashboardMedico, } from '../src/RemedioJa/services/medicoDashboardService';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
@@ -18,7 +18,7 @@ export default function TelaMedico() {
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState('');
     const [modalPacientesVisivel, setModalPacientesVisivel] = useState(false);
-
+    const [perfilFoto, setPerfilFoto] = useState<string | null>(null);
 
     useEffect(() => {
         const carregarUsuarioLogado = async () => {
@@ -28,6 +28,8 @@ export default function TelaMedico() {
 
                 if (usuarioLogado && usuarioLogado.id) {
                     setCuidadorId(usuarioLogado.id);
+                    
+                    setPerfilFoto(usuarioLogado.foto_perfil || usuarioLogado.foto || null);
                 } else {
                     setErro("Usuário não identificado.");
                     setCarregando(false);
@@ -218,9 +220,26 @@ export default function TelaMedico() {
     return (
         <View style={styles.container}>
             <ScrollView ref={scrollViewRef} style={styles.scrollArea} contentContainerStyle={styles.content}>
-                {/* HEADER */}
+                {/* HEADER COM FOTO DE PERFIL */}
                 <View style={styles.header}>
-                    <Text style={styles.doctorName}>👨‍⚕️ {nomeMedico}</Text>
+                    <View style={styles.perfilContainer}>
+                        <View style={styles.bordaAvatar}>
+                            <Image
+                                style={styles.avatarImage}
+                                source={
+                                    perfilFoto
+                                        ? { uri: perfilFoto }
+                                        
+                                        : require("../assets/Image/Iron.jpg")
+                                }
+                                onError={() => setPerfilFoto(null)}
+                            />
+                        </View>
+                        <View style={styles.textosPerfil}>
+                            <Text style={styles.doctorName} numberOfLines={1}>{nomeMedico}</Text>
+                            <Text style={styles.subtextoPerfil}>Visão Geral do Paciente</Text>
+                        </View>
+                    </View>
 
                     <View style={styles.selectBox}>
                         <Text style={styles.selectedLabel}>Paciente selecionado:</Text>
@@ -438,7 +457,7 @@ const styles = StyleSheet.create({
     },
     content: {
         padding: 16,
-        paddingBottom: 32, 
+        paddingBottom: 32,
     },
     loadingContainer: {
         flex: 1,
@@ -465,11 +484,41 @@ const styles = StyleSheet.create({
     header: {
         marginBottom: 16,
     },
+    perfilContainer: {
+        flexDirection: "row",
+        alignItems: "center",
+        width: "100%",
+        marginBottom: 20, 
+    },
+    bordaAvatar: {
+        width: 65,
+        height: 65,
+        borderRadius: 32.5,
+        borderWidth: 3,
+        borderColor: "#0081c9",
+        justifyContent: "center",
+        alignItems: "center",
+        marginRight: 15,
+    },
+    avatarImage: {
+        width: 55,
+        height: 55,
+        borderRadius: 27.5
+    },
+    textosPerfil: {
+        flex: 1,
+        justifyContent: "center",
+    },
     doctorName: {
-        fontSize: 24,
+        fontSize: 22, 
         fontWeight: 'bold',
         color: '#004080',
-        marginBottom: 10,
+        marginBottom: 4,
+    },
+    subtextoPerfil: {
+        color: "#666",
+        fontSize: 15,
+        fontWeight: '500'
     },
     selectBox: {
         backgroundColor: '#FFFFFF',
@@ -509,7 +558,6 @@ const styles = StyleSheet.create({
     centerBox: {
         alignItems: 'center',
         marginBottom: 14,
-
     },
     percentText: {
         fontSize: 38,

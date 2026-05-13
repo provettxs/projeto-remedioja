@@ -18,7 +18,6 @@ import {
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import BarraNavegacao from "../../src/RemedioJa/components/BarraNavegacao";
 import { MedicamentoService } from "../../src/RemedioJa/database/medicamento_db";
-import { PlanoService } from "../../src/RemedioJa/database/plano_db";
 
 // --- COMPONENTE DE STATUS DE BATERIA ---
 const BateriaStatus = ({
