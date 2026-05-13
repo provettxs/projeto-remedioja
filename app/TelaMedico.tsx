@@ -1,12 +1,15 @@
-﻿import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState, useRef } from 'react';
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View, Modal, Alert } from 'react-native';
 import { buscarDashboardMedico, buscarPacientesDoCuidador, DashboardMedico, } from '../src/RemedioJa/services/medicoDashboardService';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { seedParaMeuUsuario } from "../src/RemedioJa/services/seedDatabase";
+import BarraNavegacaoMedico from '../src/RemedioJa/components/BarraNavegacaoMedico';
 
 export default function TelaMedico() {
+
+    const scrollViewRef = useRef<ScrollView>(null);
 
     const [cuidadorId, setCuidadorId] = useState<number | null>(null);
     const [pacientes, setPacientes] = useState<{ id: number; nome: string }[]>([]);
@@ -107,7 +110,7 @@ export default function TelaMedico() {
     }
 
     async function carregarPacientes() {
-        if (!cuidadorId) return; // Segurança extra
+        if (!cuidadorId) return;
 
         try {
             setCarregando(true);
@@ -120,7 +123,6 @@ export default function TelaMedico() {
                 setIdosoSelecionadoId((atual) => atual ?? lista[0].id);
             } else {
                 setDados(null);
-                // Em vez de tratar como erro fatal, deixamos um aviso amigável
                 setErro('Você ainda não tem pacientes vinculados à sua conta.');
             }
         } catch (e: any) {
@@ -148,7 +150,7 @@ export default function TelaMedico() {
 
     useEffect(() => {
         carregarPacientes();
-    }, [cuidadorId]); // <-- AJUSTE: Depende do cuidadorId para carregar na hora certa
+    }, [cuidadorId]);
 
     useEffect(() => {
         if (idosoSelecionadoId) {
@@ -170,16 +172,15 @@ export default function TelaMedico() {
             <View style={styles.loadingContainer}>
                 <Text style={styles.errorText}>{erro}</Text>
 
-                {/* BOTÃO DE GERAR DADOS AGORA APARECE AQUI NA TELA VAZIA */}
                 <TouchableOpacity
                     style={{ backgroundColor: '#f39c12', padding: 15, borderRadius: 10, marginTop: 30, paddingHorizontal: 20 }}
                     onPress={async () => {
                         if (cuidadorId) {
-                            setCarregando(true); // Mostra a rodinha enquanto gera os dados
+                            setCarregando(true);
                             try {
                                 await seedParaMeuUsuario(cuidadorId);
                                 Alert.alert("Sucesso", "Dados de teste criados para sua conta!");
-                                await carregarPacientes(); // Recarrega os dados imediatamente
+                                await carregarPacientes();
                             } catch (e: any) {
                                 Alert.alert("Erro Técnico", "Detalhe: " + e.message);
                                 setCarregando(false);
@@ -215,207 +216,214 @@ export default function TelaMedico() {
     } = dados;
 
     return (
-        <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-            {/* HEADER */}
-            <View style={styles.header}>
-                <Text style={styles.doctorName}>👨‍⚕️ {nomeMedico}</Text>
+        <View style={styles.container}>
+            <ScrollView ref={scrollViewRef} style={styles.scrollArea} contentContainerStyle={styles.content}>
+                {/* HEADER */}
+                <View style={styles.header}>
+                    <Text style={styles.doctorName}>👨‍⚕️ {nomeMedico}</Text>
 
-                <View style={styles.selectBox}>
-                    <Text style={styles.selectedLabel}>Paciente selecionado:</Text>
+                    <View style={styles.selectBox}>
+                        <Text style={styles.selectedLabel}>Paciente selecionado:</Text>
 
-                    <TouchableOpacity
-                        style={styles.selectedPatientButton}
-                        onPress={abrirListaPacientes}
-                        activeOpacity={0.8}
-                    >
-                        <Text style={styles.selectedPatientButtonText}>
-                            {paciente.nome} ▼
-                        </Text>
-                    </TouchableOpacity>
-                </View>
-            </View>
-
-            <Modal
-                visible={modalPacientesVisivel}
-                transparent
-                animationType="fade"
-                onRequestClose={fecharListaPacientes}
-            >
-                <TouchableOpacity
-                    style={styles.modalOverlay}
-                    activeOpacity={1}
-                    onPress={fecharListaPacientes}
-                >
-                    <View style={styles.modalContent}>
-                        <Text style={styles.modalTitle}>Selecionar paciente</Text>
-
-                        {pacientes.map((p) => {
-                            const selecionado = p.id === idosoSelecionadoId;
-
-                            return (
-                                <TouchableOpacity
-                                    key={p.id}
-                                    style={[
-                                        styles.patientOption,
-                                        selecionado && styles.patientOptionActive,
-                                    ]}
-                                    onPress={() => selecionarPaciente(p.id)}
-                                >
-                                    <Text
-                                        style={[
-                                            styles.patientOptionText,
-                                            selecionado && styles.patientOptionTextActive,
-                                        ]}
-                                    >
-                                        {p.nome}
-                                    </Text>
-
-                                    {selecionado && <Text style={styles.checkText}>✓</Text>}
-                                </TouchableOpacity>
-                            );
-                        })}
+                        <TouchableOpacity
+                            style={styles.selectedPatientButton}
+                            onPress={abrirListaPacientes}
+                            activeOpacity={0.8}
+                        >
+                            <Text style={styles.selectedPatientButtonText}>
+                                {paciente.nome} ▼
+                            </Text>
+                        </TouchableOpacity>
                     </View>
-                </TouchableOpacity>
-            </Modal>
-
-            {/* CARD RESUMO */}
-            <View style={styles.card}>
-                <Text style={styles.cardTitle}>📊 Adesão do tratamento</Text>
-
-                <View style={styles.centerBox}>
-                    <Text
-                        style={[
-                            styles.percentText,
-                            {
-                                color:
-                                    adesao.percentual >= 80
-                                        ? '#3eed47'
-                                        : adesao.percentual >= 50
-                                            ? '#FEDF00'
-                                            : '#fc1919',
-                            },
-                        ]}>
-                        {adesao.percentual}%
-                    </Text>
-
-                    <Text
-                        style={[
-                            styles.successText,
-                            {
-                                color:
-                                    adesao.percentual >= 80
-                                        ? '#3eed47'
-                                        : adesao.percentual >= 50
-                                            ? '#FEDF00'
-                                            : '#fc1919',
-                            },
-                        ]}>
-                        {adesao.percentual >= 80
-                            ? '✅ Bom acompanhamento'
-                            : adesao.percentual >= 50
-                                ? '⚠️ Atenção ao acompanhamento'
-                                : '🚨 Baixa adesão'}
-                    </Text>
                 </View>
 
-                <View style={styles.rowBetween}>
-                    <Text style={styles.goodText}>
-                        🟢 {adesao.diasCorretos} dias corretos
-                    </Text>
-                    <Text style={styles.badText}>
-                        🔴 {adesao.diasFalha} dias com falha
-                    </Text>
+                <Modal
+                    visible={modalPacientesVisivel}
+                    transparent
+                    animationType="fade"
+                    onRequestClose={fecharListaPacientes}
+                >
+                    <TouchableOpacity
+                        style={styles.modalOverlay}
+                        activeOpacity={1}
+                        onPress={fecharListaPacientes}
+                    >
+                        <View style={styles.modalContent}>
+                            <Text style={styles.modalTitle}>Selecionar paciente</Text>
+
+                            {pacientes.map((p) => {
+                                const selecionado = p.id === idosoSelecionadoId;
+
+                                return (
+                                    <TouchableOpacity
+                                        key={p.id}
+                                        style={[
+                                            styles.patientOption,
+                                            selecionado && styles.patientOptionActive,
+                                        ]}
+                                        onPress={() => selecionarPaciente(p.id)}
+                                    >
+                                        <Text
+                                            style={[
+                                                styles.patientOptionText,
+                                                selecionado && styles.patientOptionTextActive,
+                                            ]}
+                                        >
+                                            {p.nome}
+                                        </Text>
+
+                                        {selecionado && <Text style={styles.checkText}>✓</Text>}
+                                    </TouchableOpacity>
+                                );
+                            })}
+                        </View>
+                    </TouchableOpacity>
+                </Modal>
+
+                {/* CARD RESUMO */}
+                <View style={styles.card}>
+                    <Text style={styles.cardTitle}>📊 Adesão do tratamento</Text>
+
+                    <View style={styles.centerBox}>
+                        <Text
+                            style={[
+                                styles.percentText,
+                                {
+                                    color:
+                                        adesao.percentual >= 80
+                                            ? '#3eed47'
+                                            : adesao.percentual >= 50
+                                                ? '#FEDF00'
+                                                : '#fc1919',
+                                },
+                            ]}>
+                            {adesao.percentual}%
+                        </Text>
+
+                        <Text
+                            style={[
+                                styles.successText,
+                                {
+                                    color:
+                                        adesao.percentual >= 80
+                                            ? '#3eed47'
+                                            : adesao.percentual >= 50
+                                                ? '#FEDF00'
+                                                : '#fc1919',
+                                },
+                            ]}>
+                            {adesao.percentual >= 80
+                                ? '✅ Bom acompanhamento'
+                                : adesao.percentual >= 50
+                                    ? '⚠️ Atenção ao acompanhamento'
+                                    : '🚨 Baixa adesão'}
+                        </Text>
+                    </View>
+
+                    <View style={styles.rowBetween}>
+                        <Text style={styles.goodText}>
+                            🟢 {adesao.diasCorretos} dias corretos
+                        </Text>
+                        <Text style={styles.badText}>
+                            🔴 {adesao.diasFalha} dias com falha
+                        </Text>
+                    </View>
                 </View>
-            </View>
 
-            {/* CARD EVOLUÇÃO */}
-            <View style={styles.card}>
-                <Text style={styles.cardTitle}>📈 Evolução (7 dias)</Text>
+                {/* CARD EVOLUÇÃO */}
+                <View style={styles.card}>
+                    <Text style={styles.cardTitle}>📈 Evolução (7 dias)</Text>
 
-                <View style={styles.chartBox}>
-                    {evolucao.length > 0 ? (
-                        evolucao.map((item, index) => (
-                            <View key={index} style={styles.barWrapper}>
-                                <View
+                    <View style={styles.chartBox}>
+                        {evolucao.length > 0 ? (
+                            evolucao.map((item, index) => (
+                                <View key={index} style={styles.barWrapper}>
+                                    <View
+                                        style={[
+                                            styles.bar,
+                                            {
+                                                height: Math.max(12, item.percentual),
+                                                backgroundColor:
+                                                    item.percentual >= 80
+                                                        ? '#3eed47'
+                                                        : item.percentual >= 50
+                                                            ? '#FEDF00'
+                                                            : '#fc1919',
+                                            },
+                                        ]}
+                                    />
+                                    <Text style={styles.barLabel}>{item.dia}</Text>
+                                </View>
+                            ))
+                        ) : (
+                            <Text style={styles.emptyText}>Sem dados de evolução.</Text>
+                        )}
+                    </View>
+                </View>
+
+                {/* ALERTAS */}
+                <View style={styles.alertCard}>
+                    <Text style={styles.cardTitle}>🚨 Alertas recentes</Text>
+
+                    {alertas.length > 0 ? (
+                        alertas.map((alerta, index) => (
+                            <Text key={index} style={styles.alertText}>
+                                ⚠️ {alerta}
+                            </Text>
+                        ))
+                    ) : (
+                        <Text style={styles.emptyText}>Nenhum alerta recente.</Text>
+                    )}
+                </View>
+
+                {/* HISTÓRICO */}
+                <View style={styles.card}>
+                    <Text style={styles.cardTitle}>🕒 Histórico recente</Text>
+
+                    {historico.length > 0 ? (
+                        historico.map((item) => (
+                            <View key={item.id} style={styles.historyItem}>
+                                <Text
                                     style={[
-                                        styles.bar,
-                                        {
-                                            height: Math.max(12, item.percentual),
-                                            backgroundColor:
-                                                item.percentual >= 80
-                                                    ? '#3eed47'
-                                                    : item.percentual >= 50
-                                                        ? '#FEDF00'
-                                                        : '#fc1919',
-                                        },
-                                    ]}
-                                />
-                                <Text style={styles.barLabel}>{item.dia}</Text>
+                                        styles.historyText,
+                                        item.status === 'ok' && styles.historyOk,
+                                        item.status === 'alerta' && styles.historyWarning,
+                                        item.status === 'erro' && styles.historyError,
+                                    ]}>
+                                    {item.status === 'ok' && '✔️ '}
+                                    {item.status === 'alerta' && '⚠️ '}
+                                    {item.status === 'erro' && '🚨 '}
+                                    {item.texto}
+                                </Text>
                             </View>
                         ))
                     ) : (
-                        <Text style={styles.emptyText}>Sem dados de evolução.</Text>
+                        <Text style={styles.emptyText}>Sem histórico recente.</Text>
                     )}
                 </View>
-            </View>
 
-            {/* ALERTAS */}
-            <View style={styles.alertCard}>
-                <Text style={styles.cardTitle}>🚨 Alertas recentes</Text>
+                {/* SOS */}
+                <View style={styles.card}>
+                    <Text style={styles.cardTitle}>🚑 Frequência de SOS</Text>
+                    <Text style={styles.infoText}>
+                        Últimos 7 dias: {frequenciaSOS.ultimos7Dias} eventos
+                    </Text>
+                    <Text style={styles.infoText}>
+                        Últimos 30 dias: {frequenciaSOS.ultimos30Dias} eventos
+                    </Text>
+                </View>
 
-                {alertas.length > 0 ? (
-                    alertas.map((alerta, index) => (
-                        <Text key={index} style={styles.alertText}>
-                            ⚠️ {alerta}
-                        </Text>
-                    ))
-                ) : (
-                    <Text style={styles.emptyText}>Nenhum alerta recente.</Text>
-                )}
-            </View>
+                <TouchableOpacity style={styles.primaryButton} onPress={gerarPDF}>
+                    <Text style={styles.primaryButtonText}>📄 GERAR RELATÓRIO PDF</Text>
+                </TouchableOpacity>
+            </ScrollView>
 
-            {/* HISTÓRICO */}
-            <View style={styles.card}>
-                <Text style={styles.cardTitle}>🕒 Histórico recente</Text>
-
-                {historico.length > 0 ? (
-                    historico.map((item) => (
-                        <View key={item.id} style={styles.historyItem}>
-                            <Text
-                                style={[
-                                    styles.historyText,
-                                    item.status === 'ok' && styles.historyOk,
-                                    item.status === 'alerta' && styles.historyWarning,
-                                    item.status === 'erro' && styles.historyError,
-                                ]}>
-                                {item.status === 'ok' && '✔️ '}
-                                {item.status === 'alerta' && '⚠️ '}
-                                {item.status === 'erro' && '🚨 '}
-                                {item.texto}
-                            </Text>
-                        </View>
-                    ))
-                ) : (
-                    <Text style={styles.emptyText}>Sem histórico recente.</Text>
-                )}
-            </View>
-
-            {/* SOS */}
-            <View style={styles.card}>
-                <Text style={styles.cardTitle}>🚑 Frequência de SOS</Text>
-                <Text style={styles.infoText}>
-                    Últimos 7 dias: {frequenciaSOS.ultimos7Dias} eventos
-                </Text>
-                <Text style={styles.infoText}>
-                    Últimos 30 dias: {frequenciaSOS.ultimos30Dias} eventos
-                </Text>
-            </View>
-
-            <TouchableOpacity style={styles.primaryButton} onPress={gerarPDF}>
-                <Text style={styles.primaryButtonText}>📄 GERAR RELATÓRIO PDF</Text>
-            </TouchableOpacity>
-
-        </ScrollView>
+            <BarraNavegacaoMedico
+                onInicioPress={() => {
+                    scrollViewRef.current?.scrollTo({ y: 0, animated: true });
+                }}
+            />
+        </View>
     );
 }
 
@@ -424,11 +432,13 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: '#dadde0',
         paddingTop: 40,
-        paddingBottom: 5,
+    },
+    scrollArea: {
+        flex: 1,
     },
     content: {
         padding: 16,
-        paddingBottom: 32,
+        paddingBottom: 32, 
     },
     loadingContainer: {
         flex: 1,
