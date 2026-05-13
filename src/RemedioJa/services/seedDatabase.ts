@@ -24,7 +24,7 @@ export async function seedParaMeuUsuario(meuIdReal: number) {
 
             await db.runAsync(`INSERT OR IGNORE INTO cuidador (id, tipo_cuidador) VALUES (?, 'PROFISSIONAL')`, [meuIdReal]);
 
-            // 3. Vínculos com o seu ID (INSERT OR IGNORE evita erros se você apertar 2 vezes)
+            // 3. Vínculos com o seu ID 
             await db.runAsync(`INSERT OR IGNORE INTO vinculo_cuidador (idoso_id, cuidador_id, status) VALUES (?, ?, 'ATIVO')`, [991, meuIdReal]);
             await db.runAsync(`INSERT OR IGNORE INTO vinculo_cuidador (idoso_id, cuidador_id, status) VALUES (?, ?, 'ATIVO')`, [992, meuIdReal]);
             await db.runAsync(`INSERT OR IGNORE INTO vinculo_cuidador (idoso_id, cuidador_id, status) VALUES (?, ?, 'ATIVO')`, [993, meuIdReal]);
@@ -54,6 +54,6 @@ export async function seedParaMeuUsuario(meuIdReal: number) {
         console.log("✅ Seed finalizado com sucesso!");
     } catch (error) {
         console.error("❌ Erro fatal no seed:", error);
-        throw error; // Joga o erro para a tela ver
+        throw error; 
     }
 }

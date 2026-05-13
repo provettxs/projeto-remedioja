@@ -114,9 +114,9 @@ export async function buscarDashboardMedico(
         throw new Error("Paciente não encontrado.");
     }
 
-    // =========================================
+    
     // ADESÃO DOS ÚLTIMOS 30 DIAS
-    // =========================================
+   
     const resumoAdesao = await db.getFirstAsync(
         `
     SELECT
@@ -167,9 +167,9 @@ export async function buscarDashboardMedico(
     const diasCorretos = dias.filter((d) => Number(d.falhas) === 0 && Number(d.tomados) > 0).length;
     const diasFalha = dias.filter((d) => Number(d.falhas) > 0).length;
 
-    // =========================================
+    
     // EVOLUÇÃO DOS ÚLTIMOS 7 DIAS
-    // =========================================
+    
     const evolucaoRaw = await db.getAllAsync(
         `
     SELECT
@@ -199,9 +199,9 @@ export async function buscarDashboardMedico(
                 : 0,
     }));
 
-    // =========================================
+    
     // ALERTAS RECENTES
-    // =========================================
+    
     const notificacoes = await db.getAllAsync(
         `
     SELECT id, tipo, mensagem, criado_em
@@ -230,9 +230,9 @@ export async function buscarDashboardMedico(
         ...sosRecentes.map((s) => `Evento SOS registrado em ${formatarDataHoraBR(s.data_hora)}`),
     ].slice(0, 5);
 
-    // =========================================
+    
     // HISTÓRICO RECENTE
-    // =========================================
+    
     const historicoRaw = await db.getAllAsync(
         `
     SELECT
@@ -270,9 +270,9 @@ export async function buscarDashboardMedico(
         };
     });
 
-    // =========================================
+    
     // FREQUÊNCIA DE SOS
-    // =========================================
+    
     const sos7 = await db.getFirstAsync(
         `
     SELECT COUNT(*) AS total

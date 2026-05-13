@@ -241,19 +241,9 @@ export default function ConfiguracoesScreen() {
                 setPerfilNome(u.nome ?? "Usuário");
                 setPerfilEmail(u.email ?? "");
                 setPerfilFoto(u.foto_perfil ?? null);
-
-                // --- LENDO DO MESMO LUGAR QUE A TELA DO IDOSO LÊ ---
-                // Opção 1: Se o plano estiver salvo junto com o usuário logado
+                
                 if (u.plano) {
-                    setPlanoAtual(u.plano);
-                } else {
-                    // Opção 2: Se o plano estiver salvo em uma chave separada no AsyncStorage
-                    const planoSalvo = await AsyncStorage.getItem("@plano_ativo"); // Veja se sua TelaPlanos usa essa chave!
-                    if (planoSalvo) {
-                        setPlanoAtual(planoSalvo);
-                    } else {
-                        setPlanoAtual("Gratuito");
-                    }
+                    setPlanoAtual(u.plano);              
                 }
             }
         } catch (e) {
@@ -372,11 +362,11 @@ export default function ConfiguracoesScreen() {
         {
             id: "assinatura",
             icone: "star",
-            corIcone: coresPlano.texto, // Puxa a cor dinâmica
+            corIcone: coresPlano.texto, 
             label: t("configuracoes.plano.meuPlano"),
             sublabel: planoAtual === "Gratuito" ? t("configuracoes.plano.gratuito") : `Plano ${planoAtual}`,
             badge: planoAtual === "Gratuito" ? "GRÁTIS" : "VIP",
-            corBadge: coresPlano.texto, // Fundo da badge dinâmica
+            corBadge: coresPlano.texto, 
             tipo: "nav",
             onPress: () => router.push("/TelaPlanos"),
         },

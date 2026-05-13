@@ -14,10 +14,10 @@ export default function TelaPlanos() {
             const usuarioLogado = jsonValue != null ? JSON.parse(jsonValue) : null;
 
             if (usuarioLogado && usuarioLogado.id) {
-                // 1. Salva no Banco de Dados
+                
                 await PlanoService.salvarPlano(usuarioLogado.id, nomeDoPlano);
 
-                // 2. ATUALIZA O CRACHÁ (AsyncStorage) para a tela de Configurações ver
+                
                 const usuarioAtualizado = { ...usuarioLogado, plano: nomeDoPlano };
                 await AsyncStorage.setItem("@usuario_logado", JSON.stringify(usuarioAtualizado));
 
@@ -37,10 +37,9 @@ export default function TelaPlanos() {
             const usuarioLogado = jsonValue != null ? JSON.parse(jsonValue) : null;
 
             if (usuarioLogado && usuarioLogado.id) {
-                // 1. Cancela no Banco
+                
                 await PlanoService.cancelarPlano(usuarioLogado.id);
-
-                // 2. ATUALIZA O CRACHÁ para "Gratuito"
+              
                 const usuarioAtualizado = { ...usuarioLogado, plano: "Gratuito" };
                 await AsyncStorage.setItem("@usuario_logado", JSON.stringify(usuarioAtualizado));
 
@@ -53,7 +52,7 @@ export default function TelaPlanos() {
         }
     };
 
-    // 3. Função Inteligente disparada ao clicar nos botões
+    
     const selecionarPlano = (nomeDoPlano: string) => {
         if (nomeDoPlano === "Gratuito") {
             Alert.alert(
