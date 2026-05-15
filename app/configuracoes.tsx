@@ -3,7 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as LocalAuthentication from "expo-local-authentication";
 import { Stack, useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
-import { getDatabase } from "../src/RemedioJa/database/database";
+import { useTranslation } from "react-i18next";
 import {
   Alert,
   Image,
@@ -18,7 +18,6 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useTranslation } from "react-i18next";
 import BarraNavegacao from "../src/RemedioJa/components/BarraNavegacao";
 import { TamanhoFonte, useTema } from "../src/RemedioJa/contexts/TemaContext";
 import { useUsuarioId } from "../src/RemedioJa/hooks/useUsuarioId";
@@ -184,11 +183,31 @@ export default function ConfiguracoesScreen() {
     setTamanhoFonte,
   } = useTema();
 
-  const OPCOES_FONTE: { label: string; valor: TamanhoFonte; exemplo: number }[] = [
-    { label: t("configuracoes.preferencias.fontes.pequeno"), valor: "pequeno", exemplo: 13 },
-    { label: t("configuracoes.preferencias.fontes.normal"), valor: "normal", exemplo: 15 },
-    { label: t("configuracoes.preferencias.fontes.grande"), valor: "grande", exemplo: 18 },
-    { label: t("configuracoes.preferencias.fontes.muitoGrande"), valor: "muito_grande", exemplo: 22 },
+  const OPCOES_FONTE: {
+    label: string;
+    valor: TamanhoFonte;
+    exemplo: number;
+  }[] = [
+    {
+      label: t("configuracoes.preferencias.fontes.pequeno"),
+      valor: "pequeno",
+      exemplo: 13,
+    },
+    {
+      label: t("configuracoes.preferencias.fontes.normal"),
+      valor: "normal",
+      exemplo: 15,
+    },
+    {
+      label: t("configuracoes.preferencias.fontes.grande"),
+      valor: "grande",
+      exemplo: 18,
+    },
+    {
+      label: t("configuracoes.preferencias.fontes.muitoGrande"),
+      valor: "muito_grande",
+      exemplo: 22,
+    },
   ];
   const [perfilNome, setPerfilNome] = useState("Carregando...");
   const [perfilEmail, setPerfilEmail] = useState("");
@@ -203,21 +222,21 @@ export default function ConfiguracoesScreen() {
   });
   const [modalAtivo, setModalAtivo] = useState<ModalTipo>(null);
 
-    const obterCoresDoPlano = (nomePlano: string) => {
-        switch (nomePlano) {
-            case "Base":
-                return { fundo: "#E8F4FD", texto: "#0081c9" }; 
-            case "Premium":
-                return { fundo: "#EAFBF1", texto: "#2EAD6B" }; 
-            case "Extra Premium":
-                return { fundo: "#FFF8E1", texto: "#FF9500" }; 
-            case "Gratuito":
-            default:
-                return { fundo: "#F0F2F5", texto: "#666666" }; 
-        }
-    };
+  const obterCoresDoPlano = (nomePlano: string) => {
+    switch (nomePlano) {
+      case "Base":
+        return { fundo: "#E8F4FD", texto: "#0081c9" };
+      case "Premium":
+        return { fundo: "#EAFBF1", texto: "#2EAD6B" };
+      case "Extra Premium":
+        return { fundo: "#FFF8E1", texto: "#FF9500" };
+      case "Gratuito":
+      default:
+        return { fundo: "#F0F2F5", texto: "#666666" };
+    }
+  };
 
-    const coresPlano = obterCoresDoPlano(planoAtual);
+  const coresPlano = obterCoresDoPlano(planoAtual);
 
   // Carregar idioma salvo
   useEffect(() => {
@@ -227,29 +246,29 @@ export default function ConfiguracoesScreen() {
         setIdiomaAtual(lang);
       }
     });
-  // i18n é estável — referência não muda entre renders
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // i18n é estável — referência não muda entre renders
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fs = (base: number) => base * escalaFonte;
 
-    const carregarPerfil = useCallback(async () => {
-        try {
-            const json = await AsyncStorage.getItem("@usuario_logado");
-            if (json) {
-                const u = JSON.parse(json);
-                setPerfilNome(u.nome ?? "Usuário");
-                setPerfilEmail(u.email ?? "");
-                setPerfilFoto(u.foto_perfil ?? null);
-                
-                if (u.plano) {
-                    setPlanoAtual(u.plano);              
-                }
-            }
-        } catch (e) {
-            console.warn("Erro ao carregar perfil:", e);
+  const carregarPerfil = useCallback(async () => {
+    try {
+      const json = await AsyncStorage.getItem("@sessao_ativa");
+      if (json) {
+        const u = JSON.parse(json);
+        setPerfilNome(u.nome ?? "Usuário");
+        setPerfilEmail(u.email ?? "");
+        setPerfilFoto(u.foto_perfil ?? null);
+
+        if (u.plano) {
+          setPlanoAtual(u.plano);
         }
-    }, []);
+      }
+    } catch (e) {
+      console.warn("Erro ao carregar perfil:", e);
+    }
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -281,7 +300,12 @@ export default function ConfiguracoesScreen() {
         });
         if (!resultado.success) return;
       }
-      if ((key === "alertaDose" || key === "alertaEstoque" || key === "alertaSOS") && val) {
+      if (
+        (key === "alertaDose" ||
+          key === "alertaEstoque" ||
+          key === "alertaSOS") &&
+        val
+      ) {
         const concedida = await solicitarPermissaoNotificacao();
         if (!concedida) {
           Alert.alert(
@@ -297,7 +321,8 @@ export default function ConfiguracoesScreen() {
         if (
           (key === "alertaDose" || key === "alertaEstoque") &&
           Platform.OS !== "web" &&
-          usuarioId && usuarioId > 0
+          usuarioId &&
+          usuarioId > 0
         ) {
           sincronizarAlertas(usuarioId).catch(() => {});
         }
@@ -351,27 +376,44 @@ export default function ConfiguracoesScreen() {
       icone: "finger-print",
       corIcone: "#8E44AD",
       label: t("configuracoes.seguranca.biometria"),
-      sublabel: toggles.biometria ? t("configuracoes.seguranca.biometriaAtiva") : t("configuracoes.seguranca.biometriaInativa"),
+      sublabel: toggles.biometria
+        ? t("configuracoes.seguranca.biometriaAtiva")
+        : t("configuracoes.seguranca.biometriaInativa"),
       tipo: "toggle",
       valor: toggles.biometria,
       onToggle: setToggle("biometria"),
     },
   ];
 
-    const planoItens: OpcaoItem[] = [
-        {
-            id: "assinatura",
-            icone: "star",
-            corIcone: coresPlano.texto, 
-            label: t("configuracoes.plano.meuPlano"),
-            sublabel: planoAtual === "Gratuito" ? t("configuracoes.plano.gratuito") : `Plano ${planoAtual}`,
-            badge: planoAtual === "Gratuito" ? "GRÁTIS" : "VIP",
-            corBadge: coresPlano.texto, 
-            tipo: "nav",
-            onPress: () => router.push("/TelaPlanos"),
-        },
-        { id: "pagamento", icone: "card", corIcone: "#F1C40F", label: t("configuracoes.plano.pagamento"), sublabel: t("configuracoes.plano.pagamentoSub"), tipo: "nav", onPress: () => Alert.alert(t("configuracoes.plano.pagamento"), t("configuracoes.alertas.pagamentoMsg")) },
-    ];
+  const planoItens: OpcaoItem[] = [
+    {
+      id: "assinatura",
+      icone: "star",
+      corIcone: coresPlano.texto,
+      label: t("configuracoes.plano.meuPlano"),
+      sublabel:
+        planoAtual === "Gratuito"
+          ? t("configuracoes.plano.gratuito")
+          : `Plano ${planoAtual}`,
+      badge: planoAtual === "Gratuito" ? "GRÁTIS" : "VIP",
+      corBadge: coresPlano.texto,
+      tipo: "nav",
+      onPress: () => router.push("/TelaPlanos"),
+    },
+    {
+      id: "pagamento",
+      icone: "card",
+      corIcone: "#F1C40F",
+      label: t("configuracoes.plano.pagamento"),
+      sublabel: t("configuracoes.plano.pagamentoSub"),
+      tipo: "nav",
+      onPress: () =>
+        Alert.alert(
+          t("configuracoes.plano.pagamento"),
+          t("configuracoes.alertas.pagamentoMsg"),
+        ),
+    },
+  ];
 
   const notificacoesItens: OpcaoItem[] = [
     {
@@ -420,40 +462,46 @@ export default function ConfiguracoesScreen() {
             : "Português (Brasil)",
       tipo: "nav",
       onPress: () =>
-        Alert.alert(t("configuracoes.preferencias.idioma"), t("configuracoes.preferencias.idiomaDialogo"), [
-          {
-            text: "Português (Brasil)",
-            onPress: () => {
-              i18n.changeLanguage("pt");
-              setIdiomaAtual("pt");
-              AsyncStorage.setItem(IDIOMA_KEY, "pt");
+        Alert.alert(
+          t("configuracoes.preferencias.idioma"),
+          t("configuracoes.preferencias.idiomaDialogo"),
+          [
+            {
+              text: "Português (Brasil)",
+              onPress: () => {
+                i18n.changeLanguage("pt");
+                setIdiomaAtual("pt");
+                AsyncStorage.setItem(IDIOMA_KEY, "pt");
+              },
             },
-          },
-          {
-            text: "English",
-            onPress: () => {
-              i18n.changeLanguage("en");
-              setIdiomaAtual("en");
-              AsyncStorage.setItem(IDIOMA_KEY, "en");
+            {
+              text: "English",
+              onPress: () => {
+                i18n.changeLanguage("en");
+                setIdiomaAtual("en");
+                AsyncStorage.setItem(IDIOMA_KEY, "en");
+              },
             },
-          },
-          {
-            text: "Español",
-            onPress: () => {
-              i18n.changeLanguage("es");
-              setIdiomaAtual("es");
-              AsyncStorage.setItem(IDIOMA_KEY, "es");
+            {
+              text: "Español",
+              onPress: () => {
+                i18n.changeLanguage("es");
+                setIdiomaAtual("es");
+                AsyncStorage.setItem(IDIOMA_KEY, "es");
+              },
             },
-          },
-          { text: t("configuracoes.alertas.cancelar"), style: "cancel" },
-        ]),
+            { text: t("configuracoes.alertas.cancelar"), style: "cancel" },
+          ],
+        ),
     },
     {
       id: "modoEscuro",
       icone: "moon",
       corIcone: "#16A085",
       label: t("configuracoes.preferencias.modoEscuro"),
-      sublabel: escuro ? t("configuracoes.preferencias.modoEscuroAtivo") : t("configuracoes.preferencias.modoEscuroInativo"),
+      sublabel: escuro
+        ? t("configuracoes.preferencias.modoEscuroAtivo")
+        : t("configuracoes.preferencias.modoEscuroInativo"),
       tipo: "toggle",
       valor: escuro,
       onToggle: () => alternarTema(),
@@ -464,7 +512,8 @@ export default function ConfiguracoesScreen() {
       corIcone: "#16A085",
       label: t("configuracoes.preferencias.fonte"),
       sublabel:
-        OPCOES_FONTE.find((o) => o.valor === tamanhoFonte)?.label ?? t("configuracoes.preferencias.fontes.normal"),
+        OPCOES_FONTE.find((o) => o.valor === tamanhoFonte)?.label ??
+        t("configuracoes.preferencias.fontes.normal"),
       tipo: "nav",
       onPress: () => setModalAtivo("fonte"),
     },
@@ -514,17 +563,21 @@ export default function ConfiguracoesScreen() {
   ];
 
   const handleLogout = () => {
-    Alert.alert(t("configuracoes.alertas.sairTitulo"), t("configuracoes.alertas.sairMsg"), [
-      { text: t("configuracoes.alertas.cancelar"), style: "cancel" },
-      {
-        text: t("configuracoes.alertas.sair"),
-        style: "destructive",
-        onPress: async () => {
-          await AsyncStorage.removeItem("@sessao_ativa");
-          router.replace("./login");
+    Alert.alert(
+      t("configuracoes.alertas.sairTitulo"),
+      t("configuracoes.alertas.sairMsg"),
+      [
+        { text: t("configuracoes.alertas.cancelar"), style: "cancel" },
+        {
+          text: t("configuracoes.alertas.sair"),
+          style: "destructive",
+          onPress: async () => {
+            await AsyncStorage.removeItem("@sessao_ativa");
+            router.replace("./login");
+          },
         },
-      },
-    ]);
+      ],
+    );
   };
 
   const renderSecao = (itens: OpcaoItem[]) => (
@@ -610,11 +663,15 @@ export default function ConfiguracoesScreen() {
             <Text style={[styles.perfilEmail, { color: cores.textoSub }]}>
               {perfilEmail}
             </Text>
-            <View style={[styles.planoBadge, { backgroundColor: coresPlano.fundo }]}>
-             <Ionicons name="star" size={12} color={coresPlano.texto} />
-             <Text style={[styles.planoTexto, { color: coresPlano.texto }]}>
-             {planoAtual === "Gratuito" ? t("configuracoes.plano.gratuito") : `Plano ${planoAtual}`}
-             </Text>
+            <View
+              style={[styles.planoBadge, { backgroundColor: coresPlano.fundo }]}
+            >
+              <Ionicons name="star" size={12} color={coresPlano.texto} />
+              <Text style={[styles.planoTexto, { color: coresPlano.texto }]}>
+                {planoAtual === "Gratuito"
+                  ? t("configuracoes.plano.gratuito")
+                  : `Plano ${planoAtual}`}
+              </Text>
             </View>
           </View>
           <Ionicons name="chevron-forward" size={18} color={cores.textoMuted} />
@@ -623,7 +680,10 @@ export default function ConfiguracoesScreen() {
         <SecaoTitulo titulo={t("configuracoes.secoes.conta")} cores={cores} />
         {renderSecao(contaItens)}
 
-        <SecaoTitulo titulo={t("configuracoes.secoes.vinculos")} cores={cores} />
+        <SecaoTitulo
+          titulo={t("configuracoes.secoes.vinculos")}
+          cores={cores}
+        />
         {renderSecao([
           {
             id: "vincular",
@@ -636,16 +696,25 @@ export default function ConfiguracoesScreen() {
           },
         ])}
 
-        <SecaoTitulo titulo={t("configuracoes.secoes.seguranca")} cores={cores} />
+        <SecaoTitulo
+          titulo={t("configuracoes.secoes.seguranca")}
+          cores={cores}
+        />
         {renderSecao(segurancaItens)}
 
         <SecaoTitulo titulo={t("configuracoes.secoes.plano")} cores={cores} />
         {renderSecao(planoItens)}
 
-        <SecaoTitulo titulo={t("configuracoes.secoes.notificacoes")} cores={cores} />
+        <SecaoTitulo
+          titulo={t("configuracoes.secoes.notificacoes")}
+          cores={cores}
+        />
         {renderSecao(notificacoesItens)}
 
-        <SecaoTitulo titulo={t("configuracoes.secoes.preferencias")} cores={cores} />
+        <SecaoTitulo
+          titulo={t("configuracoes.secoes.preferencias")}
+          cores={cores}
+        />
         {renderSecao(preferenciasItens)}
 
         <SecaoTitulo titulo={t("configuracoes.secoes.suporte")} cores={cores} />

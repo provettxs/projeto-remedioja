@@ -1,13 +1,10 @@
 {
   "compilerOptions": {
     "ignoreDeprecations": "6.0",
+    "forceConsistentCasingInFileNames": true,
     "target": "ESNext",
     "module": "ESNext",
-    "lib": ["DOM", "ESNext"],
-    "jsx": "react-native",
-    "noEmit": true,
     "strict": true,
-    "module": "esnext",
     "paths": {
       "@/*": ["./*"],
       "@database/*": ["../src/RemedioJa/database/*"],

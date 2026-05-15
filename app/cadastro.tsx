@@ -11,9 +11,9 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  View,
-  SafeAreaView
+  View
 } from "react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { UserService } from "../src/RemedioJa/database/databaseService";
 
 export default function RegisterScreen() {
@@ -32,43 +32,43 @@ export default function RegisterScreen() {
   const [mostrarConfirma, setMostrarConfirma] = useState(false);
   const [modalTipoVisivel, setModalTipoVisivel] = useState(false);
 
-    const tipoLabels: Record<string, string> = {
-        IDOSO: "Idoso",
-        CUIDADOR: "Cuidador",
-        MEDICO: "Medico",
-    };
+  const tipoLabels: Record<string, string> = {
+    IDOSO: "Idoso",
+    CUIDADOR: "Cuidador",
+    MEDICO: "Medico",
+  };
 
-    const handleCadastro = async () => {
-        if (!nome || !email || !telefone || !senha || !tipo) {
-            setErro("Preencha todos os campos obrigatórios.");
-            return;
-        }
-        if (senha !== confirmaSenha) {
-            setErro("As senhas não coincidem.");
-            return;
-        }
+  const handleCadastro = async () => {
+    if (!nome || !email || !telefone || !senha || !tipo) {
+      setErro("Preencha todos os campos obrigatórios.");
+      return;
+    }
+    if (senha !== confirmaSenha) {
+      setErro("As senhas não coincidem.");
+      return;
+    }
 
-        try {
-            setErro("");
-            await UserService.create(nome, email, senha, telefone, tipo);
-            Alert.alert("Sucesso", "Conta criada com sucesso!", [
-                { text: "Ir para Login", onPress: () => router.replace("/login") },
-            ]);
-        } catch (e: any) {
-            if (e.message && e.message.includes("UNIQUE constraint")) {
-                setErro("Este e-mail já está cadastrado.");
-            } else {
-                setErro("Erro ao criar conta. Tente novamente.");
-            }
-            console.error(e);
-        }
-    };
+    try {
+      setErro("");
+      await UserService.create(nome, email, senha, telefone, tipo);
+      Alert.alert("Sucesso", "Conta criada com sucesso!", [
+        { text: "Ir para Login", onPress: () => router.replace("/login") },
+      ]);
+    } catch (e: any) {
+      if (e.message && e.message.includes("UNIQUE constraint")) {
+        setErro("Este e-mail já está cadastrado.");
+      } else {
+        setErro("Erro ao criar conta. Tente novamente.");
+      }
+      console.error(e);
+    }
+  };
 
-    const buttonBackgroundColor = tipo === "IDOSO" ? "#3eed47" : "#004080";
-    const buttonTextColor = tipo === "IDOSO" ? "#000" : "#FFF";
+  const buttonBackgroundColor = tipo === "IDOSO" ? "#3eed47" : "#004080";
+  const buttonTextColor = tipo === "IDOSO" ? "#000" : "#FFF";
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaProvider style={styles.container}>
       <Stack.Screen options={{ title: "Criar Conta", headerShown: true }} />
 
       <KeyboardAvoidingView
@@ -225,83 +225,83 @@ export default function RegisterScreen() {
             </TouchableOpacity>
           </View>
 
-                    <TouchableOpacity
-                        onPress={() => router.push("/login")}
-                        style={styles.loginLink}
-                    >
-                        <Text style={styles.footerText}>
-                            Já possui uma conta?{" "}
-                            <Text style={styles.footerLink}>Faça Login.</Text>
-                        </Text>
-                    </TouchableOpacity>
-                </ScrollView>
-            </KeyboardAvoidingView>
+          <TouchableOpacity
+            onPress={() => router.push("/login")}
+            style={styles.loginLink}
+          >
+            <Text style={styles.footerText}>
+              Já possui uma conta?{" "}
+              <Text style={styles.footerLink}>Faça Login.</Text>
+            </Text>
+          </TouchableOpacity>
+        </ScrollView>
+      </KeyboardAvoidingView>
 
-            <Modal
-                visible={modalTipoVisivel}
-                transparent
-                animationType="fade"
-                onRequestClose={() => setModalTipoVisivel(false)}
+      <Modal
+        visible={modalTipoVisivel}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setModalTipoVisivel(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalCard}>
+            <Text style={styles.modalTitle}>Selecione o tipo de usuário</Text>
+            <TouchableOpacity
+              style={[
+                styles.modalOption,
+                tipo === "IDOSO" && styles.modalOptionAtiva,
+              ]}
+              onPress={() => {
+                setTipo("IDOSO");
+                setModalTipoVisivel(false);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Idoso"
             >
-                <View style={styles.modalOverlay}>
-                    <View style={styles.modalCard}>
-                        <Text style={styles.modalTitle}>Selecione o tipo de usuário</Text>
-                        <TouchableOpacity
-                            style={[
-                                styles.modalOption,
-                                tipo === "IDOSO" && styles.modalOptionAtiva,
-                            ]}
-                            onPress={() => {
-                                setTipo("IDOSO");
-                                setModalTipoVisivel(false);
-                            }}
-                            accessibilityRole="button"
-                            accessibilityLabel="Idoso"
-                        >
-                            <Ionicons name="person" size={24} color="#004080" />
-                            <Text style={styles.modalOptionText}>Idoso</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                            style={[
-                                styles.modalOption,
-                                tipo === "CUIDADOR" && styles.modalOptionAtiva,
-                            ]}
-                            onPress={() => {
-                                setTipo("CUIDADOR");
-                                setModalTipoVisivel(false);
-                            }}
-                            accessibilityRole="button"
-                            accessibilityLabel="Cuidador"
-                        >
-                            <Ionicons name="medical" size={24} color="#004080" />
-                            <Text style={styles.modalOptionText}>Cuidador</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                            style={[
-                                styles.modalOption,
-                                tipo === "MEDICO" && styles.modalOptionAtiva,
-                            ]}
-                            onPress={() => {
-                                setTipo("MEDICO");
-                                setModalTipoVisivel(false);
-                            }}
-                            accessibilityRole="button"
-                            accessibilityLabel="Medico"
-                        >
-                            <Ionicons name="medkit" size={24} color="#004080" />
-                            <Text style={styles.modalOptionText}>Médico</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                            style={styles.modalCancelar}
-                            onPress={() => setModalTipoVisivel(false)}
-                        >
-                            <Text style={styles.modalCancelarText}>Cancelar</Text>
-                        </TouchableOpacity>
-                    </View>
-                </View>
-            </Modal>
-        </SafeAreaView>
-    );
+              <Ionicons name="person" size={24} color="#004080" />
+              <Text style={styles.modalOptionText}>Idoso</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.modalOption,
+                tipo === "CUIDADOR" && styles.modalOptionAtiva,
+              ]}
+              onPress={() => {
+                setTipo("CUIDADOR");
+                setModalTipoVisivel(false);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Cuidador"
+            >
+              <Ionicons name="medical" size={24} color="#004080" />
+              <Text style={styles.modalOptionText}>Cuidador</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.modalOption,
+                tipo === "MEDICO" && styles.modalOptionAtiva,
+              ]}
+              onPress={() => {
+                setTipo("MEDICO");
+                setModalTipoVisivel(false);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Medico"
+            >
+              <Ionicons name="medkit" size={24} color="#004080" />
+              <Text style={styles.modalOptionText}>Médico</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.modalCancelar}
+              onPress={() => setModalTipoVisivel(false)}
+            >
+              <Text style={styles.modalCancelarText}>Cancelar</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+    </SafeAreaProvider>
+  );
 }
 
 const styles = StyleSheet.create({

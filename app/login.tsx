@@ -1,8 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { UserService } from "../src/RemedioJa/database/databaseService";
 import {
   Alert,
   KeyboardAvoidingView,
@@ -14,6 +13,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { UserService } from "../src/RemedioJa/database/databaseService";
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -21,7 +21,7 @@ export default function LoginScreen() {
   const [password, setPassword] = useState("");
   const [mostrarSenha, setMostrarSenha] = useState(false);
 
-  const handleLogin =  async () => {
+  const handleLogin = async () => {
     if (!email || !password) {
       Alert.alert("Atenção", "Por favor, preencha todos os campos.");
       return;
@@ -30,12 +30,12 @@ export default function LoginScreen() {
     try {
       const usuario = await UserService.login(email, password);
       if (usuario) {
-        await AsyncStorage.setItem("@usuario_logado", JSON.stringify(usuario));
+        await AsyncStorage.setItem("@sessao_ativa", JSON.stringify(usuario));
 
         if (usuario.tipo === "CUIDADOR") {
           router.replace("/TelaCuidador");
         } else if (usuario.tipo === "MEDICO") {
-          router.replace("/TelaMedico");
+          router.replace("/medico");
         } else {
           router.replace("/tabs/TelaIdoso");
         }
@@ -122,7 +122,7 @@ export default function LoginScreen() {
         </View>
 
         <TouchableOpacity
-          onPress={() => router.push("/tabs/cadastro")}
+          onPress={() => router.push("/cadastro")}
           style={styles.cadastroLink}
         >
           <Text style={styles.footerText}>

@@ -1,10 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Battery from "expo-battery";
-import * as FileSystem from "expo-file-system/legacy";
+import * as FileSystem from "expo-file-system";
 import { useFocusEffect, useRouter } from "expo-router";
 import * as Sharing from "expo-sharing";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Alert,
   Image,
@@ -42,7 +42,6 @@ const BateriaStatus = ({
   );
 };
 
-
 const TelaIdoso = () => {
   const router = useRouter();
   const hoje = useMemo(() => new Date(), []);
@@ -54,13 +53,13 @@ const TelaIdoso = () => {
   const [estaCarregando, setEstaCarregando] = useState(false);
   const [remedios, setRemedios] = useState<any[]>([]);
   const [perfilFoto, setPerfilFoto] = useState<string | null>(null);
-
+  const [nomePlano, setNomePlano] = useState<string>("Gratuito");
 
   // --- BUSCA DE DADOS NO BANCO ---
   const carregarDados = useCallback(async () => {
     try {
       // 1. Busca os dados da sessão salvos no login
-      const jsonValue = await AsyncStorage.getItem("@usuario_logado");
+      const jsonValue = await AsyncStorage.getItem("@sessao_ativa");
 
       if (jsonValue !== null) {
         const usuarioLogado = JSON.parse(jsonValue);
@@ -71,6 +70,7 @@ const TelaIdoso = () => {
           setPerfilFoto(
             usuarioLogado.foto_perfil || usuarioLogado.foto || null,
           );
+          setNomePlano(usuarioLogado.plano || "Gratuito");
 
           // 3. Busca a lista de remédios usando o ID real do usuário
           const dados = await MedicamentoService.getByIdoso(usuarioLogado.id);
@@ -186,7 +186,7 @@ const TelaIdoso = () => {
   const exportarBanco = async () => {
     try {
       const baseDir = (FileSystem as any).documentDirectory;
-      const dbUri = `${baseDir}SQLite/remedioja_v5.db`;
+      const dbUri = `${baseDir}SQLite/remedioja_v6.db`;
 
       console.log("DEBUG - PROCURANDO EM:", dbUri);
 
@@ -270,20 +270,38 @@ const TelaIdoso = () => {
                 onError={() => setPerfilFoto(null)}
               />
             </View>
+
             <View style={styles.textosPerfil}>
               <View style={{ flexDirection: "row", alignItems: "center" }}>
                 <Text style={styles.textoNome} numberOfLines={1}>
                   {nomeIdoso}
                 </Text>
-                <Ionicons name="chevron-down" size={18} color="#0081c9" />
               </View>
-              <Text style={styles.subtextoPerfil}>Plano de hoje</Text>
             </View>
           </View>
 
           <View style={styles.statusContainer}>
             <BateriaStatus nivel={nivelBateria} carregando={estaCarregando} />
           </View>
+
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={() => {
+              router.push({ pathname: "../TelaPlanos" });
+            }} // Substitua 'TelaPlanos' pelo nome exato da sua rota
+            style={[
+              styles.badgePlano,
+              {
+                borderColor: "#28A745",
+                alignSelf: "flex-start",
+                marginTop: 8,
+              },
+            ]}
+          >
+            <Text style={[styles.textoBadgePlano, { color: "#28A745" }]}>
+              {nomePlano.toUpperCase()}
+            </Text>
+          </TouchableOpacity>
         </View>
 
         <View style={styles.calendarioContainer}>
@@ -626,7 +644,6 @@ const styles = StyleSheet.create({
     flexDirection: "column",
     alignItems: "flex-start",
     marginTop: 15,
-    marginLeft: 5,
     gap: 8,
   },
 });

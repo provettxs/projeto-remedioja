@@ -2,12 +2,13 @@ import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Alert,
   Image,
   KeyboardAvoidingView,
   Platform,
+  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -15,7 +16,6 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { MedicamentoService } from "../src/RemedioJa/database/medicamento_db";
 
 const Colors = {
@@ -86,7 +86,7 @@ export default function NewRemedyScreen() {
       setErro("");
 
       // RECUPERAR ID DO USUÁRIO LOGADO
-      const userData = await AsyncStorage.getItem("@usuario_logado");
+      const userData = await AsyncStorage.getItem("@sessao_ativa");
       const user = userData ? JSON.parse(userData) : null;
 
       if (!user?.id) {

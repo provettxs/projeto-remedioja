@@ -32,7 +32,7 @@ export default function EditarPerfilScreen() {
 
   useEffect(() => {
     (async () => {
-      const json = await AsyncStorage.getItem("@usuario_logado");
+      const json = await AsyncStorage.getItem("@sessao_ativa");
       if (json) {
         const u = JSON.parse(json);
         setNome(u.nome ?? "");
@@ -72,7 +72,7 @@ export default function EditarPerfilScreen() {
     setSalvando(true);
     try {
       // Atualiza sessão ativa
-      const json = await AsyncStorage.getItem("@usuario_logado");
+      const json = await AsyncStorage.getItem("@sessao_ativa");
       const usuario = json ? JSON.parse(json) : {};
 
       await UserService.updateUsuario(
@@ -90,7 +90,7 @@ export default function EditarPerfilScreen() {
         foto_perfil: foto,
       };
 
-      await AsyncStorage.setItem("@usuario_logado", JSON.stringify(atualizado));
+      await AsyncStorage.setItem("@sessao_ativa", JSON.stringify(atualizado));
 
       // Atualiza chave do usuário (se email mudou, cria nova chave e remove antiga)
       const chaveNova = `@user_${email.toLowerCase().trim()}`;
