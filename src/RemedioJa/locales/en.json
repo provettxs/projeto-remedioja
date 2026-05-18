@@ -89,13 +89,20 @@
       "enderecoObrigatorio": "Address is required.",
       "erroSalvar": "Could not save the pharmacy.",
       "naoPerm": "Not allowed",
+      "semTelefone": "This pharmacy has no registered phone number.",
       "parceiraRemover": "Partner pharmacies cannot be removed.",
       "removerTitulo": "Remove Pharmacy",
       "removerMsg": "Do you want to remove \"{{nome}}\" from the list?",
       "cancelar": "Cancel",
       "remover": "Remove",
       "erroGps": "Could not get location.",
-      "erroCarregar": "Could not load pharmacies."
+      "erroCarregar": "Could not load pharmacies.",
+      "ok": "OK",
+      "tentarNovamente": "Try again",
+      "servicoIndisponivel": "Service unavailable",
+      "proximasIndisponivelMsg": "Could not search nearby pharmacies at the moment. The map service may be overloaded. Please try again in a few moments.",
+      "erro": "Error",
+      "erroRetry": "Service still unavailable. Please try later."
     }
   },
   "configuracoes": {
@@ -135,6 +142,9 @@
       "pagamentoSub": "Card, PIX, bank slip"
     },
     "notif": {
+      "verTodas": "View Notifications",
+      "naoLidas_one": "{{count}} unread",
+      "naoLidas_other": "{{count}} unread",
       "dose": "Dose Reminders",
       "doseSub": "Alerts at medication time",
       "estoque": "Low Stock Alert",
@@ -174,6 +184,7 @@
       "permNegadaTitulo": "Permission denied",
       "permNegadaMsg": "Enable notifications in your phone settings to receive alerts.",
       "pagamentoMsg": "Manage payment (coming soon)",
+      "biometriaPrompt": "Confirm your identity to enable biometrics",
       "sobreMsg": "Version 1.0.0\n© 2026 PUC Minas\nAll rights reserved."
     },
     "modais": {
