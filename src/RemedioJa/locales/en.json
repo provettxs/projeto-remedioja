@@ -126,7 +126,9 @@
     },
     "vinculos": {
       "vincular": "Link Caregiver / Doctor",
-      "vincularSub": "Scan QR code or enter code"
+      "vincularSub": "Scan QR code or enter code",
+      "meuQrCode": "My QR Code",
+      "meuQrCodeSub": "Show my code for a caregiver or doctor to scan"
     },
     "seguranca": {
       "senha": "Change Password",

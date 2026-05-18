@@ -167,6 +167,48 @@ export async function agendarNotificacaoDose(
 }
 
 /**
+ * Agenda notificações para dias da semana específicos.
+ * Cria um agendamento WEEKLY separado para cada dia selecionado.
+ * Retorna uma lista de IDs de notificações agendadas.
+ *
+ * @param medicamento Nome e dosagem do medicamento
+ * @param hora Hora do lembrete (0-23)
+ * @param minuto Minuto do lembrete (0-59)
+ * @param diasSemana Array de números (1=Domingo, 2=Segunda, ..., 7=Sábado)
+ */
+export async function agendarNotificacaoPorDiaSemana(
+  medicamento: string,
+  hora: number,
+  minuto: number,
+  diasSemana: number[],
+): Promise<string[]> {
+  const ids: string[] = [];
+  for (const dia of diasSemana) {
+    try {
+      const id = await Notifications.scheduleNotificationAsync({
+        content: {
+          title: '💊 Hora do Remédio!',
+          body: `Está na hora de tomar ${medicamento}`,
+          sound: 'default',
+          priority: Notifications.AndroidNotificationPriority.HIGH,
+          ...(Platform.OS === 'android' && { channelId: 'alerta-dose' }),
+        },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
+          hour: hora,
+          minute: minuto,
+          weekday: dia,
+        },
+      });
+      ids.push(id);
+    } catch (e) {
+      console.warn(`[Notificações] Erro ao agendar dose para dia ${dia}:`, e);
+    }
+  }
+  return ids;
+}
+
+/**
  * Agenda uma notificação para daqui X segundos (útil para teste).
  */
 export async function agendarNotificacaoTeste(

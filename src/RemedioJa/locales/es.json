@@ -126,7 +126,9 @@
     },
     "vinculos": {
       "vincular": "Vincular Cuidador / Médico",
-      "vincularSub": "Escanear código QR o ingresar código"
+      "vincularSub": "Escanear código QR o ingresar código",
+      "meuQrCode": "Mi código QR",
+      "meuQrCodeSub": "Mostrar mi código para que un cuidador o médico lo escanee"
     },
     "seguranca": {
       "senha": "Cambiar Contraseña",

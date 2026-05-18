@@ -11,10 +11,11 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  View
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTema } from "../src/RemedioJa/contexts/TemaContext";
+import { UserService } from "../src/RemedioJa/database/databaseService";
 
 type TipoVinculo = "cuidador" | "medico" | null;
 
@@ -39,21 +40,43 @@ export default function VincularScreen() {
     if (processando || !tipoSelecionado) return;
     setProcessando(true);
     setScanAtivo(false);
+
+    const limpo = raw.trim().toUpperCase();
+
+    // Formato RJ-XXXXXX: vínculo real via banco SQLite
+    if (/^RJ-[A-Z0-9]{6}$/.test(limpo)) {
+      try {
+        const json = await AsyncStorage.getItem("@sessao_ativa");
+        if (!json) {
+          Alert.alert("Erro", "Você precisa estar logado.", [
+            { text: "OK", onPress: () => { setProcessando(false); setScanAtivo(true); } },
+          ]);
+          return;
+        }
+        const usuario = JSON.parse(json);
+        const resultado = await UserService.vincularCuidador(limpo, usuario.id);
+        Alert.alert(
+          resultado.ok ? "Vinculado!" : "Erro",
+          resultado.mensagem,
+          [{ text: "OK", onPress: () => resultado.ok ? router.back() : (() => { setProcessando(false); setScanAtivo(true); })() }],
+        );
+      } catch {
+        Alert.alert("Erro", "Não foi possível criar o vínculo.", [
+          { text: "OK", onPress: () => { setProcessando(false); setScanAtivo(true); } },
+        ]);
+      }
+      return;
+    }
+
+    // Formato legado: JSON ou "REMEDIOJA:tipo:..."
     try {
       let dados: Record<string, string>;
       try {
         dados = JSON.parse(raw);
       } catch {
-        // Tenta formato simples: "REMEDIOJA:cuidador:nome:João|telefone:(11)99999-0001|email:joao@email.com"
         if (!raw.startsWith("REMEDIOJA:")) {
           Alert.alert("Código inválido", "Este QR code não é do RemédioJá.", [
-            {
-              text: "OK",
-              onPress: () => {
-                setProcessando(false);
-                setScanAtivo(true);
-              },
-            },
+            { text: "OK", onPress: () => { setProcessando(false); setScanAtivo(true); } },
           ]);
           return;
         }
@@ -63,33 +86,17 @@ export default function VincularScreen() {
           Alert.alert(
             "Tipo incorreto",
             `Este código é de ${tipo === "cuidador" ? "cuidador" : "médico"}. Selecione o tipo correto.`,
-            [
-              {
-                text: "OK",
-                onPress: () => {
-                  setProcessando(false);
-                  setScanAtivo(true);
-                },
-              },
-            ],
+            [{ text: "OK", onPress: () => { setProcessando(false); setScanAtivo(true); } }],
           );
           return;
         }
         dados = {};
-        partes
-          .slice(1)
-          .join(":")
-          .split("|")
-          .forEach((par) => {
-            const idx = par.indexOf(":");
-            if (idx > -1) dados[par.slice(0, idx)] = par.slice(idx + 1);
-          });
+        partes.slice(1).join(":").split("|").forEach((par) => {
+          const idx = par.indexOf(":");
+          if (idx > -1) dados[par.slice(0, idx)] = par.slice(idx + 1);
+        });
       }
-
-      await AsyncStorage.setItem(
-        CHAVES[tipoSelecionado],
-        JSON.stringify(dados),
-      );
+      await AsyncStorage.setItem(CHAVES[tipoSelecionado], JSON.stringify(dados));
       const rotulo = tipoSelecionado === "cuidador" ? "Cuidador" : "Médico";
       Alert.alert(
         "Vinculado!",
@@ -98,13 +105,7 @@ export default function VincularScreen() {
       );
     } catch {
       Alert.alert("Erro", "Não foi possível processar o código.", [
-        {
-          text: "OK",
-          onPress: () => {
-            setProcessando(false);
-            setScanAtivo(true);
-          },
-        },
+        { text: "OK", onPress: () => { setProcessando(false); setScanAtivo(true); } },
       ]);
     }
   };
@@ -387,7 +388,7 @@ export default function VincularScreen() {
         >
           <Stack.Screen options={{ headerShown: false }} />
           <View style={styles.semPermissao}>
-            <Ionicons name="camera-off" size={64} color={cores.textoMuted} />
+            <Ionicons name="videocam-off" size={64} color={cores.textoMuted} />
             <Text
               style={[
                 styles.semPermissaoTexto,

@@ -212,7 +212,7 @@ export default function ScanRecipeScreen() {
         const duracaoCalculada = extrairDuracaoInteligente(textoLido);
 
         router.push({
-          pathname: "/novo-remedio",
+          pathname: "./novo-remedio",
           params: {
             nome: String(nomeFinal),
             horario: extrairHorarioTratado(textoLido),
