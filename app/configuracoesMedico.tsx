@@ -234,7 +234,7 @@ export default function ConfiguracoesScreen() {
 
     const carregarPerfil = useCallback(async () => {
         try {
-            const json = await AsyncStorage.getItem("@usuario_logado");
+            const json = await AsyncStorage.getItem("@sessao_ativa");
             if (json) {
                 const u = JSON.parse(json);
                 setPerfilNome(u.nome ?? "Usuário");
