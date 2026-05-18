@@ -58,7 +58,9 @@ export default function BarraNavegacao({ notificacoesNaoLidas = 0 }: Props) {
               {tab.route === "/notificacoes" && notificacoesNaoLidas > 0 && (
                 <View style={styles.badge}>
                   <Text style={styles.badgeText}>
-                    {notificacoesNaoLidas > 9 ? "9+" : String(notificacoesNaoLidas)}
+                    {notificacoesNaoLidas > 9
+                      ? "9+"
+                      : String(notificacoesNaoLidas)}
                   </Text>
                 </View>
               )}
@@ -80,7 +82,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: "#E0E4EC",
     paddingTop: 8,
-    paddingBottom: 12,
+    paddingBottom: 30,
   },
   tab: {
     flex: 1,

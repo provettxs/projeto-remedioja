@@ -17,6 +17,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTema } from "../src/RemedioJa/contexts/TemaContext";
+import { UserService } from "../src/RemedioJa/database/databaseService";
 
 export default function EditarPerfilScreen() {
   const router = useRouter();
@@ -73,6 +74,14 @@ export default function EditarPerfilScreen() {
       // Atualiza sessão ativa
       const json = await AsyncStorage.getItem("@sessao_ativa");
       const usuario = json ? JSON.parse(json) : {};
+
+      await UserService.updateUsuario(
+        usuario.id,
+        nome.trim(),
+        telefone.trim(),
+        foto,
+      );
+
       const atualizado = {
         ...usuario,
         nome: nome.trim(),
