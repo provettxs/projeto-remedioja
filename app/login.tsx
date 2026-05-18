@@ -35,7 +35,7 @@ export default function LoginScreen() {
         if (usuario.tipo === "CUIDADOR") {
           router.replace("/TelaCuidador");
         } else if (usuario.tipo === "MEDICO") {
-          router.replace("/medico");
+          router.replace("/TelaMedico");
         } else {
           router.replace("/tabs/TelaIdoso");
         }

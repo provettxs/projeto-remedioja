@@ -23,7 +23,7 @@ export default function TelaMedico() {
     useEffect(() => {
         const carregarUsuarioLogado = async () => {
             try {
-                const jsonValue = await AsyncStorage.getItem("@usuario_logado");
+                const jsonValue = await AsyncStorage.getItem("@sessao_ativa");
                 const usuarioLogado = jsonValue != null ? JSON.parse(jsonValue) : null;
 
                 if (usuarioLogado && usuarioLogado.id) {
