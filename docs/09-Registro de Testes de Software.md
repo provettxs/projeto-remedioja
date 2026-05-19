@@ -45,13 +45,7 @@
 | **Requisito Associado** | História de Usuário – Mariana (Cuidadora Familiar): Consultar farmácias próximas para repor o estoque de medicamentos de forma rápida e econômica. |
 | **Descrição do Teste na Aplicação** | Na tela "Farmácias", o usuário toca em "Ativar GPS", concede permissão de localização e aguarda o carregamento. O app obtém as coordenadas do dispositivo via `expo-location`, realiza uma requisição POST à Overpass API com uma query OverpassQL buscando `amenity=pharmacy` num raio de 5 km, tenta até três servidores mirrors em sequência com timeout de 20 s cada, e exibe os resultados ordenados por distância com badge "OpenStreetMap". Farmácias sem resposta dos três mirrors exibem alerta com opção de "Tentar novamente". |
 | **Critério de Êxito** | Banner de GPS muda para "Localização ativa"; filtro "Próximas" é selecionado automaticamente; farmácias OSM aparecem com distância em metros/km, badge azul e sem botões de editar/remover; botão "Rota" abre o aplicativo de mapas externo com as coordenadas corretas. |
-| **Registro de Evidência** |<video width="100%" controls>
-  <source 
-    src="https://github.com/user-attachments/assets/aa398ec6-14f4-43e5-85ea-1447a571b352" 
-    type="video/mp4"
-  />
-  Seu navegador não suporta vídeo.
-</video>|
+| **Registro de Evidência** |[![Assistir vídeo](https://img.shields.io/badge/▶-Assistir_Vídeo-blue?style=for-the-badge)](https://github.com/user-attachments/assets/aa398ec6-14f4-43e5-85ea-1447a571b352)|
 
  
 
