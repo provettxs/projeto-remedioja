@@ -88,7 +88,6 @@
 
 ---
 
-Aqui está a continuação dos registros, formatados exatamente no mesmo padrão para você apenas copiar e colar no seu arquivo do GitHub:
 
 ---
 
