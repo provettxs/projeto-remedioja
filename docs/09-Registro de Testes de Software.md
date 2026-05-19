@@ -131,7 +131,7 @@
 | **Requisito Associado** | RF-01 – Cadastro/Edição de usuário com Nome, Telefone e Foto de Perfil. |
 | **Descrição do Teste na Aplicação** | O usuário acessa a tela "Editar Perfil", altera a foto através da galeria e atualiza o telefone. Após salvar, o usuário realiza o logout e um novo login para verificar se os dados e a imagem foram recuperados corretamente. |
 | **Critério de Êxito** | Os dados e o caminho da imagem de perfil são recuperados com sucesso do SQLite/AsyncStorage após nova autenticação. |
-| **Registro de Evidência** | https://github.com/user-attachments/assets/408d20aa-6149-46b6-9155-3de90445241a |
+| **Registro de Evidência** | <video src="https://github.com/user-attachments/assets/efa9f757-b14f-4aac-b568-c0c8fbe37bee" controls width="100%" preload="metadata"></video> |
 
 ## Relatório de testes de software
 
