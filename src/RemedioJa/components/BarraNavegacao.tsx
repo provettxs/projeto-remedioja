@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { usePathname, useRouter } from "expo-router";
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View, Alert } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 type Props = {
   notificacoesNaoLidas?: number;
@@ -36,7 +37,36 @@ const TABS = [
 
 export default function BarraNavegacao({ notificacoesNaoLidas = 0 }: Props) {
   const router = useRouter();
-  const pathname = usePathname();
+    const pathname = usePathname();
+
+    // TRAVA DE PLANO: TELA DE FARMÁCIAS
+    const handleNavegacao = async (route: string) => {
+        
+        if (route === "/farmacias") {
+            try {
+                const jsonValue = await AsyncStorage.getItem("@sessao_ativa");
+                const usuarioLogado = jsonValue ? JSON.parse(jsonValue) : {};
+                const planoAtual = usuarioLogado.plano || "Gratuito";
+
+                if (planoAtual === "Gratuito") {
+                    Alert.alert(
+                        "Recurso Bloqueado 🔒",
+                        "O mapa de Farmácias parceiras está disponível a partir do plano Base.",
+                        [
+                            { text: "Ver Planos", onPress: () => router.push("/TelaPlanos" as any) },
+                            { text: "Cancelar", style: "cancel" }
+                        ]
+                    );
+                    return;
+                }
+            } catch (error) {
+                console.log("Erro ao verificar plano para farmácias", error);
+            }
+        }
+       
+        router.push(route as any);
+    };
+
 
   return (
     <View style={styles.container}>
@@ -46,7 +76,7 @@ export default function BarraNavegacao({ notificacoesNaoLidas = 0 }: Props) {
           <TouchableOpacity
             key={tab.route}
             style={styles.tab}
-            onPress={() => router.push(tab.route as any)}
+            onPress={() => handleNavegacao(tab.route)}
             activeOpacity={0.7}
           >
             <View style={styles.iconWrapper}>

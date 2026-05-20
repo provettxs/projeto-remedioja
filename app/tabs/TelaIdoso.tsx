@@ -141,6 +141,69 @@ const TelaIdoso = () => {
     }
   };
 
+    // TRAVA 1: LIMITE DE 2 REMÉDIOS
+    const handleAdicionarRemedio = () => {
+
+        //Regra para o Plano Gratuito 
+        if (nomePlano === "Gratuito" && remedios.length >= 2) {
+            Alert.alert(
+                "Limite Atingido 🔒",
+                "O plano atual permite cadastrar até 2 medicamentos. Faça um upgrade de plano para liberar mais cadastros!",
+                [
+                    { text: "Ver Planos", onPress: () => router.push("../TelaPlanos") },
+                    { text: "Agora não", style: "cancel" }
+                ]
+            );
+            return;
+        }
+
+        //Regra para o Plano Base
+        if (nomePlano === "Base" && remedios.length >= 3) {
+            Alert.alert(
+                "Limite Atingido 🔒",
+                "O plano atual permite cadastrar até 3 medicamentos. Faça um upgrade de plano para liberar mais cadastros!",
+                [
+                    { text: "Ver Planos", onPress: () => router.push("../TelaPlanos") },
+                    { text: "Agora não", style: "cancel" }
+                ]
+            );
+            return;
+        }
+
+        //Regra para o Plano Premium
+        if (nomePlano === "Premium" && remedios.length >= 4) {
+            Alert.alert(
+                "Limite Atingido 🔒",
+                "O plano atual permite cadastrar até 4 medicamentos. Faça um upgrade de plano para liberar cadastros ilimitados!",
+                [
+                    { text: "Ver Planos", onPress: () => router.push("../TelaPlanos") },
+                    { text: "Agora não", style: "cancel" }
+                ]
+            );
+            return;
+        }
+       
+        setModalVisivel(true);
+    };
+
+    // TRAVA 2: BOTÃO SOS
+    const handleSOS = () => {
+        if (nomePlano === "Gratuito" || nomePlano === "Base") {
+            Alert.alert(
+                "Recurso Bloqueado 🔒",
+                "O botão de Emergência (SOS) está disponível a partir do plano Premium.",
+                [
+                    { text: "Ver Planos", onPress: () => router.push("../TelaPlanos") },
+                    { text: "Cancelar", style: "cancel" }
+                ]
+            );
+            return; 
+        }
+        Alert.alert("Emergência", "Os teus cuidadores foram notificados!");
+    };
+
+    const isSosBloqueado = nomePlano === "Gratuito" || nomePlano === "Base";
+
   return (
     <SafeAreaProvider style={styles.container}>
       <HeaderPerfil nome={nomeIdoso} fotoUrl={perfilFoto} plano={nomePlano} />
@@ -273,23 +336,28 @@ const TelaIdoso = () => {
         )}
       </ScrollView>
 
-      <View style={styles.footer}>
-        <TouchableOpacity
-          style={styles.btnAdicionarPrincipal}
-          onPress={() => setModalVisivel(true)}
-        >
-          <Ionicons name="add-circle" size={24} color="white" />
-          <Text style={styles.btnTexto}>ADICIONAR NOVO REMÉDIO</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.btnSOS}
-          onPress={() =>
-            Alert.alert("Emergência", "Seus cuidadores foram notificados!")
-          }
-        >
-          <Ionicons name="warning" size={24} color="white" />
-          <Text style={styles.btnTexto}>PEDIR AJUDA (EMERGÊNCIA)</Text>
-        </TouchableOpacity>
+          <View style={styles.footer}>
+              {/* BOTÃO DE ADICIONAR REMÉDIO */}
+              <TouchableOpacity
+                  style={styles.btnAdicionarPrincipal}
+                  onPress={handleAdicionarRemedio}
+              >
+                  <Ionicons name="add-circle" size={24} color="white" />
+                  <Text style={styles.btnTexto}>ADICIONAR NOVO REMÉDIO</Text>
+              </TouchableOpacity>
+
+              {/* BOTÃO SOS */}
+              <TouchableOpacity
+                  style={[
+                      styles.btnSOS,
+                      isSosBloqueado && { backgroundColor: "#A1A1A1" } 
+                  ]}
+                  onPress={handleSOS}
+                  activeOpacity={0.8}
+              >
+                  <Ionicons name="warning" size={24} color="white" />
+                  <Text style={styles.btnTexto}>PEDIR AJUDA (EMERGÊNCIA)</Text>
+              </TouchableOpacity>
 
         {/*<TouchableOpacity
           onPress={exportarBanco}
