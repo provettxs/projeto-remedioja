@@ -316,15 +316,7 @@ export default function ConfiguracoesScreen() {
             tipo: "nav",
             onPress: () => router.push("./editar-perfil"),
         },
-        {
-            id: "cuidador",
-            icone: "people",
-            corIcone: "#9B59B6",
-            label: t("configuracoes.conta.cuidador"),
-            sublabel: t("configuracoes.conta.cuidadorSub"),
-            tipo: "nav",
-            onPress: () => router.push("./cuidador"),
-        },
+       
     ];
 
     const segurancaItens: OpcaoItem[] = [
@@ -349,17 +341,6 @@ export default function ConfiguracoesScreen() {
     ];
 
     const planoItens: OpcaoItem[] = [
-        {
-            id: "assinatura",
-            icone: "star",
-            corIcone: coresPlano.texto,
-            label: t("configuracoes.plano.meuPlano"),
-            sublabel: planoAtual === "Gratuito" ? t("configuracoes.plano.gratuito") : `Plano ${planoAtual}`,
-            badge: planoAtual === "Gratuito" ? "GRÁTIS" : "VIP",
-            corBadge: coresPlano.texto,
-            tipo: "nav",
-            onPress: () => router.push("/TelaPlanos"),
-        },
         { id: "pagamento", icone: "card", corIcone: "#F1C40F", label: t("configuracoes.plano.pagamento"), sublabel: t("configuracoes.plano.pagamentoSub"), tipo: "nav", onPress: () => Alert.alert(t("configuracoes.plano.pagamento"), t("configuracoes.alertas.pagamentoMsg")) },
     ];
 
@@ -569,12 +550,7 @@ export default function ConfiguracoesScreen() {
                         <Text style={[styles.perfilEmail, { color: cores.textoSub }]}>
                             {perfilEmail}
                         </Text>
-                        <View style={[styles.planoBadge, { backgroundColor: coresPlano.fundo }]}>
-                            <Ionicons name="star" size={12} color={coresPlano.texto} />
-                            <Text style={[styles.planoTexto, { color: coresPlano.texto }]}>
-                                {planoAtual === "Gratuito" ? t("configuracoes.plano.gratuito") : `Plano ${planoAtual}`}
-                            </Text>
-                        </View>
+                        
                     </View>
                     <Ionicons name="chevron-forward" size={18} color={cores.textoMuted} />
                 </TouchableOpacity>
