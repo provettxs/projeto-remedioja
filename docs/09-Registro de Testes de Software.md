@@ -29,7 +29,7 @@
 | **Requisito Associado** | RF-15 - Relatório de Adesão (PDF): Documento mensal com a percentagem de doses tomadas corretamente para fins médicos. |
 | **Descrição do Teste na Aplicação** | Na tela do medico, ao rolar ate o final da pagina encontrara um botão para exportar os dados do paciente em um PDF. Ao clicar o PDF deve ser exportado e salvo no celular. |
 | **Critério de Êxito** | O PDF é exportado com os dados corretos do paciente selecionado. |
-| **Registro de Evidência** | https://drive.google.com/file/d/1-9fRtT31MUg68Dijj1zY7I3Ui1FEgxFa/view?usp=drive_link |
+| **Registro de Evidência** | <video src="https://github.com/user-attachments/assets/9061b558-f94c-4936-8fde-4d859eb0cf5c" controls width="100%" preload="metadata"></video>  |
 
 ---
 
