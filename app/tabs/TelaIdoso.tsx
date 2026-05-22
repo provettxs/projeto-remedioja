@@ -143,9 +143,10 @@ const TelaIdoso = () => {
 
     // TRAVA 1: LIMITE DE 2 REMÉDIOS
     const handleAdicionarRemedio = () => {
+        const quantidadeRemediosUnicos = new Set(remedios.map((r) => r.id)).size;
 
         //Regra para o Plano Gratuito 
-        if (nomePlano === "Gratuito" && remedios.length >= 2) {
+        if (nomePlano === "Gratuito" && quantidadeRemediosUnicos >= 2) {
             Alert.alert(
                 "Limite Atingido 🔒",
                 "O plano atual permite cadastrar até 2 medicamentos. Faça um upgrade de plano para liberar mais cadastros!",
@@ -158,7 +159,7 @@ const TelaIdoso = () => {
         }
 
         //Regra para o Plano Base
-        if (nomePlano === "Base" && remedios.length >= 3) {
+        if (nomePlano === "Base" && quantidadeRemediosUnicos >= 3) {
             Alert.alert(
                 "Limite Atingido 🔒",
                 "O plano atual permite cadastrar até 3 medicamentos. Faça um upgrade de plano para liberar mais cadastros!",
@@ -171,7 +172,7 @@ const TelaIdoso = () => {
         }
 
         //Regra para o Plano Premium
-        if (nomePlano === "Premium" && remedios.length >= 4) {
+        if (nomePlano === "Premium" && quantidadeRemediosUnicos >= 4) {
             Alert.alert(
                 "Limite Atingido 🔒",
                 "O plano atual permite cadastrar até 4 medicamentos. Faça um upgrade de plano para liberar cadastros ilimitados!",
