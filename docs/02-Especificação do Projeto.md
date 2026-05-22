@@ -192,7 +192,7 @@ Obs.: todas as informações para gerar os indicadores devem estar no diagrama d
 
 O diagrama de casos de uso é um modelo gráfico essencial que segue a notação da Linguagem de Modelagem Unificada (UML) versão 2.5. Ele representa a interação entre os atores (usuários e sistemas externos) e o sistema **RemédioJá**, delimitando a fronteira do sistema e detalhando os Requisitos Funcionais (RF) através dos casos de uso e seus relacionamentos (inclusão, extensão e associação).
 
-### Diagrama UML - Casos de Uso
+
 
 ```mermaid
 graph TB
