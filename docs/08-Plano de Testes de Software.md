@@ -79,7 +79,7 @@
 | **Caso de Teste** | **CT10 - Cadastro de Medicamento via IA (OCR)** |
 |:---: | :---: |
 | Requisito Associado | RF-05 - Escaneamento de Receita (IA/OCR): Extração automática do nome do remédio, dose e horários a partir de uma foto da receita. |
-| Objetivo do Teste: Verificar a precisão da integração com a API de visão computacional. |
+| Objetivo do Teste: |  Verificar a precisão da integração com a API de visão computacional.
 | Passos  | - Na tela "Novo Remédio", tocar no ícone de câmera (Scan OCR). <br> - Posicionar a câmera sobre uma receita médica impressa e capturar a foto. <br> - Aguardar o processamento da imagem (Loading). <br> - Verificar se os campos "Nome do Medicamento" e "Dosagem" foram preenchidos automaticamente.
 | Critério de Êxito | O sistema deve extrair o texto da imagem com clareza e preencher os campos do formulário sem necessidade de digitação manual. |
 
