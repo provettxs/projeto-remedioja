@@ -4,6 +4,7 @@ import { getDatabase } from '../database/database';
 import { criarNotificacao } from '../database/notificacao_db';
 import {
   agendarNotificacaoDose,
+  agendarNotificacaoPorDiaSemana,
   cancelarNotificacao,
   enviarNotificacaoNativa,
 } from './notificacaoNativa';
@@ -23,13 +24,30 @@ interface AgendamentoComMed {
   dias_semana: string;
 }
 
+// Mapeamento de abreviações pt-BR → weekday do expo-notifications
+// (1 = Domingo, 2 = Segunda, ..., 7 = Sábado)
+const DIA_SEMANA_MAP: Record<string, number> = {
+  dom: 1, seg: 2, ter: 3, qua: 4, qui: 5, sex: 6, sab: 7, sáb: 7,
+};
+const TODOS_OS_DIAS = [1, 2, 3, 4, 5, 6, 7];
+
+function parsearDiasSemana(diasStr: string | null | undefined): number[] {
+  if (!diasStr || !diasStr.trim()) return TODOS_OS_DIAS;
+  const dias = diasStr
+    .toLowerCase()
+    .split(',')
+    .map((d) => DIA_SEMANA_MAP[d.trim()])
+    .filter((d): d is number => d != null);
+  return dias.length === 0 ? TODOS_OS_DIAS : dias;
+}
+
 // ─── SALVAR / CARREGAR IDs das notificações agendadas ────────────────────────
 
-async function salvarNotifIds(mapa: Record<number, string>): Promise<void> {
+async function salvarNotifIds(mapa: Record<number, string[]>): Promise<void> {
   await AsyncStorage.setItem(NOTIF_IDS_KEY, JSON.stringify(mapa));
 }
 
-async function carregarNotifIds(): Promise<Record<number, string>> {
+async function carregarNotifIds(): Promise<Record<number, string[]>> {
   const json = await AsyncStorage.getItem(NOTIF_IDS_KEY);
   return json ? JSON.parse(json) : {};
 }
@@ -37,8 +55,9 @@ async function carregarNotifIds(): Promise<Record<number, string>> {
 // ─── CANCELAR todos os agendamentos anteriores ───────────────────────────────
 
 async function cancelarTodosAgendamentos(): Promise<void> {
-  const ids = await carregarNotifIds();
-  await Promise.all(Object.values(ids).map((id) => cancelarNotificacao(id)));
+  const mapa = await carregarNotifIds();
+  const todasIds = Object.values(mapa).flat();
+  await Promise.all(todasIds.map((id) => cancelarNotificacao(id)));
   await AsyncStorage.removeItem(NOTIF_IDS_KEY);
 }
 
@@ -86,7 +105,7 @@ export async function sincronizarAlertas(usuarioId: number): Promise<void> {
       ORDER BY a.horario ASC;
     `, [usuarioId])) as AgendamentoComMed[];
 
-    const novoMapa: Record<number, string> = {};
+    const novoMapa: Record<number, string[]> = {};
 
     for (const ag of agendamentos) {
       const [horaStr, minStr] = ag.horario.split(':');
@@ -95,16 +114,25 @@ export async function sincronizarAlertas(usuarioId: number): Promise<void> {
 
       if (isNaN(hora) || isNaN(minuto)) continue;
 
-      const notifId = await agendarNotificacaoDose(
-        `${ag.nome} ${ag.dosagem}${ag.unidade}`,
-        hora,
-        minuto,
-      );
-      novoMapa[ag.agendamento_id] = notifId;
+      const descricao = `${ag.nome} ${ag.dosagem}${ag.unidade}`;
+      const diasSelecionados = parsearDiasSemana(ag.dias_semana);
+
+      // Se todos os 7 dias estão selecionados, usa DAILY (mais eficiente)
+      if (diasSelecionados.length === 7) {
+        const notifId = await agendarNotificacaoDose(descricao, hora, minuto);
+        novoMapa[ag.agendamento_id] = [notifId];
+      } else {
+        // Agenda uma notificação semanal para cada dia selecionado
+        const ids = await agendarNotificacaoPorDiaSemana(
+          descricao, hora, minuto, diasSelecionados,
+        );
+        novoMapa[ag.agendamento_id] = ids;
+      }
     }
 
     await salvarNotifIds(novoMapa);
-    console.log(`[Monitor] ${Object.keys(novoMapa).length} alertas agendados.`);
+    const totalAlertas = Object.values(novoMapa).flat().length;
+    console.log(`[Monitor] ${totalAlertas} alertas agendados para ${Object.keys(novoMapa).length} medicamento(s).`);
   } catch (e) {
     console.error('[Monitor] Erro ao sincronizar alertas:', e);
   }

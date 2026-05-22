@@ -17,6 +17,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import BarraNavegacao from "../../src/RemedioJa/components/BarraNavegacao";
 import Calendario from "../../src/RemedioJa/components/Calendario";
 import HeaderPerfil from "../../src/RemedioJa/components/HeaderPerfil";
+import { UserService } from "../../src/RemedioJa/database/databaseService";
 import { MedicamentoService } from "../../src/RemedioJa/database/medicamento_db";
 
 const TelaIdoso = () => {
@@ -24,6 +25,7 @@ const TelaIdoso = () => {
 
   // --- ESTADOS ---
   const [nomeIdoso, setNomeIdoso] = useState("Usuário");
+  const [idosoId, setIdosoId] = useState<number | null>(null);
   const [modalVisivel, setModalVisivel] = useState(false);
   const [remedios, setRemedios] = useState<any[]>([]);
   const [perfilFoto, setPerfilFoto] = useState<string | null>(null);
@@ -41,6 +43,7 @@ const TelaIdoso = () => {
         if (usuarioLogado?.id) {
           // 2. Atualiza o estado com o nome real
           setNomeIdoso(usuarioLogado.nome);
+          setIdosoId(usuarioLogado.id);
           setPerfilFoto(
             usuarioLogado.foto_perfil || usuarioLogado.foto || null,
           );
@@ -140,6 +143,92 @@ const TelaIdoso = () => {
       console.error("Erro técnico:", error);
     }
   };
+
+    // TRAVA 1: LIMITE DE 2 REMÉDIOS
+    const handleAdicionarRemedio = () => {
+        const quantidadeRemediosUnicos = new Set(remedios.map((r) => r.id)).size;
+
+        //Regra para o Plano Gratuito 
+        if (nomePlano === "Gratuito" && quantidadeRemediosUnicos >= 2) {
+            Alert.alert(
+                "Limite Atingido 🔒",
+                "O plano atual permite cadastrar até 2 medicamentos. Faça um upgrade de plano para liberar mais cadastros!",
+                [
+                    { text: "Ver Planos", onPress: () => router.push("../TelaPlanos") },
+                    { text: "Agora não", style: "cancel" }
+                ]
+            );
+            return;
+        }
+
+        //Regra para o Plano Base
+        if (nomePlano === "Base" && quantidadeRemediosUnicos >= 3) {
+            Alert.alert(
+                "Limite Atingido 🔒",
+                "O plano atual permite cadastrar até 3 medicamentos. Faça um upgrade de plano para liberar mais cadastros!",
+                [
+                    { text: "Ver Planos", onPress: () => router.push("../TelaPlanos") },
+                    { text: "Agora não", style: "cancel" }
+                ]
+            );
+            return;
+        }
+
+        //Regra para o Plano Premium
+        if (nomePlano === "Premium" && quantidadeRemediosUnicos >= 4) {
+            Alert.alert(
+                "Limite Atingido 🔒",
+                "O plano atual permite cadastrar até 4 medicamentos. Faça um upgrade de plano para liberar cadastros ilimitados!",
+                [
+                    { text: "Ver Planos", onPress: () => router.push("../TelaPlanos") },
+                    { text: "Agora não", style: "cancel" }
+                ]
+            );
+            return;
+        }
+       
+        setModalVisivel(true);
+    };
+
+    // TRAVA 2: BOTÃO SOS
+    const handleSOS = () => {
+        if (nomePlano === "Gratuito" || nomePlano === "Base") {
+            Alert.alert(
+                "Recurso Bloqueado 🔒",
+                "O botão de Emergência (SOS) está disponível a partir do plano Premium.",
+                [
+                    { text: "Ver Planos", onPress: () => router.push("../TelaPlanos") },
+                    { text: "Cancelar", style: "cancel" }
+                ]
+            );
+            return; 
+        }
+        Alert.alert(
+          "⚠️ Emergência",
+          "Deseja enviar um alerta SOS para seus cuidadores/médicos?",
+          [
+            { text: "Cancelar", style: "cancel" },
+            {
+              text: "Enviar SOS",
+              style: "destructive",
+              onPress: async () => {
+                if (!idosoId) return;
+                try {
+                  await UserService.acionarSOS(idosoId);
+                  Alert.alert(
+                    "SOS Enviado",
+                    "Seus cuidadores e médicos foram notificados!",
+                  );
+                } catch {
+                  Alert.alert("Erro", "Não foi possível enviar o SOS.");
+                }
+              },
+            },
+          ],
+        );
+    };
+
+    const isSosBloqueado = nomePlano === "Gratuito" || nomePlano === "Base";
 
   return (
     <SafeAreaProvider style={styles.container}>
@@ -274,22 +363,27 @@ const TelaIdoso = () => {
       </ScrollView>
 
       <View style={styles.footer}>
-        <TouchableOpacity
-          style={styles.btnAdicionarPrincipal}
-          onPress={() => setModalVisivel(true)}
-        >
-          <Ionicons name="add-circle" size={24} color="white" />
-          <Text style={styles.btnTexto}>ADICIONAR NOVO REMÉDIO</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.btnSOS}
-          onPress={() =>
-            Alert.alert("Emergência", "Seus cuidadores foram notificados!")
-          }
-        >
-          <Ionicons name="warning" size={24} color="white" />
-          <Text style={styles.btnTexto}>PEDIR AJUDA (EMERGÊNCIA)</Text>
-        </TouchableOpacity>
+          {/* BOTÃO DE ADICIONAR REMÉDIO */}
+          <TouchableOpacity
+              style={styles.btnAdicionarPrincipal}
+              onPress={handleAdicionarRemedio}
+          >
+              <Ionicons name="add-circle" size={24} color="white" />
+              <Text style={styles.btnTexto}>ADICIONAR NOVO REMÉDIO</Text>
+          </TouchableOpacity>
+
+          {/* BOTÃO SOS */}
+          <TouchableOpacity
+              style={[
+                  styles.btnSOS,
+                  isSosBloqueado && { backgroundColor: "#A1A1A1" } 
+              ]}
+              onPress={handleSOS}
+              activeOpacity={0.8}
+          >
+              <Ionicons name="warning" size={24} color="white" />
+              <Text style={styles.btnTexto}>PEDIR AJUDA (EMERGÊNCIA)</Text>
+          </TouchableOpacity>
 
         {/*<TouchableOpacity
           onPress={exportarBanco}

@@ -1,4 +1,4 @@
-﻿import { Ionicons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as LocalAuthentication from "expo-local-authentication";
 import { Stack, useFocusEffect, useRouter } from "expo-router";
@@ -41,15 +41,17 @@ type OpcaoItem = {
 };
 
 // --- COMPONENTES ---
-function SecaoTitulo({ titulo, cores }: { titulo: string; cores: any }) {
+function SecaoTitulo({ titulo, cores, escalaFonte }: { titulo: string; cores: any; escalaFonte: number }) {
+    const fs = (base: number) => base * escalaFonte;
     return (
-        <Text style={[styles.secaoTitulo, { color: cores.textoMuted }]}>
+        <Text style={[styles.secaoTitulo, { color: cores.textoMuted, fontSize: fs(11) }]}>
             {titulo.toUpperCase()}
         </Text>
     );
 }
 
-function OpcaoRow({ item, cores }: { item: OpcaoItem; cores: any }) {
+function OpcaoRow({ item, cores, escalaFonte }: { item: OpcaoItem; cores: any; escalaFonte: number }) {
+    const fs = (base: number) => base * escalaFonte;
     return (
         <TouchableOpacity
             style={styles.opcaoRow}
@@ -73,11 +75,11 @@ function OpcaoRow({ item, cores }: { item: OpcaoItem; cores: any }) {
                 />
             </View>
             <View style={styles.opcaoInfo}>
-                <Text style={[styles.opcaoLabel, { color: cores.texto }]}>
+                <Text style={[styles.opcaoLabel, { color: cores.texto, fontSize: fs(15) }]}>
                     {item.label}
                 </Text>
                 {item.sublabel ? (
-                    <Text style={[styles.opcaoSublabel, { color: cores.textoMuted }]}>
+                    <Text style={[styles.opcaoSublabel, { color: cores.textoMuted, fontSize: fs(12) }]}>
                         {item.sublabel}
                     </Text>
                 ) : null}
@@ -89,7 +91,7 @@ function OpcaoRow({ item, cores }: { item: OpcaoItem; cores: any }) {
                         { backgroundColor: item.corBadge ?? "#0081c9" },
                     ]}
                 >
-                    <Text style={styles.opcaoBadgeTexto}>{item.badge}</Text>
+                    <Text style={[styles.opcaoBadgeTexto, { fontSize: fs(11) }]}>{item.badge}</Text>
                 </View>
             )}
             {item.tipo === "toggle" ? (
@@ -234,7 +236,7 @@ export default function ConfiguracoesScreen() {
 
     const carregarPerfil = useCallback(async () => {
         try {
-            const json = await AsyncStorage.getItem("@usuario_logado");
+            const json = await AsyncStorage.getItem("@sessao_ativa");
             if (json) {
                 const u = JSON.parse(json);
                 setPerfilNome(u.nome ?? "Usuário");
@@ -316,15 +318,7 @@ export default function ConfiguracoesScreen() {
             tipo: "nav",
             onPress: () => router.push("./editar-perfil"),
         },
-        {
-            id: "cuidador",
-            icone: "people",
-            corIcone: "#9B59B6",
-            label: t("configuracoes.conta.cuidador"),
-            sublabel: t("configuracoes.conta.cuidadorSub"),
-            tipo: "nav",
-            onPress: () => router.push("./cuidador"),
-        },
+       
     ];
 
     const segurancaItens: OpcaoItem[] = [
@@ -349,17 +343,6 @@ export default function ConfiguracoesScreen() {
     ];
 
     const planoItens: OpcaoItem[] = [
-        {
-            id: "assinatura",
-            icone: "star",
-            corIcone: coresPlano.texto,
-            label: t("configuracoes.plano.meuPlano"),
-            sublabel: planoAtual === "Gratuito" ? t("configuracoes.plano.gratuito") : `Plano ${planoAtual}`,
-            badge: planoAtual === "Gratuito" ? "GRÁTIS" : "VIP",
-            corBadge: coresPlano.texto,
-            tipo: "nav",
-            onPress: () => router.push("/TelaPlanos"),
-        },
         { id: "pagamento", icone: "card", corIcone: "#F1C40F", label: t("configuracoes.plano.pagamento"), sublabel: t("configuracoes.plano.pagamentoSub"), tipo: "nav", onPress: () => Alert.alert(t("configuracoes.plano.pagamento"), t("configuracoes.alertas.pagamentoMsg")) },
     ];
 
@@ -489,7 +472,7 @@ export default function ConfiguracoesScreen() {
         <View style={[styles.secaoCard, { backgroundColor: cores.fundoCard }]}>
             {itens.map((item, i) => (
                 <View key={item.id}>
-                    <OpcaoRow item={item} cores={cores} />
+                    <OpcaoRow item={item} cores={cores} escalaFonte={escalaFonte} />
                     {i < itens.length - 1 && (
                         <View
                             style={[styles.divisor, { backgroundColor: cores.separador }]}
@@ -569,20 +552,15 @@ export default function ConfiguracoesScreen() {
                         <Text style={[styles.perfilEmail, { color: cores.textoSub }]}>
                             {perfilEmail}
                         </Text>
-                        <View style={[styles.planoBadge, { backgroundColor: coresPlano.fundo }]}>
-                            <Ionicons name="star" size={12} color={coresPlano.texto} />
-                            <Text style={[styles.planoTexto, { color: coresPlano.texto }]}>
-                                {planoAtual === "Gratuito" ? t("configuracoes.plano.gratuito") : `Plano ${planoAtual}`}
-                            </Text>
-                        </View>
+                        
                     </View>
                     <Ionicons name="chevron-forward" size={18} color={cores.textoMuted} />
                 </TouchableOpacity>
 
-                <SecaoTitulo titulo={t("configuracoes.secoes.conta")} cores={cores} />
+                <SecaoTitulo titulo={t("configuracoes.secoes.conta")} cores={cores} escalaFonte={escalaFonte} />
                 {renderSecao(contaItens)}
 
-                <SecaoTitulo titulo={t("configuracoes.secoes.vinculos")} cores={cores} />
+                <SecaoTitulo titulo={t("configuracoes.secoes.vinculos")} cores={cores} escalaFonte={escalaFonte} />
                 {renderSecao([
                     {
                         id: "vincular",
@@ -595,16 +573,16 @@ export default function ConfiguracoesScreen() {
                     },
                 ])}
 
-                <SecaoTitulo titulo={t("configuracoes.secoes.seguranca")} cores={cores} />
+                <SecaoTitulo titulo={t("configuracoes.secoes.seguranca")} cores={cores} escalaFonte={escalaFonte} />
                 {renderSecao(segurancaItens)}
 
-                <SecaoTitulo titulo={t("configuracoes.secoes.plano")} cores={cores} />
+                <SecaoTitulo titulo={t("configuracoes.secoes.plano")} cores={cores} escalaFonte={escalaFonte} />
                 {renderSecao(planoItens)}
 
-                <SecaoTitulo titulo={t("configuracoes.secoes.preferencias")} cores={cores} />
+                <SecaoTitulo titulo={t("configuracoes.secoes.preferencias")} cores={cores} escalaFonte={escalaFonte} />
                 {renderSecao(preferenciasItens)}
 
-                <SecaoTitulo titulo={t("configuracoes.secoes.suporte")} cores={cores} />
+                <SecaoTitulo titulo={t("configuracoes.secoes.suporte")} cores={cores} escalaFonte={escalaFonte} />
                 {renderSecao(suporteItens)}
 
                 <TouchableOpacity

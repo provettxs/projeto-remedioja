@@ -165,7 +165,18 @@ export async function getDatabase(): Promise<any> {
         favorita      INTEGER NOT NULL DEFAULT 0 CHECK(favorita IN (0, 1)),
         criado_em     TEXT    NOT NULL DEFAULT (datetime('now'))
       )`,
-  );
+    );
+
+    await db.execAsync(
+        `CREATE TABLE IF NOT EXISTS email_verificacao (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    email       TEXT NOT NULL,
+    codigo      TEXT NOT NULL,
+    expiracao   TEXT NOT NULL,
+    usado       INTEGER NOT NULL DEFAULT 0 CHECK(usado IN (0,1)),
+    criado_em   TEXT NOT NULL DEFAULT (datetime('now'))
+  )`
+    );
 
   await db.execAsync(
     "CREATE INDEX IF NOT EXISTS idx_notificacao_usuario ON notificacao(usuario_id, lida)",

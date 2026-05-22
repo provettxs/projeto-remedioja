@@ -89,13 +89,20 @@
       "enderecoObrigatorio": "O endereço é obrigatório.",
       "erroSalvar": "Não foi possível salvar a farmácia.",
       "naoPerm": "Não permitido",
+      "semTelefone": "Esta farmácia não tem telefone cadastrado.",
       "parceiraRemover": "Farmácias parceiras não podem ser removidas.",
       "removerTitulo": "Remover Farmácia",
       "removerMsg": "Deseja remover \"{{nome}}\" da lista?",
       "cancelar": "Cancelar",
       "remover": "Remover",
       "erroGps": "Não foi possível obter a localização.",
-      "erroCarregar": "Não foi possível carregar as farmácias."
+      "erroCarregar": "Não foi possível carregar as farmácias.",
+      "ok": "OK",
+      "tentarNovamente": "Tentar novamente",
+      "servicoIndisponivel": "Serviço indisponível",
+      "proximasIndisponivelMsg": "Não foi possível buscar farmácias próximas no momento. O serviço de mapas pode estar sobrecarregado. Tente novamente em alguns instantes.",
+      "erro": "Erro",
+      "erroRetry": "Serviço ainda indisponível. Tente mais tarde."
     }
   },
   "configuracoes": {
@@ -119,7 +126,9 @@
     },
     "vinculos": {
       "vincular": "Vincular Cuidador / Médico",
-      "vincularSub": "Escanear QR code ou inserir código"
+      "vincularSub": "Escanear QR code ou inserir código",
+      "meuQrCode": "Meu QR Code",
+      "meuQrCodeSub": "Exibir meu código para cuidador ou médico escanear"
     },
     "seguranca": {
       "senha": "Alterar Senha",
@@ -135,6 +144,9 @@
       "pagamentoSub": "Cartão, PIX, boleto"
     },
     "notif": {
+      "verTodas": "Ver Notificações",
+      "naoLidas_one": "{{count}} não lida",
+      "naoLidas_other": "{{count}} não lidas",
       "dose": "Lembretes de Dose",
       "doseSub": "Avisos no horário do medicamento",
       "estoque": "Alerta de Estoque Baixo",
@@ -174,6 +186,7 @@
       "permNegadaTitulo": "Permissão negada",
       "permNegadaMsg": "Ative as notificações nas configurações do celular para receber alertas.",
       "pagamentoMsg": "Gerenciar pagamento (em breve)",
+      "biometriaPrompt": "Confirme sua identidade para ativar a biometria",
       "sobreMsg": "Versão 1.0.0\n© 2026 PUC Minas\nTodos os direitos reservados."
     },
     "modais": {

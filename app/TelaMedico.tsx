@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View, Modal, Alert, Image } from 'react-native';
 import { buscarDashboardMedico, buscarPacientesDoCuidador, DashboardMedico, } from '../src/RemedioJa/services/medicoDashboardService';
@@ -23,7 +23,7 @@ export default function TelaMedico() {
     useEffect(() => {
         const carregarUsuarioLogado = async () => {
             try {
-                const jsonValue = await AsyncStorage.getItem("@usuario_logado");
+                const jsonValue = await AsyncStorage.getItem("@sessao_ativa");
                 const usuarioLogado = jsonValue != null ? JSON.parse(jsonValue) : null;
 
                 if (usuarioLogado && usuarioLogado.id) {

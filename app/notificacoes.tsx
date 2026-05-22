@@ -15,6 +15,7 @@ import { useTranslation } from "react-i18next";
 import BarraNavegacao from "../src/RemedioJa/components/BarraNavegacao";
 import {
   buscarPorUsuario,
+  criarNotificacao,
   deletarNotificacao,
   deletarTodasNotificacoes,
   marcarComoLida,
@@ -112,12 +113,11 @@ export default function NotificacoesScreen() {
     }, [carregarNotificacoes]),
   );
 
-  // Re-dispara quando usuarioId carrega do AsyncStorage (null → número)
+  // Garante recarregamento quando usuarioId termina de carregar do AsyncStorage
+  // (caso a tela já estivesse focada antes do hook retornar o valor real)
   useEffect(() => {
-    if (usuarioId !== null) {
-      carregarNotificacoes();
-    }
-  }, [usuarioId]);
+    carregarNotificacoes();
+  }, [carregarNotificacoes]);
 
   const naoLidas = notificacoes.filter((n) => !n.lida).length;
 
@@ -127,7 +127,7 @@ export default function NotificacoesScreen() {
       : notificacoes.filter((n) => n.tipo === filtroAtivo);
 
   const marcarTodasLidas = async () => {
-    if (!usuarioId || usuarioId < 0) return;
+    if (usuarioId === null || usuarioId < 0) return;
     await marcarTodasComoLidas(usuarioId);
     setNotificacoes((prev) => prev.map((n) => ({ ...n, lida: true })));
   };
@@ -145,9 +145,23 @@ export default function NotificacoesScreen() {
   };
 
   const limparTodas = async () => {
-    if (!usuarioId || usuarioId < 0) return;
+    if (usuarioId === null || usuarioId < 0) return;
     await deletarTodasNotificacoes(usuarioId);
     setNotificacoes([]);
+  };
+
+  const gerarDemo = async () => {
+    if (usuarioId === null || usuarioId < 0) return;
+    const demos: { tipo: TipoNotificacao; mensagem: string }[] = [
+      { tipo: "ALERTA_DOSE", mensagem: "Está na hora de tomar Paracetamol 500mg" },
+      { tipo: "DOSE_PERDIDA", mensagem: "Você perdeu a dose das 14:00 de Ibuprofeno" },
+      { tipo: "ESTOQUE_BAIXO", mensagem: "Dipirona está acabando — apenas 3 comprimidos restantes" },
+      { tipo: "SOS", mensagem: "Contato de emergência acionado" },
+    ];
+    for (const d of demos) {
+      await criarNotificacao({ usuario_id: usuarioId, ...d });
+    }
+    await carregarNotificacoes();
   };
 
   return (
@@ -164,6 +178,11 @@ export default function NotificacoesScreen() {
         </TouchableOpacity>
         <Text style={styles.titulo}>{t("notificacoes.titulo")}</Text>
         <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
+          {!isWeb && (
+            <TouchableOpacity onPress={gerarDemo} style={styles.btnDemo}>
+              <Ionicons name="add-circle-outline" size={18} color="#fff" />
+            </TouchableOpacity>
+          )}
           <TouchableOpacity onPress={limparTodas}>
             <Text style={styles.btnLimpar}>{t("notificacoes.limpar")}</Text>
           </TouchableOpacity>
@@ -314,6 +333,13 @@ const styles = StyleSheet.create({
   btnVoltar: { padding: 4 },
   titulo: { fontSize: 18, fontWeight: "bold", color: "#004080" },
   btnLimpar: { fontSize: 14, color: "#004080", fontWeight: "600" },
+  btnDemo: {
+    backgroundColor: "#004080",
+    borderRadius: 16,
+    padding: 4,
+    justifyContent: "center",
+    alignItems: "center",
+  },
   avisoWeb: {
     flex: 1,
     alignItems: "center",

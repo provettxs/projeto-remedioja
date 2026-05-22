@@ -190,96 +190,216 @@ Obs.: todas as informações para gerar os indicadores devem estar no diagrama d
      
 ## Diagrama de Casos de Uso
 
-O diagrama de casos de uso é o próximo passo após a elicitação de requisitos, que utiliza um modelo gráfico e uma tabela com as descrições sucintas dos casos de uso e dos atores. Ele contempla a fronteira do sistema e o detalhamento dos requisitos funcionais com a indicação dos atores, casos de uso e seus relacionamentos. 
+O diagrama de casos de uso é um modelo gráfico essencial que segue a notação da Linguagem de Modelagem Unificada (UML) versão 2.5. Ele representa a interação entre os atores (usuários e sistemas externos) e o sistema **RemédioJá**, delimitando a fronteira do sistema e detalhando os Requisitos Funcionais (RF) através dos casos de uso e seus relacionamentos (inclusão, extensão e associação).
+
+
+
 ```mermaid
-flowchart LR
+graph TB
+    subgraph Sistema["🏥 Sistema RemédioJá"]
+        UC1["&#60;&#60;include&#62;&#62;<br/>Autenticar Usuário<br/>(RF-16)"]
+        UC2["Cadastrar Conta - Idoso<br/>(RF-01)"]
+        UC3["Cadastrar Conta - Cuidador<br/>(RF-02)"]
+        UC4["Vincular Contas por QR Code<br/>(RF-03)"]
+        UC5["Escanear Receita com OCR<br/>(RF-05)"]
+        UC6["Realizar Agendamento Manual<br/>(RF-06)"]
+        UC7["Validar Dados de Medicação<br/>(RF-08)"]
+        UC8["Gerar Cronograma de Medicamentos<br/>"]
+        UC9["Emitir Alertas de Medicação<br/>(RF-09)"]
+        UC10["Confirmar Ingestão de Remédio<br/>(RF-10)"]
+        UC11["Registrar Intercorrências<br/>"]
+        UC12["Notificar Falha de Cumprimento<br/>(RF-11)"]
+        UC13["Monitorar Adesão do Paciente<br/>"]
+        UC14["Gerar Relatório de Adesão<br/>(RF-15)"]
+        UC15["Gerenciar Estoque de Medicamentos<br/>(RF-12)"]
+        UC16["Ativar Botão de Emergência SOS<br/>(RF-13)"]
+        UC17["Gerenciar Múltiplos Cuidadores<br/>(RF-04)"]
+        UC18["Configuração Remota de Medicações<br/>(RF-07)"]
+        UC19["Monitorar Bateria do Dispositivo<br/>(RF-14)"]
+    end
 
-%% =========================
-%% ATORES
-%% =========================
-Idoso((Idoso))
-Cuidador((Cuidador/Familiar))
-Medico((Médico))
-SistemaOCR((Sistema OCR/API))
+    %% Atores
+    Idoso["👤 Idoso"]
+    Cuidador["👥 Cuidador/<br/>Familiar"]
+    CuidadorProf["👨‍⚕️ Cuidador<br/>Profissional"]
+    Medico["🏥 Médico<br/>Geriatra"]
+    SistemaOCR["🔧 Serviço OCR<br/>(API Externa)"]
+    SistemaGPS["📍 Serviço GPS<br/>(API Externa)"]
 
-%% =========================
-%% FRONTEIRA DO SISTEMA
-%% =========================
-subgraph Sistema [RemédioJá]
+    %% Relacionamentos - Idoso
+    Idoso -->|participa| UC2
+    Idoso -->|participa| UC1
+    Idoso -->|participa| UC5
+    Idoso -->|participa| UC6
+    Idoso -->|participa| UC9
+    Idoso -->|participa| UC10
+    Idoso -->|participa| UC11
+    Idoso -->|participa| UC15
+    Idoso -->|participa| UC16
 
-    %% --- AUTENTICAÇÃO E VÍNCULO ---
-    UC1[RF-01 Cadastrar Idoso]
-    UC2[RF-02 Cadastrar Cuidador]
-    UC3[RF-03 Vincular Contas]
+    %% Relacionamentos - Cuidador Familiar
+    Cuidador -->|participa| UC3
+    Cuidador -->|participa| UC1
+    Cuidador -->|participa| UC4
+    Cuidador -->|participa| UC6
+    Cuidador -->|participa| UC13
+    Cuidador -->|participa| UC12
+    Cuidador -->|participa| UC15
+    Cuidador -->|participa| UC17
+    Cuidador -->|participa| UC18
 
-    %% --- ENTRADA DE DADOS ---
-    UC4[RF-05 Escanear Receita]
-    UC5[RF-06 Agendamento Manual]
-    UC6[RF-08 Validar Dados]
+    %% Relacionamentos - Cuidador Profissional
+    CuidadorProf -->|participa| UC11
+    CuidadorProf -->|participa| UC13
 
-    %% --- GESTÃO DE MEDICAÇÃO ---
-    UC7[Gerar Cronograma]
-    UC8[RF-09 Emitir Alertas]
-    UC9[RF-10 Confirmar Ingestão]
-    UC10[Registrar Intercorrência]
+    %% Relacionamentos - Médico
+    Medico -->|participa| UC13
+    Medico -->|participa| UC14
 
-    %% --- MONITORAMENTO ---
-    UC11[RF-11 Notificar Falha]
-    UC12[Monitorar Adesão]
-    UC13[RF-15 Gerar Relatório]
+    %% Relacionamentos - Serviços Externos
+    SistemaOCR -->|interage| UC5
+    SistemaGPS -->|interage| UC16
 
-    %% --- SUPORTE ---
-    UC14[RF-12 Gerenciar Estoque]
-    UC15[RF-13 Botão SOS]
+    %% Relacionamentos de Inclusão (<<include>>)
+    UC5 -->|<<include>>| UC7
+    UC6 -->|<<include>>| UC7
+    UC7 -->|<<include>>| UC8
+    UC10 -->|<<include>>| UC11
+    UC13 -->|<<include>>| UC14
 
-end
+    %% Relacionamentos de Extensão (<<extend>>)
+    UC9 -->|<<extend>>| UC12
+    UC10 -->|<<extend>>| UC11
+    UC16 -->|<<extend>>| UC19
 
-%% =========================
-%% RELAÇÕES DOS ATORES
-%% =========================
+    %% Relacionamentos de Generalização (Herança)
+    CuidadorProf -.->|especialização de| Cuidador
 
-%% Idoso
-Idoso --> UC1
-Idoso --> UC4
-Idoso --> UC5
-Idoso --> UC8
-Idoso --> UC9
-Idoso --> UC10
-Idoso --> UC14
-Idoso --> UC15
-
-%% Cuidador
-Cuidador --> UC2
-Cuidador --> UC3
-Cuidador --> UC5
-Cuidador --> UC12
-Cuidador --> UC11
-Cuidador --> UC14
-
-%% Médico
-Medico --> UC12
-Medico --> UC13
-
-%% Sistema externo
-SistemaOCR --> UC4
-
-%% =========================
-%% RELAÇÕES UML (SIMULADAS)
-%% =========================
-
-%% INCLUDE (obrigatório)
-UC4 -.->|<<include>>| UC6
-UC5 -.->|<<include>>| UC6
-UC6 -.->|<<include>>| UC7
-UC12 -.->|<<include>>| UC13
-
-%% EXTEND (opcional)
-UC9 -.->|<<extend>>| UC10
-UC8 -.->|<<extend>>| UC11
-
+    style Sistema fill:#e1f5ff
+    style UC1 fill:#fff9c4
+    style Idoso fill:#c8e6c9
+    style Cuidador fill:#c8e6c9
+    style CuidadorProf fill:#c8e6c9
+    style Medico fill:#ffccbc
+    style SistemaOCR fill:#f0f4c3
+    style SistemaGPS fill:#f0f4c3
 ```
 
-<sub><em>Referência: LUCIDCHART (ferramenta de diagramação).</em></sub>
+### Especificação de Atores
+
+| ID | Ator | Descrição | Responsabilidades |
+|:--:|------|-----------|-------------------|
+| A1 | **Idoso** | Usuário final com limitações motoras e visuais | Registrar medicamentos, confirmar ingestão, ativar SOS, visualizar alertas |
+| A2 | **Cuidador/Familiar** | Responsável pela supervisão remota do idoso | Vincular contas, adicionar/alterar medicamentos, monitorar adesão, receber notificações |
+| A3 | **Cuidador Profissional** | Profissional de saúde que auxilia na administração | Registrar intercorrências, monitorar adesão, documentar ocorrências |
+| A4 | **Médico Geriatra** | Profissional médico responsável pelo tratamento | Visualizar relatórios de adesão, analisar dados clínicos |
+| A5 | **Sistema OCR (API Externa)** | Serviço de reconhecimento óptico de caracteres | Extrair dados de prescrições médicas em fotos |
+| A6 | **Sistema GPS (API Externa)** | Serviço de geolocalização | Determinar localização para botão SOS e busca de farmácias |
+
+### Descrição dos Casos de Uso
+
+#### **GRUPO 1: AUTENTICAÇÃO E GERENCIAMENTO DE CONTAS**
+
+| ID | Caso de Uso | Descrição | Ator Primário | Pré-condição | Fluxo Principal | Pós-condição |
+|:--:|------------|-----------|:--:|:--:|:--:|:--:|
+| **UC1** | Autenticar Usuário (RF-16) | Permite que o usuário acesse sua conta com e-mail e senha | Idoso, Cuidador, Médico | Usuário possuir conta criada | 1. Inserir e-mail e senha<br/>2. Sistema valida credenciais<br/>3. Usuário é autenticado | Usuário redirecionado para dashboard correspondente |
+| **UC2** | Cadastrar Conta - Idoso (RF-01) | Registro simplificado do idoso com nome, telefone e foto | Idoso | Sistema disponível | 1. Acessar tela de cadastro<br/>2. Preencher dados<br/>3. Validar telefone via SMS<br/>4. Confirmar cadastro | Idoso registrado e autenticado |
+| **UC3** | Cadastrar Conta - Cuidador (RF-02) | Registro de cuidador/familiar com e-mail e telefone | Cuidador | Sistema disponível | 1. Acessar tela de cadastro (opção Cuidador)<br/>2. Preencher e-mail, telefone, senha<br/>3. Confirmar cadastro | Cuidador registrado |
+| **UC4** | Vincular Contas por QR Code (RF-03) | Conectar conta de cuidador à de idoso através de código QR | Cuidador | Ambos possuem contas criadas | 1. Idoso gera QR Code na tela<br/>2. Cuidador escaneia código<br/>3. Sistema confirma vinculação | Contas vinculadas; cuidador pode monitorar idoso |
+
+---
+
+#### **GRUPO 2: ENTRADA E VALIDAÇÃO DE DADOS DE MEDICAÇÃO**
+
+| ID | Caso de Uso | Descrição | Ator Primário | Pré-condição | Fluxo Principal | Pós-condição |
+|:--:|------------|-----------|:--:|:--:|:--:|:--:|
+| **UC5** | Escanear Receita com OCR (RF-05) | Leitura automática de prescrição via foto com Inteligência Artificial (IA) e OCR | Idoso, Cuidador | Foto de receita clara | 1. Acessar módulo de escaneamento<br/>2. Fotografar receita<br/>3. Sistema processa via API OCR<br/>4. Incluir UC7 (Validar Dados) | Dados da prescrição extraídos |
+| **UC6** | Realizar Agendamento Manual (RF-06) | Interface passo a passo com botões gigantes para entrada manual de medicamentos | Idoso, Cuidador | Sistema disponível | 1. Acessar tela de agendamento<br/>2. Preencher nome do remédio, dose, horários<br/>3. Incluir UC7 (Validar Dados) | Medicamento agendado |
+| **UC7** | Validar Dados de Medicação (RF-08) | Ecrã obrigatório de confirmação dos dados inseridos | Idoso, Cuidador | Dados inseridos via UC5 ou UC6 | 1. Exibir resumo dos dados<br/>2. Usuário confirma ou corrige<br/>3. Incluir UC8 (Gerar Cronograma) | Dados validados e salvos |
+| **UC8** | Gerar Cronograma de Medicamentos | Criação automática do cronograma com horários de dose | Sistema | UC7 concluído | 1. Sistema organiza horários<br/>2. Armazena em SQLite (offline)<br/>3. Sincroniza com servidor | Cronograma criado e persistido |
+
+---
+
+#### **GRUPO 3: GESTÃO DE MEDICAÇÃO E ALERTAS**
+
+| ID | Caso de Uso | Descrição | Ator Primário | Pré-condição | Fluxo Principal | Pós-condição |
+|:--:|------------|-----------|:--:|:--:|:--:|:--:|
+| **UC9** | Emitir Alertas de Medicação (RF-09) | Notificações visuais e sonoras persistentes no horário da dose | Sistema | Cronograma criado | 1. Horário da dose é atingido<br/>2. Sistema dispara alerta (som + visual)<br/>3. Estender UC12 (Notificar Falha) se não confirmado em X minutos | Alerta exibido no dispositivo |
+| **UC10** | Confirmar Ingestão de Remédio (RF-10) | Botão proeminente "TOMEI" no lock screen do idoso | Idoso | Alerta ativo | 1. Idoso pressiona botão "TOMEI"<br/>2. Incluir UC11 (Registrar Intercorrências)<br/>3. Registrar timestamp e confirmar | Ingestão confirmada; alerta encerrado |
+| **UC11** | Registrar Intercorrências | Documentação de eventos anormais (vômito, recusa, etc.) | Idoso, Cuidador Profissional | Ingestão em progresso | 1. Usuário seleciona tipo de intercorrência<br/>2. Adiciona observações<br/>3. Salva registro | Intercorrência documentada para análise médica |
+| **UC12** | Notificar Falha de Cumprimento (RF-11) | Alerta ao cuidador se idoso não confirmar dose após X minutos | Sistema, Cuidador | UC9 ativo há mais de X minutos sem confirmação | 1. Sistema detecta timeout<br/>2. Envia notificação ao cuidador<br/>3. Plano Ouro (RF-11) | Cuidador notificado |
+
+---
+
+#### **GRUPO 4: MONITORAMENTO E RELATÓRIOS**
+
+| ID | Caso de Uso | Descrição | Ator Primário | Pré-condição | Fluxo Principal | Pós-condição |
+|:--:|------------|-----------|:--:|:--:|:--:|:--:|
+| **UC13** | Monitorar Adesão do Paciente | Dashboard de adesão em tempo real com gráficos e histórico | Cuidador, Cuidador Profissional, Médico | Medicamentos agendados e doses registradas | 1. Acessar dashboard de adesão<br/>2. Visualizar gráficos e timeline<br/>3. Incluir UC14 (Gerar Relatório) | Dados de adesão exibidos |
+| **UC14** | Gerar Relatório de Adesão (RF-15) | Documento em Formato de Documento Portátil (PDF) mensal com percentual de adesão | Médico, Cuidador | Dados de adesão disponíveis | 1. Acessar módulo de relatórios<br/>2. Incluir UC13 (Monitorar Adesão)<br/>3. Exportar como PDF<br/>4. Salvar no dispositivo | PDF gerado e disponível |
+
+---
+
+#### **GRUPO 5: GESTÃO DE ESTOQUE E SUPORTE**
+
+| ID | Caso de Uso | Descrição | Ator Primário | Pré-condição | Fluxo Principal | Pós-condição |
+|:--:|------------|-----------|:--:|:--:|:--:|:--:|
+| **UC15** | Gerenciar Estoque de Medicamentos (RF-12) | Aviso automático quando medicamento está prestes a acabar (3 dias antes) | Idoso, Cuidador | Medicamentos cadastrados | 1. Sistema monitora quantidade<br/>2. Detecta limiar de 3 dias<br/>3. Notifica idoso e cuidador | Notificação enviada; estoque atualizado |
+| **UC16** | Ativar Botão de Emergência SOS (RF-13) | Botão de pânico que liga para cuidador e envia localização GPS | Idoso | Sistema disponível | 1. Idoso pressiona botão SOS<br/>2. Sistema obtém localização via UC19<br/>3. Conecta chamada telefônica<br/>4. Envia coordenadas GPS ao cuidador | Cuidador contatado e localizado |
+| **UC19** | Monitorar Bateria do Dispositivo (RF-14) | Notifica cuidador se bateria do idoso está abaixo de 10% | Sistema, Cuidador | Aplicativo em execução | 1. Sistema verifica nível de bateria<br/>2. Se < 10%, estender UC16<br/>3. Enviar alerta ao cuidador | Cuidador notificado sobre bateria baixa |
+
+---
+
+#### **GRUPO 6: RECURSOS PREMIUM (PLANO OURO)**
+
+| ID | Caso de Uso | Descrição | Ator Primário | Pré-condição | Fluxo Principal | Pós-condição |
+|:--:|------------|-----------|:--:|:--:|:--:|:--:|
+| **UC17** | Gerenciar Múltiplos Cuidadores (RF-04) | Permite que vários familiares monitorem o mesmo idoso | Idoso, Cuidador | Plano Ouro ativo | 1. Idoso/Cuidador acessa configurações<br/>2. Adiciona novos cuidadores por e-mail<br/>3. Define permissões de cada um | Múltiplos cuidadores vinculados |
+| **UC18** | Configuração Remota de Medicações (RF-07) | Cuidador altera medicamentos no dispositivo do idoso remotamente | Cuidador | Plano Ouro ativo; contas vinculadas | 1. Cuidador acessa painel remoto<br/>2. Modifica medicamento<br/>3. Sistema sincroniza em tempo real<br/>4. Incluir UC8 (Gerar novo Cronograma) | Alteração refletida no dispositivo do idoso |
+
+---
+
+### Relacionamentos UML
+
+#### **Relacionamentos de Inclusão (<<include>>)**
+Representam funcionalidades **obrigatórias** e reutilizáveis:
+
+- **UC5 →[<<include>>]→ UC7**: Escanear Receita **obrigatoriamente** inclui Validar Dados
+- **UC6 →[<<include>>]→ UC7**: Agendamento Manual **obrigatoriamente** inclui Validar Dados
+- **UC7 →[<<include>>]→ UC8**: Validação **obrigatoriamente** gera Cronograma
+- **UC10 →[<<include>>]→ UC11**: Confirmação **pode** incluir Registro de Intercorrências
+- **UC13 →[<<include>>]→ UC14**: Monitorar Adesão **obrigatoriamente** precede Gerar Relatório
+
+#### **Relacionamentos de Extensão (<<extend>>)**
+Representam comportamentos **opcionais** sob certas condições:
+
+- **UC9 →[<<extend>>]→ UC12**: Emitir Alertas **estende** para Notificar Falha (se não confirmado em X minutos)
+- **UC10 →[<<extend>>]→ UC11**: Confirmar Ingestão **pode estender** para Registrar Intercorrências (se houver evento anormal)
+- **UC16 →[<<extend>>]→ UC19**: Botão SOS **estende** para Monitorar Bateria (como medida de emergência)
+
+#### **Relacionamentos de Generalização**
+Representam especialização de atores:
+
+- **Cuidador Profissional** é uma especialização de **Cuidador Familiar** (herança de atores)
+
+---
+
+### Siglas Utilizadas no Diagrama
+
+| Sigla | Significado | Contexto |
+|-------|------------|----------|
+| **RF** | Requisitos Funcionais | Identificadores dos requisitos (ex: RF-01, RF-05) |
+| **OCR** | Reconhecimento Óptico de Caracteres | Tecnologia para leitura de prescrições médicas digitais |
+| **IA** | Inteligência Artificial | Capacidade de processamento automático de imagens |
+| **GPS** | Sistema de Posicionamento Global | Tecnologia para obtenção de coordenadas geográficas |
+| **PDF** | Formato de Documento Portátil | Padrão de arquivo para exportação de relatórios |
+| **LGPD** | Lei Geral de Proteção de Dados | Regulamentação de privacidade aplicável ao projeto |
+| **UML** | Linguagem de Modelagem Unificada | Notação padrão internacional para diagramas de software |
+| **RNF** | Requisitos Não Funcionais | Propriedades de qualidade do sistema |
+| **SOS** | Save Our Souls (Pedido de Socorro) | Funcionalidade de emergência do sistema |
+| **QR Code** | Quick Response Code | Código bidimensional para vinculação de contas |
+
+<sub><em>Referências: OMG UML 2.5 (2015); LUCIDCHART; RATIONAL ROSE.</em></sub>
 
 # Matriz de Rastreabilidade
 

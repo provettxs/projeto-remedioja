@@ -289,7 +289,8 @@ export default function MedicoScreen() {
               {salvando ? "Salvando..." : "Salvar Informações"}
             </Text>
           </TouchableOpacity>
-        </ScrollView>
+
+          </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
