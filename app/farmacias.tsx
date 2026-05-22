@@ -135,8 +135,7 @@ export default function FarmaciasScreen() {
               } catch (e) {
                 console.warn(`[Farmácias] Erro ao geocodificar "${f.nome}":`, e);
               }
-            }
-            // Rebusca ap├│s atualizar as coords
+            // Rebusca após atualizar as coords
             lista = await buscarFarmacias();
           }
         }

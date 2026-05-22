@@ -7,7 +7,9 @@
 | **Requisito Associado** | RF-01 – Cadastro de usuário permitindo os perfis Idoso, Cuidador e Médico com Nome, E-mail, Telefone e Senha. |
 | **Descrição do Teste na Aplicação** | Preencher o formulário de cadastro com dados válidos, selecionar o tipo de perfil desejado (Idoso, Cuidador ou Médico) e acionar o botão "Finalizar Cadastro". |
 | **Critério de Êxito** | Cadastro realizado com sucesso e usuário autenticado. |
-| **Registro de Evidência** | https://drive.google.com/file/d/16uZEl3SIXSlN_k5zZ9YscrITQ59kdkkb/view?usp=sharing |
+| **Registro de Evidência** | <video src="https://github.com/user-attachments/assets/aabf9191-3419-4a6b-b6a6-7524b971163f" controls width="100%" preload="metadata"></video> |
+
+---
 
 ## CT02 – Login Usuário
 
@@ -16,7 +18,9 @@
 | **Requisito Associado** | RF-16 – Permitir que o usuário faça login na sua conta com e-mail e senha. |
 | **Descrição do Teste na Aplicação** | Inserir e-mail e senha previamente cadastrados, acionar o botão "Entrar no App" e verificar o redirecionamento para a tela inicial correspondente ao perfil do usuário (Idoso, Cuidador ou Médico). |
 | **Critério de Êxito** | O login foi realizado com sucesso e o usuário é redirecionado para a página inicial autenticado. |
-| **Registro de Evidência** | https://drive.google.com/file/d/16q8L6Ys5mBgb-AK_l0aYu-AN0MEGJRii/view?usp=sharing |
+| **Registro de Evidência** | <video src="https://github.com/user-attachments/assets/79246de3-2de8-4329-8dff-4b492f196a81" controls width="100%" preload="metadata"></video> |
+
+---
 
 ## CT03 – Exportar PDF
 
@@ -26,6 +30,8 @@
 | **Descrição do Teste na Aplicação** | Na tela do medico, ao rolar ate o final da pagina encontrara um botão para exportar os dados do paciente em um PDF. Ao clicar o PDF deve ser exportado e salvo no celular. |
 | **Critério de Êxito** | O PDF é exportado com os dados corretos do paciente selecionado. |
 | **Registro de Evidência** | https://drive.google.com/file/d/1-9fRtT31MUg68Dijj1zY7I3Ui1FEgxFa/view?usp=drive_link |
+
+---
 
 ## CT04 – Alterar o plano premium
 
@@ -45,9 +51,7 @@
 | **Requisito Associado** | História de Usuário – Mariana (Cuidadora Familiar): Consultar farmácias próximas para repor o estoque de medicamentos de forma rápida e econômica. |
 | **Descrição do Teste na Aplicação** | Na tela "Farmácias", o usuário toca em "Ativar GPS", concede permissão de localização e aguarda o carregamento. O app obtém as coordenadas do dispositivo via `expo-location`, realiza uma requisição POST à Overpass API com uma query OverpassQL buscando `amenity=pharmacy` num raio de 5 km, tenta até três servidores mirrors em sequência com timeout de 20 s cada, e exibe os resultados ordenados por distância com badge "OpenStreetMap". Farmácias sem resposta dos três mirrors exibem alerta com opção de "Tentar novamente". |
 | **Critério de Êxito** | Banner de GPS muda para "Localização ativa"; filtro "Próximas" é selecionado automaticamente; farmácias OSM aparecem com distância em metros/km, badge azul e sem botões de editar/remover; botão "Rota" abre o aplicativo de mapas externo com as coordenadas corretas. |
-| **Registro de Evidência** |https://github.com/user-attachments/assets/aa398ec6-14f4-43e5-85ea-1447a571b352|
-
- 
+| **Registro de Evidência** |[![Preview do vídeo](https://via.placeholder.com/800x450.png?text=Clique+para+assistir)](https://github.com/user-attachments/assets/aa398ec6-14f4-43e5-85ea-1447a571b352)|
 
 ---
 
@@ -60,8 +64,6 @@
 | **Critério de Êxito** | A farmácia aparece na lista com os dados informados e badge de status aberta/fechada; ao favoritar, o coração fica vermelho; no filtro "Favoritas" a farmácia é listada; ao ativar o GPS, a distância é calculada e exibida. |
 | **Registro de Evidência** |https://github.com/user-attachments/assets/8f69b809-be26-4849-b4e3-b715e5f0c8ea|
 
- 
-
 ---
 
 ## CT07 – Visualizar e gerenciar notificações
@@ -73,8 +75,6 @@
 | **Critério de Êxito** | Notificações exibidas por tipo com visual correto; badge decrementado ao marcar como lida; item removido da lista ao excluir. |
 | **Registro de Evidência** |https://github.com/user-attachments/assets/efa9f757-b14f-4aac-b568-c0c8fbe37bee|
 
-
-
 ---
 
 ## CT08 – Alterar idioma, acessibilidade, QR Code e encerramento de sessão
@@ -85,10 +85,6 @@
 | **Descrição do Teste na Aplicação** | O usuário acessa "Configurações" e altera o idioma para inglês, confirmando que toda a interface (incluindo barra de navegação e textos das telas) é traduzida imediatamente. Depois retorna ao português. Em Acessibilidade, ajusta a fonte para "Extra Grande" e ativa o modo escuro; fecha e reabre o app verificando que as preferências persistem via `AsyncStorage`. Toca em "Sair" e confirma redirecionamento para a tela de login. Na tela "Novo Remédio", aciona o ícone de câmera e escaneia um QR Code ou código de barras de um medicamento, verificando que o campo é preenchido automaticamente. |
 | **Critério de Êxito** | Interface traduzida instantaneamente ao trocar idioma; tamanho de fonte e tema escuro persistem após reiniciar o app; botão "Sair" desloga o usuário e redireciona para o login; QR Code lê e preenche o campo do remédio corretamente. |
 | **Registro de Evidência** | https://github.com/user-attachments/assets/2c12f598-12ed-4847-91a8-dfaa4659632b |
-
----
-
-Aqui está a continuação dos registros, formatados exatamente no mesmo padrão para você apenas copiar e colar no seu arquivo do GitHub:
 
 ---
 
@@ -132,7 +128,9 @@ Aqui está a continuação dos registros, formatados exatamente no mesmo padrão
 | **Requisito Associado** | RF-01 – Cadastro/Edição de usuário com Nome, Telefone e Foto de Perfil. |
 | **Descrição do Teste na Aplicação** | O usuário acessa a tela "Editar Perfil", altera a foto através da galeria e atualiza o telefone. Após salvar, o usuário realiza o logout e um novo login para verificar se os dados e a imagem foram recuperados corretamente. |
 | **Critério de Êxito** | Os dados e o caminho da imagem de perfil são recuperados com sucesso do SQLite/AsyncStorage após nova autenticação. |
-| **Registro de Evidência** | https://github.com/user-attachments/assets/408d20aa-6149-46b6-9155-3de90445241a |
+| **Registro de Evidência** | <video src="https://github.com/user-attachments/assets/efa9f757-b14f-4aac-b568-c0c8fbe37bee" controls width="100%" preload="metadata"></video> |
+
+---
 
 ## Relatório de testes de software
 
