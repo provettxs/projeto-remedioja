@@ -11,6 +11,7 @@ import {
   solicitarPermissaoNotificacao,
 } from "../src/RemedioJa/services/notificacaoNativa";
 
+
 function AppInit() {
   const router = useRouter(); // Hook de navegação do Expo Router
 
@@ -29,6 +30,7 @@ function AppInit() {
       } catch (e) {
         console.warn("[AppInit] solicitarPermissaoNotificacao:", e);
       }
+
       try {
         const json = await AsyncStorage.getItem("@sessao_ativa");
         if (json) {
@@ -44,34 +46,27 @@ function AppInit() {
 
     // ─── 2. LISTENERS DE NOTIFICAÇÃO (INTERCEPTADORES DE ALARME) ──────────
 
-    // Ouvinte A: Dispara se o idoso estiver usando o celular/app no exato momento
-    // Ouvinte A: App aberto ou em background
-
     const recebidaSubscription = Notifications.addNotificationReceivedListener(
       (notification) => {
         console.log(
-          "[AppInit] Notificação recebida em tempo de execução:",
+          "[AppInit] Notificação recebida em primeiro plano:",
           notification.request.content.title,
         );
-      },
-    );
 
-    /*const recebidaSubscription = Notifications.addNotificationReceivedListener(
-      (notification) => {
-        // Criamos uma interface rápida para o compilador entender o formato do seu payload
         const data = notification.request.content.data as {
           tipo?: string;
           medicamento?: string;
         };
 
+        // SE o app estiver aberto na mão dele, joga a tela do alarme na cara dele imediatamente!
         if (data && data.tipo === "ALERTA_DOSE" && data.medicamento) {
           router.push({
             pathname: "/alarme",
-            params: { medicamento: data.medicamento }, // Agora o TS sabe que é uma string!
+            params: { medicamento: data.medicamento },
           });
         }
       },
-    );*/
+    );
 
     // Ouvinte B: Clique na notificação com tela bloqueada / barra de tarefas
     const tocadaSubscription =

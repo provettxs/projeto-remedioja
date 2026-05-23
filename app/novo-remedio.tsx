@@ -17,6 +17,7 @@ import {
   View,
 } from "react-native";
 import { MedicamentoService } from "../src/RemedioJa/database/medicamento_db";
+import { sincronizarAlertas } from "../src/RemedioJa/services/monitorRemedios";
 
 const Colors = {
   primary: "#004080",
@@ -35,6 +36,7 @@ export default function NewRemedyScreen() {
   // ESTADOS DO FORMULÁRIO
   const [nome, setNome] = useState("");
   const [dosagem, setDosagem] = useState("");
+  const [unidade, setUnidade] = useState("UN");
   const [frequencia, setFrequencia] = useState("8");
   const [horario, setHorario] = useState("08:00");
   const [observacoes, setObservacoes] = useState("");
@@ -58,6 +60,7 @@ export default function NewRemedyScreen() {
     console.log("PARAMETROS RECEBIDOS:", params);
     if (params.nome) setNome(params.nome as string);
     if (params.dosagem) setDosagem(params.dosagem as string);
+    if (params.unidade) setUnidade(params.unidade as string);
     if (params.frequencia) setFrequencia(params.frequencia as string);
     if (params.horario) {
       setHorario(params.horario as string);
@@ -100,7 +103,7 @@ export default function NewRemedyScreen() {
           idoso_id: user.id,
           nome: nome.toUpperCase().trim(),
           dosagem: dosagem,
-          unidade: "UN",
+          unidade: unidade.toUpperCase().trim(),
           foto: imagemReceita,
           observacoes: observacoes,
         },
@@ -108,6 +111,8 @@ export default function NewRemedyScreen() {
         parseInt(frequencia),
         parseInt(duracaoDias),
       );
+
+      await sincronizarAlertas(user.id);
 
       // 2. Feedback profissional
       Alert.alert("Sucesso!", "Medicamento adicionado ao plano.", [

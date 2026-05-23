@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useFocusEffect, useRouter } from "expo-router";
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -100,6 +100,9 @@ export default function FarmaciasScreen() {
   const [farmaciasProximas, setFarmaciasProximas] = useState<FarmaciaProxima[]>([]);
   const [buscandoProximas, setBuscandoProximas] = useState(false);
 
+  const localizacaoRef = useRef(localizacao);
+  localizacaoRef.current = localizacao;
+
   const carregarFarmacias = useCallback(
     async (loc?: Coordenadas | null) => {
       if (isWeb) {
@@ -109,7 +112,7 @@ export default function FarmaciasScreen() {
       setCarregando(true);
       try {
         let lista = await buscarFarmacias();
-        const posicao = loc ?? localizacao;
+        const posicao = loc ?? localizacaoRef.current;
 
         // Se tiver GPS ativo, geocodifica em background as farm├ícias sem coordenadas
         if (posicao) {
@@ -135,6 +138,7 @@ export default function FarmaciasScreen() {
               } catch (e) {
                 console.warn(`[Farmácias] Erro ao geocodificar "${f.nome}":`, e);
               }
+            }
             // Rebusca após atualizar as coords
             lista = await buscarFarmacias();
           }
@@ -144,17 +148,15 @@ export default function FarmaciasScreen() {
           ...f,
           distanciaKm:
             posicao && f.latitude != null && f.longitude != null
-              ? calcularDistanciaKm(
-                  posicao.latitude,
-                  posicao.longitude,
-                  f.latitude,
-                  f.longitude,
-                )
+              ? calcularDistanciaKm(posicao, {
+                  latitude: f.latitude,
+                  longitude: f.longitude,
+                })
               : undefined,
         }));
         if (posicao)
           comDistancia.sort(
-            (a, b) => (a.distanciaKm ?? 9999) - (b.distanciaKm ?? 9999),
+            (a, b) => (a.distanciaKm ?? 9999) - (b.distanciaKm ?? 9999)
           );
         setFarmacias(comDistancia);
       } catch (e) {
@@ -164,8 +166,7 @@ export default function FarmaciasScreen() {
         setCarregando(false);
       }
     },
-    [isWeb, localizacao],
-  );
+    [isWeb, localizacaoRef]);
 
   useFocusEffect(
     useCallback(() => {

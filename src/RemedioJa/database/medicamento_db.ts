@@ -13,6 +13,7 @@ export interface Medicamento {
   observacoes?: string;
   duracao_dias?: number;
   frequencia_horas?: number;
+  horario?: string;
 }
 
 export const MedicamentoService = {
@@ -35,7 +36,7 @@ export const MedicamentoService = {
 
       const result = await db.runAsync(
         `INSERT INTO medicamento (idoso_id, nome, dosagem, unidade, foto, observacoes, tomado, data_termino, duracao_dias, frequencia_horas) 
-         VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           med.idoso_id,
           med.nome,
@@ -43,6 +44,7 @@ export const MedicamentoService = {
           med.unidade || "UN",
           med.foto ?? null,
           med.observacoes ?? null,
+          0,
           dataTermino.toISOString(),
           dias,
           freq,
@@ -59,9 +61,15 @@ export const MedicamentoService = {
         const horarioFormatado = `${h.toString().padStart(2, "0")}:${minuto.toString().padStart(2, "0")}`;
 
         await db.runAsync(
-          `INSERT INTO agendamento (medicamento_id, horario, dias_semana, ativo) 
-           VALUES (?, ?, ?, ?)`,
-          [medicamentoId, horarioFormatado, "Seg,Ter,Qua,Qui,Sex,Sab,Dom", 1],
+          `INSERT INTO agendamento (medicamento_id, horario, dias_semana, ativo, tomado) 
+           VALUES (?, ?, ?, ?, ?)`,
+          [
+            medicamentoId,
+            horarioFormatado,
+            "Seg,Ter,Qua,Qui,Sex,Sab,Dom",
+            1,
+            0,
+          ],
         );
       }
     });
@@ -72,25 +80,24 @@ export const MedicamentoService = {
   async getByIdoso(idosoId: number): Promise<Medicamento[]> {
     const db = await getDatabase();
     return (await db.getAllAsync(
-      `SELECT m.*, a.horario 
+      `SELECT m.*, a.horario, a.tomado 
        FROM medicamento m 
        INNER JOIN agendamento a ON m.id = a.medicamento_id 
        WHERE m.idoso_id = ? 
-       AND (m.data_termino IS NULL OR date(m.data_termino) >= date('now'))
        ORDER BY a.horario ASC`,
       [idosoId],
     )) as Medicamento[];
   },
 
-  // --- UPDATE (AQUI ESTAVA O ERRO) ---
-  async updateStatusTomado(id: number, tomado: boolean) {
+  // --- UPDATE (Atualizado para salvar o status no agendamento do horário correto) ---
+  async updateStatusTomado(id: number, horario: string, tomado: boolean) {
     const db = await getDatabase();
     const status = tomado ? 1 : 0;
 
-    return await db.runAsync("UPDATE medicamento SET tomado = ? WHERE id = ?", [
-      status,
-      id,
-    ]);
+    return await db.runAsync(
+      "UPDATE agendamento SET tomado = ? WHERE medicamento_id = ? AND horario = ?",
+      [status, id, horario],
+    );
   },
 
   // --- DELETE ---

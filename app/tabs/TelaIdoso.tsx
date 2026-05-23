@@ -32,16 +32,15 @@ const TelaIdoso = () => {
   const [nomePlano, setNomePlano] = useState<string>("Gratuito");
 
   // --- BUSCA DE DADOS NO BANCO ---
+  // --- BUSCA DE DADOS NO BANCO ---
   const carregarDados = useCallback(async () => {
     try {
-      // 1. Busca os dados da sessão salvos no login
       const jsonValue = await AsyncStorage.getItem("@sessao_ativa");
 
       if (jsonValue !== null) {
         const usuarioLogado = JSON.parse(jsonValue);
 
         if (usuarioLogado?.id) {
-          // 2. Atualiza o estado com o nome real
           setNomeIdoso(usuarioLogado.nome);
           setIdosoId(usuarioLogado.id);
           setPerfilFoto(
@@ -50,11 +49,20 @@ const TelaIdoso = () => {
           setNomePlano(usuarioLogado.plano || "Gratuito");
 
           // 3. Busca a lista de remédios usando o ID real do usuário
+          console.log(
+            `[TelaIdoso] Buscando remédios no banco para o Idoso ID: ${usuarioLogado.id}`,
+          );
           const dados = await MedicamentoService.getByIdoso(usuarioLogado.id);
+
+          // 👇 LOG CRÍTICO PARA DETECTAR O HYABAK 👇
+          console.log(
+            "[TelaIdoso] Retorno bruto do SQLite:",
+            JSON.stringify(dados, null, 2),
+          );
+
           setRemedios(dados);
         }
       } else {
-        // Caso não encontre a sessão
         console.log("Nenhum usuário logado encontrado no AsyncStorage");
         setNomeIdoso("Usuário não identificado");
       }
@@ -63,7 +71,6 @@ const TelaIdoso = () => {
       setNomeIdoso("Erro ao carregar");
     }
   }, []);
-
   useFocusEffect(
     useCallback(() => {
       carregarDados();
@@ -78,7 +85,7 @@ const TelaIdoso = () => {
     const novoStatus = !remedio.tomado;
 
     try {
-      await MedicamentoService.updateStatusTomado(id, novoStatus);
+      await MedicamentoService.updateStatusTomado(id, horario, novoStatus);
 
       // Atualiza apenas o item específico que tem aquele ID E aquele HORÁRIO
       setRemedios((prev) =>
@@ -144,91 +151,91 @@ const TelaIdoso = () => {
     }
   };
 
-    // TRAVA 1: LIMITE DE 2 REMÉDIOS
-    const handleAdicionarRemedio = () => {
-        const quantidadeRemediosUnicos = new Set(remedios.map((r) => r.id)).size;
+  // TRAVA 1: LIMITE DE 2 REMÉDIOS
+  const handleAdicionarRemedio = () => {
+    const quantidadeRemediosUnicos = new Set(remedios.map((r) => r.id)).size;
 
-        //Regra para o Plano Gratuito 
-        if (nomePlano === "Gratuito" && quantidadeRemediosUnicos >= 2) {
-            Alert.alert(
-                "Limite Atingido 🔒",
-                "O plano atual permite cadastrar até 2 medicamentos. Faça um upgrade de plano para liberar mais cadastros!",
-                [
-                    { text: "Ver Planos", onPress: () => router.push("../TelaPlanos") },
-                    { text: "Agora não", style: "cancel" }
-                ]
-            );
-            return;
-        }
+    //Regra para o Plano Gratuito
+    if (nomePlano === "Gratuito" && quantidadeRemediosUnicos >= 2) {
+      Alert.alert(
+        "Limite Atingido 🔒",
+        "O plano atual permite cadastrar até 2 medicamentos. Faça um upgrade de plano para liberar mais cadastros!",
+        [
+          { text: "Ver Planos", onPress: () => router.push("../TelaPlanos") },
+          { text: "Agora não", style: "cancel" },
+        ],
+      );
+      return;
+    }
 
-        //Regra para o Plano Base
-        if (nomePlano === "Base" && quantidadeRemediosUnicos >= 3) {
-            Alert.alert(
-                "Limite Atingido 🔒",
-                "O plano atual permite cadastrar até 3 medicamentos. Faça um upgrade de plano para liberar mais cadastros!",
-                [
-                    { text: "Ver Planos", onPress: () => router.push("../TelaPlanos") },
-                    { text: "Agora não", style: "cancel" }
-                ]
-            );
-            return;
-        }
+    //Regra para o Plano Base
+    if (nomePlano === "Base" && quantidadeRemediosUnicos >= 3) {
+      Alert.alert(
+        "Limite Atingido 🔒",
+        "O plano atual permite cadastrar até 3 medicamentos. Faça um upgrade de plano para liberar mais cadastros!",
+        [
+          { text: "Ver Planos", onPress: () => router.push("../TelaPlanos") },
+          { text: "Agora não", style: "cancel" },
+        ],
+      );
+      return;
+    }
 
-        //Regra para o Plano Premium
-        if (nomePlano === "Premium" && quantidadeRemediosUnicos >= 4) {
-            Alert.alert(
-                "Limite Atingido 🔒",
-                "O plano atual permite cadastrar até 4 medicamentos. Faça um upgrade de plano para liberar cadastros ilimitados!",
-                [
-                    { text: "Ver Planos", onPress: () => router.push("../TelaPlanos") },
-                    { text: "Agora não", style: "cancel" }
-                ]
-            );
-            return;
-        }
-       
-        setModalVisivel(true);
-    };
+    //Regra para o Plano Premium
+    if (nomePlano === "Premium" && quantidadeRemediosUnicos >= 4) {
+      Alert.alert(
+        "Limite Atingido 🔒",
+        "O plano atual permite cadastrar até 4 medicamentos. Faça um upgrade de plano para liberar cadastros ilimitados!",
+        [
+          { text: "Ver Planos", onPress: () => router.push("../TelaPlanos") },
+          { text: "Agora não", style: "cancel" },
+        ],
+      );
+      return;
+    }
 
-    // TRAVA 2: BOTÃO SOS
-    const handleSOS = () => {
-        if (nomePlano === "Gratuito" || nomePlano === "Base") {
-            Alert.alert(
-                "Recurso Bloqueado 🔒",
-                "O botão de Emergência (SOS) está disponível a partir do plano Premium.",
-                [
-                    { text: "Ver Planos", onPress: () => router.push("../TelaPlanos") },
-                    { text: "Cancelar", style: "cancel" }
-                ]
-            );
-            return; 
-        }
-        Alert.alert(
-          "⚠️ Emergência",
-          "Deseja enviar um alerta SOS para seus cuidadores/médicos?",
-          [
-            { text: "Cancelar", style: "cancel" },
-            {
-              text: "Enviar SOS",
-              style: "destructive",
-              onPress: async () => {
-                if (!idosoId) return;
-                try {
-                  await UserService.acionarSOS(idosoId);
-                  Alert.alert(
-                    "SOS Enviado",
-                    "Seus cuidadores e médicos foram notificados!",
-                  );
-                } catch {
-                  Alert.alert("Erro", "Não foi possível enviar o SOS.");
-                }
-              },
-            },
-          ],
-        );
-    };
+    setModalVisivel(true);
+  };
 
-    const isSosBloqueado = nomePlano === "Gratuito" || nomePlano === "Base";
+  // TRAVA 2: BOTÃO SOS
+  const handleSOS = () => {
+    if (nomePlano === "Gratuito" || nomePlano === "Base") {
+      Alert.alert(
+        "Recurso Bloqueado 🔒",
+        "O botão de Emergência (SOS) está disponível a partir do plano Premium.",
+        [
+          { text: "Ver Planos", onPress: () => router.push("../TelaPlanos") },
+          { text: "Cancelar", style: "cancel" },
+        ],
+      );
+      return;
+    }
+    Alert.alert(
+      "⚠️ Emergência",
+      "Deseja enviar um alerta SOS para seus cuidadores/médicos?",
+      [
+        { text: "Cancelar", style: "cancel" },
+        {
+          text: "Enviar SOS",
+          style: "destructive",
+          onPress: async () => {
+            if (!idosoId) return;
+            try {
+              await UserService.acionarSOS(idosoId);
+              Alert.alert(
+                "SOS Enviado",
+                "Seus cuidadores e médicos foram notificados!",
+              );
+            } catch {
+              Alert.alert("Erro", "Não foi possível enviar o SOS.");
+            }
+          },
+        },
+      ],
+    );
+  };
+
+  const isSosBloqueado = nomePlano === "Gratuito" || nomePlano === "Base";
 
   return (
     <SafeAreaProvider style={styles.container}>
@@ -363,27 +370,27 @@ const TelaIdoso = () => {
       </ScrollView>
 
       <View style={styles.footer}>
-          {/* BOTÃO DE ADICIONAR REMÉDIO */}
-          <TouchableOpacity
-              style={styles.btnAdicionarPrincipal}
-              onPress={handleAdicionarRemedio}
-          >
-              <Ionicons name="add-circle" size={24} color="white" />
-              <Text style={styles.btnTexto}>ADICIONAR NOVO REMÉDIO</Text>
-          </TouchableOpacity>
+        {/* BOTÃO DE ADICIONAR REMÉDIO */}
+        <TouchableOpacity
+          style={styles.btnAdicionarPrincipal}
+          onPress={handleAdicionarRemedio}
+        >
+          <Ionicons name="add-circle" size={24} color="white" />
+          <Text style={styles.btnTexto}>ADICIONAR NOVO REMÉDIO</Text>
+        </TouchableOpacity>
 
-          {/* BOTÃO SOS */}
-          <TouchableOpacity
-              style={[
-                  styles.btnSOS,
-                  isSosBloqueado && { backgroundColor: "#A1A1A1" } 
-              ]}
-              onPress={handleSOS}
-              activeOpacity={0.8}
-          >
-              <Ionicons name="warning" size={24} color="white" />
-              <Text style={styles.btnTexto}>PEDIR AJUDA (EMERGÊNCIA)</Text>
-          </TouchableOpacity>
+        {/* BOTÃO SOS */}
+        <TouchableOpacity
+          style={[
+            styles.btnSOS,
+            isSosBloqueado && { backgroundColor: "#A1A1A1" },
+          ]}
+          onPress={handleSOS}
+          activeOpacity={0.8}
+        >
+          <Ionicons name="warning" size={24} color="white" />
+          <Text style={styles.btnTexto}>PEDIR AJUDA (EMERGÊNCIA)</Text>
+        </TouchableOpacity>
 
         {/*<TouchableOpacity
           onPress={exportarBanco}

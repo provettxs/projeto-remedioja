@@ -49,10 +49,25 @@ const extrairDosagemInteligente = (texto: string): string => {
 
   return "";
 };
-/**
- * NOVA: Converte "2x ao dia" em intervalo de horas (12)
- * ou aceita padrões como "8/8h"
- */
+
+const extrairUnidadeInteligente = (texto: string): string => {
+  const textoUpper = texto.toUpperCase();
+  const regexUnidade =
+    /\b(GOTAS|GOTA|COMPRIMIDOS|COMPRIMIDO|CP|ML|MG|G|UN|CAPSULAS|JATOS|FCO|FRASCO|SPRAY|POMADA|CREME|BISNAGA)\b/i;
+  const match = textoUpper.match(regexUnidade);
+
+  if (match) {
+    let uni = match[1].toUpperCase();
+    // Padronizações para o seu banco de dados se necessário:
+    if (uni === "COMPRIMIDO" || uni === "COMPRIMIDOS" || uni === "CP")
+      return "COMPRIMIDO";
+    if (uni === "GOTA") return "GOTAS";
+    if (uni === "FRASCO") return "FCO";
+    return uni;
+  }
+  return "UN"; // Padrão caso não ache na receita
+};
+
 const extrairFrequenciaInteligente = (texto: string): string => {
   const textoUpper = texto.toUpperCase();
 

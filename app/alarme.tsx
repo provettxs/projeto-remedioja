@@ -72,9 +72,9 @@ export default function AlarmeScreen() {
     router.replace("/NotificacoesScreen"); // Retorna para a listagem
   };
 
-  const adiarAlarme = () => {
-    // Lógica para reagendar daqui a 10 minutos
-    router.replace("/");
+  const adiarAlarme = async () => {
+    // Agenda um novo disparo para daqui 10 minutos (600 segundos)
+    router.replace("/"); // Volta para a Home
   };
 
   return (

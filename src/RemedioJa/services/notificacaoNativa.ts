@@ -174,7 +174,8 @@ export async function enviarNotificacaoNativa(
       );
 
       // Agendamos o primeiro disparo via TIME_INTERVAL para garantir que o Android vai acordar hoje
-      await Notifications.scheduleNotificationAsync({
+
+      const id = await Notifications.scheduleNotificationAsync({
         content: {
           title: "💊 Hora do Remédio!",
           body: `Está na hora de tomar ${medicamento}`,
@@ -188,26 +189,31 @@ export async function enviarNotificacaoNativa(
           seconds: diferencaEmSegundos,
         },
       });
+      return id;
+    } else {
+      console.log(
+        `[Alarme] O horário de ${hora}:${minuto} já passou hoje. Agendando ciclo fixo para começar amanhã.`,
+      );
+
+      // 3. Independentemente do disparo de hoje, agendamos a rotina fixa diária para os próximos dias
+      const id = await Notifications.scheduleNotificationAsync({
+        content: {
+          title: "💊 Hora do Remédio!",
+          body: `Está na hora de tomar ${medicamento}`,
+          sound: "default",
+          priority: Notifications.AndroidNotificationPriority.MAX,
+          ...(Platform.OS === "android" && { channelId: "alerta-dose" }),
+          data: { tipo: "ALERTA_DOSE", medicamento },
+        },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.DAILY,
+          hour: hora,
+          minute: minuto,
+        },
+      });
+
+      return id;
     }
-
-    // 3. Independentemente do disparo de hoje, agendamos a rotina fixa diária para os próximos dias
-    const id = await Notifications.scheduleNotificationAsync({
-      content: {
-        title: "💊 Hora do Remédio!",
-        body: `Está na hora de tomar ${medicamento}`,
-        sound: "default",
-        priority: Notifications.AndroidNotificationPriority.MAX,
-        ...(Platform.OS === "android" && { channelId: "alerta-dose" }),
-        data: { tipo: "ALERTA_DOSE", medicamento },
-      },
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.DAILY,
-        hour: hora,
-        minute: minuto,
-      },
-    });
-
-    return id;
   } catch (e) {
     console.warn("[Notificações] Erro ao agendar dose:", e);
     return "";
@@ -235,11 +241,12 @@ export async function agendarNotificacaoPorDiaSemana(
     try {
       const id = await Notifications.scheduleNotificationAsync({
         content: {
-          title: '💊 Hora do Remédio!',
+          title: "💊 Hora do Remédio!",
           body: `Está na hora de tomar ${medicamento}`,
-          sound: 'default',
+          sound: "default",
           priority: Notifications.AndroidNotificationPriority.HIGH,
-          ...(Platform.OS === 'android' && { channelId: 'alerta-dose' }),
+          ...(Platform.OS === "android" && { channelId: "alerta-dose" }),
+          data: { tipo: "ALERTA_DOSE", medicamento },
         },
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
@@ -270,6 +277,7 @@ export async function agendarNotificacaoTeste(
       body: mensagem,
       sound: "default",
       ...(Platform.OS === "android" && { channelId: CANAL_POR_TIPO[tipo] }),
+      data: { tipo, medicamento: mensagem },
     },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,

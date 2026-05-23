@@ -16,6 +16,20 @@ export async function getDatabase(): Promise<any> {
   const SQLite = await import("expo-sqlite");
   db = await SQLite.openDatabaseAsync("remedioja_v6.db");
 
+  try {
+    await db.execAsync(
+      "ALTER TABLE agendamento ADD COLUMN tomado INTEGER NOT NULL DEFAULT 0 CHECK(tomado IN (0, 1))",
+    );
+    console.log(
+      "[Migration] Coluna 'tomado' adicionada com sucesso à tabela agendamento.",
+    );
+  } catch (err) {
+    // Se a coluna já existir, o SQLite joga um erro. Nós ignoramos ele com segurança.
+    console.log(
+      "[Migration] Coluna 'tomado' já existe ou não pôde ser adicionada.",
+    );
+  }
+
   // Cada statement em sua própria chamada para evitar NullPointerException no Android
   await db.execAsync("PRAGMA foreign_keys = ON");
 
@@ -98,6 +112,7 @@ export async function getDatabase(): Promise<any> {
       horario        TEXT    NOT NULL,
       dias_semana    TEXT    NOT NULL,
       ativo          INTEGER NOT NULL DEFAULT 1 CHECK(ativo IN (0, 1)),
+      tomado         INTEGER NOT NULL DEFAULT 0 CHECK(tomado IN (0, 1)),
       criado_em      TEXT    NOT NULL DEFAULT (datetime('now')),
       FOREIGN KEY (medicamento_id) REFERENCES medicamento(id) ON DELETE CASCADE
     )`,
@@ -165,18 +180,18 @@ export async function getDatabase(): Promise<any> {
         favorita      INTEGER NOT NULL DEFAULT 0 CHECK(favorita IN (0, 1)),
         criado_em     TEXT    NOT NULL DEFAULT (datetime('now'))
       )`,
-    );
+  );
 
-    await db.execAsync(
-        `CREATE TABLE IF NOT EXISTS email_verificacao (
+  await db.execAsync(
+    `CREATE TABLE IF NOT EXISTS email_verificacao (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     email       TEXT NOT NULL,
     codigo      TEXT NOT NULL,
     expiracao   TEXT NOT NULL,
     usado       INTEGER NOT NULL DEFAULT 0 CHECK(usado IN (0,1)),
     criado_em   TEXT NOT NULL DEFAULT (datetime('now'))
-  )`
-    );
+  )`,
+  );
 
   await db.execAsync(
     "CREATE INDEX IF NOT EXISTS idx_notificacao_usuario ON notificacao(usuario_id, lida)",
