@@ -1,24 +1,27 @@
-cff-version: 1.2.0
-message: "If you use this software, please cite it as below."
+message: Please cite this software using these metadata.
+title: RemédioJá
 authors:
-  - family-names: "Moreira Provetti"
-    given-names: "Enzo"
-  - family-names: "Domingues Monteiro"
-    given-names: "Gabriel"
-  - family-names: "Henrique Pereira Zanhe"
-    given-names: "Higor"
-  - family-names: "Amelio da Silva"
-    given-names: "Leandro"
-  - family-names: "Puerta Ferreira"
-    given-names: "Lucas"
-  - family-names: "Dias Maciel"
-    given-names: "Wesley"
-title: "RemédioJá"
-version: 1.0.0
-date-released: 2026-03-03
+  - family-names: Moreira Provetti
+    given-names: Enzo
+  - family-names: Domingues Monteiro
+    given-names: Gabriel
+  - family-names: Henrique Pereira Zanhe
+    given-names: Higor
+  - family-names: Amelio da Silva
+    given-names: Leandro
+  - family-names: Puerta Ferreira
+    given-names: Lucas
+  - name-suffix: Professor
+    affiliation: PUC Minas
+  - family-names: Dias Maciel
+    given-names: Wesley
 keywords:
   - SQLite
   - JSONServer
   - Scrum
   - React Native
   - Expo Dev
+repository-code: https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-1-e3-proj-mov-t5-remedioja
+version: 1.0.0
+date-released: 2026-05-31
+
