@@ -79,6 +79,8 @@ export default function LoginScreen() {
               onChangeText={setEmail}
               keyboardType="email-address"
               autoCapitalize="none"
+              autoComplete="email"
+              textContentType="emailAddress"
               accessibilityLabel="Endereço de e-mail"
             />
           </View>
@@ -93,6 +95,8 @@ export default function LoginScreen() {
                 placeholderTextColor="#999"
                 value={password}
                 onChangeText={setPassword}
+                autoComplete="password"
+                textContentType="password"
                 accessibilityLabel="Senha"
               />
               <TouchableOpacity

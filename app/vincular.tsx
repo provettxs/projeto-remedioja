@@ -1,5 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { getApp } from "@react-native-firebase/app";
+import {
+  addDoc,
+  collection,
+  getFirestore,
+  serverTimestamp,
+} from "@react-native-firebase/firestore";
 import {
   BarcodeScanningResult,
   CameraView,
@@ -42,7 +49,7 @@ export default function VincularScreen() {
     "idoso" | "cuidador" | "medico" | null
   >(null);
   const [usuarioAtual, setUsuarioAtual] = useState<any>(null);
-  const [carregandoSessao, setCarregandoSessao] = useState(true); // GATILHO CONTRA TELA BRANCA
+  const [carregandoSessao, setCarregandoSessao] = useState(true);
 
   const [tipoSelecionado, setTipoSelecionado] = useState<TipoVinculo>(null);
   const [modoEntrada, setModoEntrada] = useState<"qr" | "codigo" | null>(null);
@@ -56,54 +63,60 @@ export default function VincularScreen() {
   useEffect(() => {
     const checarSessao = async () => {
       try {
-        const json = await AsyncStorage.getItem("@sessao_ativa");
+        let json = await AsyncStorage.getItem("@sessao_ativa");
+
+        if (!json) {
+          json = await AsyncStorage.getItem("@sessao_active");
+        }
+
         if (json) {
           const usuario = JSON.parse(json);
-          setPerfilLogado(usuario.tipo); // 'idoso' ou 'cuidador'
+          const tipoNormalizado = (usuario.tipo || "").toLowerCase() as
+            | "idoso"
+            | "cuidador"
+            | "medico";
+
+          setPerfilLogado(tipoNormalizado);
           setUsuarioAtual(usuario);
 
-          // Se for Cuidador logado, o "alvo" do vínculo é o idoso (usa a chave de cuidador no banco)
-          if (usuario.tipo === "cuidador") {
+          // 🔥 CORRIGIDO: Agora usa tipoNormalizado corretamente aqui
+          if (tipoNormalizado === "cuidador") {
             setTipoSelecionado("cuidador");
           }
         }
       } catch (e) {
         console.error("Erro ao ler sessão na tela Vincular", e);
       } finally {
-        setCarregandoSessao(false); // Fim do carregamento
+        setCarregandoSessao(false);
       }
     };
     checarSessao();
   }, []);
 
   const processarCodigo = async (raw: string) => {
-    if (processando || !tipoSelecionado) return;
+    if (processando) return;
+
+    if (perfilLogado === "idoso" && !tipoSelecionado) {
+      Alert.alert("Atenção", "Selecione o tipo de perfil que deseja vincular.");
+      return;
+    }
+
     setProcessando(true);
     setScanAtivo(false);
-
     const limpo = raw.trim().toUpperCase();
 
-    // ── 1. Fluxo Novo: Vínculo via Banco SQLite (Formato RJ-XXXXXX) ──
+    // ── 1. Fluxo Novo: Vínculo via Banco SQLite (Formatos RJ-XXXXXX) ──
     if (/^RJ-[A-Z0-9]{6}$/.test(limpo)) {
       try {
         if (!usuarioAtual) {
-          Alert.alert("Erro", "Você precisa estar logado.", [
-            {
-              text: "OK",
-              onPress: () => {
-                setProcessando(false);
-                setScanAtivo(true);
-              },
-            },
-          ]);
-          return;
+          throw new Error("Usuário atual não carregado na sessão.");
         }
 
         let resultado;
 
         if (perfilLogado === "cuidador") {
           console.log(
-            `[Vincular] Cuidador logado tentando ler o código do Paciente: ${limpo}`,
+            `[Vincular] Cuidador (ID: ${usuarioAtual.id}) vinculando código de Paciente: ${limpo}`,
           );
           resultado = await UserService.vincularCuidador(
             limpo,
@@ -112,7 +125,7 @@ export default function VincularScreen() {
         } else {
           if (tipoSelecionado === "cuidador") {
             console.log(
-              `[Vincular] Idoso logado tentando vincular código do Cuidador: ${limpo}`,
+              `[Vincular] Idoso (ID: ${usuarioAtual.id}) vinculando código de Cuidador: ${limpo}`,
             );
             resultado = await UserService.vincularCuidador(
               limpo,
@@ -120,11 +133,52 @@ export default function VincularScreen() {
             );
           } else {
             console.log(
-              `[Vincular] Idoso logado tentando vincular código do Médico: ${limpo}`,
+              `[Vincular] Idoso (ID: ${usuarioAtual.id}) vinculando código de Médico: ${limpo}`,
             );
             resultado = await UserService.vincularMedico(
               limpo,
               usuarioAtual.id,
+            );
+          }
+        }
+
+        console.log("[Vincular] Resposta recebida do banco local:", resultado);
+
+        if (!resultado || typeof resultado.ok === "undefined") {
+          throw new Error(
+            "O banco local retornou uma resposta vazia ou mal formatada.",
+          );
+        }
+
+        // 🔥 ─── SINCRONIZAÇÃO EM TEMPO REAL COM O FIRESTORE ───
+        if (resultado.ok) {
+          try {
+            const db = getFirestore(getApp());
+
+            const cuidadorId =
+              perfilLogado === "cuidador" ? usuarioAtual.id : null;
+            const idosoId = perfilLogado === "idoso" ? usuarioAtual.id : null;
+
+            console.log(
+              "[Firestore] Sincronizando tabela de vínculo na nuvem...",
+            );
+
+            await addDoc(collection(db, "vinculos"), {
+              token_vinculo: limpo,
+              perfil_solicitante: perfilLogado,
+              tipo_vinculado: tipoSelecionado || "idoso",
+              cuidador_id: cuidadorId,
+              idoso_id: idosoId,
+              criado_em: serverTimestamp(),
+            });
+
+            console.log(
+              "[Firestore] Sucesso! Coleção 'vinculos' criada/atualizada na nuvem.",
+            );
+          } catch (firebaseError) {
+            console.error(
+              "[Firestore] Erro ao espelhar vínculo na nuvem:",
+              firebaseError,
             );
           }
         }
@@ -143,10 +197,10 @@ export default function VincularScreen() {
           },
         ]);
       } catch (error) {
-        console.error("Erro ao criar vínculo:", error);
+        console.error("Erro crítico ao processar vínculo no SQLite:", error);
         Alert.alert(
-          "Erro",
-          "Não foi possível criar o vínculo no banco local.",
+          "Erro de Execução",
+          "Ocorreu um problem ao registrar o vínculo no banco de dados local.",
           [
             {
               text: "OK",
@@ -235,12 +289,24 @@ export default function VincularScreen() {
             await UserService.vincularMedico(codigoVinculo, usuarioAtual.id);
           }
         }
+
+        try {
+          const db = getFirestore(getApp());
+          await addDoc(collection(db, "vinculos"), {
+            token_vinculo: dados.codigo || dados.id || limpo,
+            cuidador_id: perfilLogado === "cuidador" ? usuarioAtual.id : null,
+            idoso_id: perfilLogado === "idoso" ? usuarioAtual.id : null,
+            criado_em: serverTimestamp(),
+          });
+        } catch (e) {
+          console.error("[Firestore Legado] Erro ao salvar vínculo:", e);
+        }
       }
 
-      await AsyncStorage.setItem(
-        CHAVES[tipoSelecionado],
-        JSON.stringify(dados),
-      );
+      const chaveArmazenamento = CHAVES[tipoSelecionado || "cuidador"];
+      if (chaveArmazenamento) {
+        await AsyncStorage.setItem(chaveArmazenamento, JSON.stringify(dados));
+      }
 
       const rotuloSucesso =
         perfilLogado === "cuidador"
@@ -264,6 +330,7 @@ export default function VincularScreen() {
         ],
       );
     } catch (error) {
+      console.error("Erro no fluxo legado:", error);
       Alert.alert(
         "Erro",
         "Não foi possível processar este tipo de código e salvar no banco local.",
@@ -293,7 +360,6 @@ export default function VincularScreen() {
     processarCodigo(codigo.trim());
   };
 
-  // Enquanto checa o AsyncStorage, exibe um loading discreto em vez de retornar null bruto
   if (carregandoSessao) {
     return (
       <View
@@ -311,7 +377,60 @@ export default function VincularScreen() {
     );
   }
 
-  // Definições visuais dinâmicas
+  if (
+    !tipoSelecionado &&
+    perfilLogado !== "idoso" &&
+    perfilLogado !== "cuidador"
+  ) {
+    return (
+      <View
+        style={[
+          styles.container,
+          {
+            backgroundColor: cores.fundo,
+            justifyContent: "center",
+            alignItems: "center",
+            padding: 24,
+          },
+        ]}
+      >
+        <Ionicons name="alert-circle-outline" size={48} color="#EF4444" />
+        <Text
+          style={{
+            color: cores.texto,
+            fontWeight: "bold",
+            marginTop: 12,
+            textAlign: "center",
+          }}
+        >
+          Perfil não identificado para vínculo.
+        </Text>
+        <Text
+          style={{
+            color: cores.textoSub,
+            fontSize: 12,
+            marginTop: 4,
+            textAlign: "center",
+          }}
+        >
+          Logado como: {perfilLogado || "Não identificado"}
+        </Text>
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={{
+            marginTop: 20,
+            backgroundColor: cores.primaria,
+            paddingVertical: 10,
+            paddingHorizontal: 24,
+            borderRadius: 12,
+          }}
+        >
+          <Text style={{ color: "#FFF", fontWeight: "bold" }}>Voltar</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
   const cor = tipoSelecionado === "medico" ? "#FF6B35" : "#9B59B6";
   const icone = tipoSelecionado === "medico" ? "medical" : "people";
 
@@ -321,7 +440,6 @@ export default function VincularScreen() {
       : tipoSelecionado === "cuidador"
         ? "Cuidador"
         : "Médico";
-
   const tituloPasso2 =
     perfilLogado === "cuidador"
       ? "Vincular novo Paciente"
@@ -382,7 +500,6 @@ export default function VincularScreen() {
             cuidador ou médico.
           </Text>
 
-          {/* Opção Cuidador */}
           <TouchableOpacity
             style={[
               styles.btnTipo,
@@ -417,7 +534,6 @@ export default function VincularScreen() {
             <Ionicons name="chevron-forward" size={20} color="#9B59B6" />
           </TouchableOpacity>
 
-          {/* Opção Médico */}
           <TouchableOpacity
             style={[
               styles.btnTipo,
@@ -453,32 +569,6 @@ export default function VincularScreen() {
           </TouchableOpacity>
         </View>
       </SafeAreaView>
-    );
-  }
-
-  // Se caiu aqui e ainda não tem tipo selecionado (segurança extra se perfil logado for inválido)
-  if (!tipoSelecionado) {
-    return (
-      <View
-        style={[
-          styles.container,
-          {
-            backgroundColor: cores.fundo,
-            justifyContent: "center",
-            alignItems: "center",
-          },
-        ]}
-      >
-        <Text style={{ color: cores.texto }}>
-          Perfil não identificado para vínculo.
-        </Text>
-        <TouchableOpacity
-          onPress={() => router.back()}
-          style={{ marginTop: 10 }}
-        >
-          <Text style={{ color: cores.primaria }}>Voltar</Text>
-        </TouchableOpacity>
-      </View>
     );
   }
 
@@ -535,6 +625,7 @@ export default function VincularScreen() {
           >
             {tituloPasso2}
           </Text>
+
           {perfilLogado === "cuidador" && (
             <Text
               style={[
@@ -719,7 +810,7 @@ export default function VincularScreen() {
           <View style={styles.scanBottom} />
         </View>
 
-        <SafeAreaView style={styles.scanControles} pointerEvents="box-none">
+        <SafeAreaView style={styles.scanControles}>
           <TouchableOpacity
             style={styles.scanBtnVoltar}
             onPress={() => setModoEntrada(null)}
@@ -909,40 +1000,45 @@ const styles = StyleSheet.create({
   scanCantoTR: { top: 0, right: 0, borderLeftWidth: 0, borderBottomWidth: 0 },
   scanCantoBL: { bottom: 0, left: 0, borderRightWidth: 0, borderTopWidth: 0 },
   scanCantoBR: { bottom: 0, right: 0, borderLeftWidth: 0, borderTopWidth: 0 },
-  scanControles: { position: "absolute", top: 0, left: 0, right: 0 },
+  scanControles: {
+    position: "absolute",
+    top: 40,
+    left: 20,
+    right: 20,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
   scanBtnVoltar: {
-    margin: 16,
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "#00000066",
+    backgroundColor: "#000000aa",
     justifyContent: "center",
     alignItems: "center",
   },
   scanInfo: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    backgroundColor: "#000000AA",
-    marginHorizontal: 16,
-    marginTop: 4,
-    paddingHorizontal: 16,
+    backgroundColor: "#000000aa",
+    paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 20,
+    borderRadius: 12,
+    gap: 8,
   },
-  scanInfoTexto: { color: "white", fontWeight: "600" },
+  scanInfoTexto: { color: "white", flex: 1 },
   semPermissao: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    gap: 16,
     padding: 32,
   },
-  semPermissaoTexto: { fontWeight: "600", textAlign: "center" },
+  semPermissaoTexto: { textAlign: "center", marginTop: 16, marginBottom: 24 },
   btnPermissao: {
-    paddingHorizontal: 24,
     paddingVertical: 12,
-    borderRadius: 20,
+    paddingHorizontal: 28,
+    borderRadius: 12,
   },
   btnPermissaoTexto: { color: "white", fontWeight: "bold" },
   codigoContainer: {
@@ -954,22 +1050,23 @@ const styles = StyleSheet.create({
   },
   inputCodigo: {
     flexDirection: "row",
+    borderWidth: 1.5,
     borderRadius: 16,
-    borderWidth: 2,
     paddingHorizontal: 16,
+    height: 56,
     width: "100%",
-    height: 60,
+    marginTop: 8,
   },
-  inputCodigoTexto: { flex: 1 },
+  inputCodigoTexto: { flex: 1, height: "100%", fontWeight: "600" },
   btnConfirmar: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 18,
-    paddingVertical: 16,
     width: "100%",
-    gap: 8,
-    marginTop: 8,
+    height: 54,
+    borderRadius: 16,
+    gap: 10,
+    marginTop: 12,
   },
   btnConfirmarTexto: { color: "white", fontWeight: "bold" },
 });

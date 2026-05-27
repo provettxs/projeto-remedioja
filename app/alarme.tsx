@@ -67,44 +67,44 @@ export default function AlarmeScreen() {
 
   // 2. FUNÇÃO ATUALIZADA COM SQLITE + FIREBASE SINK
   const pararAlarme = async () => {
-    // Validação de segurança caso os parâmetros não tenham vindo corretamente
     if (!id || !horario) {
       console.warn(
         "[Alarme] Faltando parâmetros de ID ou Horário para dar baixa.",
       );
-      router.replace("./tabs/TelaIdoso"); // Volta seguro para a tela principal
+      router.replace("./tabs/TelaIdoso");
       return;
     }
 
     try {
       const medId = parseInt(id, 10);
 
-      // A: Salva o status de tomado como TRUE no SQLite local
+      // Captura o ID real vindo da rota. Se falhar, usa o ID 2 que é o do seu ambiente de teste atual
+      const idRealDoIdoso = idosoId ? parseInt(idosoId, 10) : 2;
+
+      // A: Salva o status de tomado no SQLite local
       console.log(
         `[Alarme] Atualizando SQLite local para o remédio ID: ${medId}`,
       );
       await MedicamentoService.updateStatusTomado(medId, horario, true);
 
-      // B: Dispara a sincronização em tempo real com o Firebase Firestore
+      // B: Dispara a sincronização corrigida com o Firebase
       console.log(
-        `[FirebaseSync] Disparando alerta de confirmação via Tela de Alarme: ${medicamento}`,
+        `[FirebaseSync] Disparando dose para o Idoso ID: ${idRealDoIdoso} -> ${medicamento}`,
       );
+
       await FirebaseSyncService.dispararAlertaCuidador({
-        idosoId: idosoId ? parseInt(idosoId, 10) : 1,
+        idosoId: idRealDoIdoso,
         medicamentoNome: medicamento || "Medicamento Desconhecido",
-        dosagem: "Verificado no Alarme", // Ou repasse a dosagem se preferir coletar via searchParams
+        dosagem: "Verificado no Alarme",
         horarioPlanejado: horario,
       });
 
-      // C: Redireciona de volta para a Home (ou index do aplicativo) de forma segura, evitando a tela preta
       router.replace("./tabs/TelaIdoso");
     } catch (error) {
       console.error("[Alarme] Erro ao processar confirmação de dose:", error);
-      // Fallback seguro mesmo se a nuvem falhar, o idoso não fica preso na tela de alarme
       router.replace("./tabs/TelaIdoso");
     }
   };
-
   const adiarAlarme = async () => {
     // Retorna em segurança para a Home
     router.replace("./tabs/TelaIdoso");

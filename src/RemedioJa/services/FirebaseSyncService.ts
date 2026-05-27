@@ -1,11 +1,20 @@
-import firestore from "@react-native-firebase/firestore";
+import { getApp } from "@react-native-firebase/app";
+import {
+  addDoc,
+  collection,
+  getFirestore,
+  serverTimestamp,
+} from "@react-native-firebase/firestore";
 
 export interface DadosDose {
-  idosoId: number;
+  idosoId: string | number; // ID do idoso para associar o registro
   medicamentoNome: string;
   dosagem: string;
   horarioPlanejado: string; // Formato esperado: "HH:MM" (Ex: "08:00")
 }
+
+// Inicializa o Firestore no padrão modular do Firebase
+const db = getFirestore(getApp());
 
 export const FirebaseSyncService = {
   /**
@@ -39,8 +48,9 @@ export const FirebaseSyncService = {
       const minReal = agora.getMinutes().toString().padStart(2, "0");
       const horarioRealStr = `${horaReal}:${minReal}`;
 
+      // ─── APICAÇÃO DA API MODULAR ──────────────────────────────────────────
       // Salva na coleção do Firestore. Médicos e Cuidadores lerão daqui em tempo real.
-      await firestore().collection("historico_medicamentos").add({
+      await addDoc(collection(db, "historico_medicamentos"), {
         idoso_id: dados.idosoId,
         medicamento_nome: dados.medicamentoNome,
         dosagem: dados.dosagem,
@@ -48,12 +58,17 @@ export const FirebaseSyncService = {
         horario_real: horarioRealStr,
         status: status,
         mensagem: mensagem,
-        criado_em: firestore.FieldValue.serverTimestamp(),
+        criado_em: serverTimestamp(), // Gera o carimbo de data/hora no servidor
       });
 
-      console.log("[Firebase] Sucesso! Dados da dose sincronizados na nuvem.");
+      console.log(
+        "[Firebase] Sucesso! Dados da dose sincronizados na nuvem de forma modular.",
+      );
     } catch (error) {
-      console.error("[Firebase] Erro ao sincronizar com o Firestore:", error);
+      console.error(
+        "[Firebase] Erro ao sincronizar com o Firestore de forma modular:",
+        error,
+      );
     }
   },
 };

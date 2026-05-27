@@ -102,7 +102,7 @@ const TelaIdoso = () => {
           `[FirebaseSync] Disparando alerta de configuração para o medicamento: ${remedio.nome}`,
         );
         await FirebaseSyncService.dispararAlertaCuidador({
-          idosoId: idosoId || 1,
+          idosoId: String(idosoId || 1),
           medicamentoNome: remedio.nome,
           dosagem: `${remedio.dosagem} ${remedio.unidade || "UN"}`,
           horarioPlanejado: remedio.horario,

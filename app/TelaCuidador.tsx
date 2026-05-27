@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { getApp } from "@react-native-firebase/app";
 import {
   collection,
   getFirestore,
@@ -18,27 +19,28 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { enviarNotificacaoNativa } from "../src/RemedioJa/services/notificacaoNativa";
 
 type Paciente = {
   id: number;
   nome: string;
 };
 
-export default function CuidadorScreen() {
+export default function ListaPacientesCuidadorScreen() {
   const router = useRouter();
   const [cuidadorId, setCuidadorId] = useState<number | null>(null);
   const [pacientes, setPacientes] = useState<Paciente[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
 
-  // 1. Recupera o ID do cuidador logado localmente de forma segura
+  // 1. Recupera o ID do cuidador logado localmente
   useEffect(() => {
     AsyncStorage.getItem("@sessao_ativa")
       .then((json) => {
         if (json) {
           const u = JSON.parse(json);
           if (u?.id) {
-            setCuidadorId(u.id);
+            setCuidadorId(Number(u.id));
           } else {
             setCarregando(false);
             setErro("Sessão inválida. Faça login novamente.");
@@ -55,29 +57,36 @@ export default function CuidadorScreen() {
       });
   }, []);
 
-  // 2. Escuta os pacientes vinculados usando a nova API Modular do Firebase
+  // 2. Escuta os pacientes vinculados e gerencia os alertas de medicamentos
   useEffect(() => {
     if (!cuidadorId) return;
 
     setCarregando(true);
     setErro("");
 
-    // Inicializa o banco seguindo a recomendação dos logs do seu console
-    const db = getFirestore();
+    const db = getFirestore(getApp());
     const vinculosRef = collection(db, "vinculos");
-    const q = query(vinculosRef, where("cuidador_id", "==", cuidadorId));
+    const qVinculos = query(
+      vinculosRef,
+      where("cuidador_id", "==", cuidadorId),
+    );
 
-    const unsubscribe = onSnapshot(
-      q,
+    // Array para armazenar as funções de limpeza (unsubscribe) dos remédios de cada paciente
+    let unsubscribesRemedios: (() => void)[] = [];
+
+    const unsubscribeVinculos = onSnapshot(
+      qVinculos,
       (snapshot) => {
         const listaPacientes: Paciente[] = [];
 
         snapshot.forEach((doc) => {
           const dados = doc.data();
-          listaPacientes.push({
-            id: dados.idoso_id,
-            nome: dados.idoso_nome,
-          });
+          if (dados.idoso_id) {
+            listaPacientes.push({
+              id: Number(dados.idoso_id), // Sincronia com o SQLite (Ex: ID 2)
+              nome: dados.idoso_nome || "Paciente Sem Nome",
+            });
+          }
         });
 
         setPacientes(listaPacientes);
@@ -85,9 +94,61 @@ export default function CuidadorScreen() {
 
         if (listaPacientes.length === 0) {
           setErro("Nenhum paciente vinculado à sua conta.");
-        } else {
-          setErro("");
+          // Limpa escutas anteriores se a lista esvaziar
+          unsubscribesRemedios.forEach((unsub) => unsub());
+          return;
         }
+
+        setErro("");
+
+        // --- Atualiza as escutas de remédios em tempo real para os novos pacientes encontrados ---
+        // Limpa escutas antigas antes de criar novas para evitar duplicidade de listeners
+        unsubscribesRemedios.forEach((unsub) => unsub());
+
+        console.log(
+          `[FirebaseSync] Configurando alertas para ${listaPacientes.length} paciente(s).`,
+        );
+
+        unsubscribesRemedios = listaPacientes.map((paciente) => {
+          const qHistorico = query(
+            collection(db, "historico_medicamentos"),
+            where("idoso_id", "==", paciente.id),
+          );
+
+          return onSnapshot(qHistorico, (snapshotHistorico) => {
+            snapshotHistorico.docChanges().forEach((change) => {
+              if (change.type === "added") {
+                const dados = change.doc.data();
+
+                // Tratamento seguro do Timestamp do Firestore
+                let timestampFirebase: number | null = null;
+                if (dados.criado_em?.toDate) {
+                  timestampFirebase = dados.criado_em.toDate().getTime();
+                } else if (dados.criado_em?.seconds) {
+                  timestampFirebase = dados.criado_em.seconds * 1000;
+                }
+
+                const agora = new Date().getTime();
+
+                // Janela de 15 segundos para pegar apenas os registros novos em tempo real
+                if (
+                  timestampFirebase &&
+                  Math.abs(agora - timestampFirebase) < 15000
+                ) {
+                  console.log(
+                    `[Alerta Remoto] Nova dose de ${paciente.nome}: ${dados.medicamento_nome}`,
+                  );
+
+                  enviarNotificacaoNativa(
+                    "ALERTA_DOSE",
+                    dados.mensagem ||
+                      `O idoso tomou o medicamento ${dados.medicamento_nome}.`,
+                  );
+                }
+              }
+            });
+          });
+        });
       },
       (error) => {
         console.error("Erro ao escutar pacientes no Firebase: ", error);
@@ -96,7 +157,12 @@ export default function CuidadorScreen() {
       },
     );
 
-    return () => unsubscribe();
+    // Limpa absolutamente tudo ao desmontar a tela
+    return () => {
+      console.log("[FirebaseSync] Cancelando todas as escutas ativas.");
+      unsubscribeVinculos();
+      unsubscribesRemedios.forEach((unsub) => unsub());
+    };
   }, [cuidadorId]);
 
   const abrirPaciente = (paciente: Paciente) => {
@@ -176,7 +242,6 @@ export default function CuidadorScreen() {
           </View>
         )}
 
-        {/* Botão flutuante funcional */}
         <TouchableOpacity
           style={styles.fab}
           activeOpacity={0.85}

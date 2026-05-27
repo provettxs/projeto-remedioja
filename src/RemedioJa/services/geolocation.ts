@@ -119,7 +119,7 @@ function parsearElementos(
         horario,
         latitude: elLat,
         longitude: elLon,
-        distanciaKm: calcularDistanciaKm(lat, lon, elLat, elLon),
+        distanciaKm: calcularDistanciaKm({ latitude: lat, longitude: lon }, { latitude: elLat, longitude: elLon }),
       } as FarmaciaProxima;
     })
     .filter((f): f is FarmaciaProxima => f !== null)
