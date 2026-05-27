@@ -1,30 +1,28 @@
 # Plano de Testes de Usabilidade
 
-Os testes de usabilidade permitem avaliar a qualidade da interface com o usuário da aplicação interativa.
+Os testes de usabilidade têm como objetivo avaliar a qualidade da interface da aplicação **RemedioJá**, garantindo que os usuários consigam utilizar o sistema de maneira simples, eficiente e satisfatória.
 
-Um plano de teste de usabilidade deverá conter: 
 
 ## Definição do(s) objetivo(s)
 
-Antes de iniciar os testes, é essencial definir o que se deseja avaliar na usabilidade do sistema. 
-Alguns exemplos de objetivos são:
-- Verificar se os usuários conseguem concluir tarefas essenciais sem dificuldades.
-- Identificar barreiras na navegação e interação com o sistema.
-- Avaliar a eficiência e a satisfação do usuário ao utilizar a interface.
-- Testar a acessibilidade para diferentes perfis de usuários.
+O plano de testes visa:
+
+- Avaliar a facilidade de uso da plataforma, verificando se os usuários conseguem cadastrar remedios sem dificuldades.
+- Identificar barreiras na navegação e interação, como botões pouco intuitivos ou interfaces confusas.
+- Mensurar eficiência e satisfação, analisando o tempo para realizar tarefas e a percepção de clareza da interface.
+- Testar acessibilidade, considerando diferentes perfis de usuários, incluindo pessoas com pouca familiaridade com tecnologia.
 
 ## Seleção dos participantes
 
-Para garantir que o teste reflita o uso real do sistema, escolha participantes representativos do público-alvo.
+**Público-alvo:**
+- Idosos que fazem uso de remedios diarios.
+- Cuidadores de idosos como familiares ou responsaveis.
+- Medicos de idosos.
 
-**Critérios para selecionar participantes:**
-- Perfis variados (experientes e iniciantes no sistema).
-- Diferentes níveis de familiaridade com tecnologia.
-- Pessoas com necessidades especiais (se aplicável).
-
-**Quantidade recomendada:**
-Mínimo: 5 participantes.
-Ideal: Entre 8 e 12 para maior diversidade.
+**Critérios de Seleção:**
+- Diversidade de idade (jovens, adultos e idosos).
+- Diferentes níveis de experiência com tecnologia (iniciante, intermediário, avançado).
+- Pessoas com necessidades especiais.
 
 ## Definição de cenários de teste
 
