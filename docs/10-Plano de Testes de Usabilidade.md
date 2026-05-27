@@ -26,12 +26,26 @@ O plano de testes visa:
 
 ## Definição de cenários de teste
 
-Os cenários representam tarefas reais que os usuários executam no sistema. Neste projeto, cada grupo deverá definir, no mínimo, **CINCO cenários para a aplicação** e cada cenário deve incluir:
+Abaixo, cinco cenários principais para o RemedioJá:
 
-- Objetivo: O que será avaliado.
-- Contexto: A situação que leva o usuário a interagir com o sistema.
-- Tarefa: A ação que o usuário deve realizar.
-- Critério de sucesso: Como determinar se a tarefa foi concluída corretamente.
+**Cenário 1 – Registro manual de medicamento**
+
+**Objetivo:** Avaliar a facilidade em registrar manualmente um remedio.
+
+**Contexto:** Foi receitado uma remedio para o usuario e ele deve registrar na aplicação para receber notificaçoes para lembra-lo de fazer o uso do mesmo.
+
+**Tarefa(s):** 
+- Acessar a página de login e entrar com sua conta.
+- Clicar em "Adicionar novo remedio".
+- Preencher informações (nome do remedio, dosagem, duração, hora da dosagem e repetição de dosagem).
+- Publicar o registro.
+
+**Critério(s) de Sucesso(s):** O usuário conclui o registro em até 5 minutos sem auxílio e confirma que os dados foram salvos.
+
+
+
+
+
 
 **Exemplo: Cenário 1**
 
