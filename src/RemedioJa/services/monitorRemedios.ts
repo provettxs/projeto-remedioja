@@ -1,15 +1,15 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Platform } from 'react-native';
-import { getDatabase } from '../database/database';
-import { criarNotificacao } from '../database/notificacao_db';
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Platform } from "react-native";
+import { getDatabase } from "../database/database";
+import { criarNotificacao } from "../database/notificacao_db";
 import {
   agendarNotificacaoDose,
   agendarNotificacaoPorDiaSemana,
   cancelarNotificacao,
   enviarNotificacaoNativa,
-} from './notificacaoNativa';
+} from "./notificacaoNativa";
 
-const NOTIF_IDS_KEY = '@agendamento_notif_ids';
+const NOTIF_IDS_KEY = "@agendamento_notif_ids";
 
 interface AgendamentoComMed {
   agendamento_id: number;
@@ -27,7 +27,14 @@ interface AgendamentoComMed {
 // Mapeamento de abreviações pt-BR → weekday do expo-notifications
 // (1 = Domingo, 2 = Segunda, ..., 7 = Sábado)
 const DIA_SEMANA_MAP: Record<string, number> = {
-  dom: 1, seg: 2, ter: 3, qua: 4, qui: 5, sex: 6, sab: 7, sáb: 7,
+  dom: 1,
+  seg: 2,
+  ter: 3,
+  qua: 4,
+  qui: 5,
+  sex: 6,
+  sab: 7,
+  sáb: 7,
 };
 const TODOS_OS_DIAS = [1, 2, 3, 4, 5, 6, 7];
 
@@ -35,7 +42,7 @@ function parsearDiasSemana(diasStr: string | null | undefined): number[] {
   if (!diasStr || !diasStr.trim()) return TODOS_OS_DIAS;
   const dias = diasStr
     .toLowerCase()
-    .split(',')
+    .split(",")
     .map((d) => DIA_SEMANA_MAP[d.trim()])
     .filter((d): d is number => d != null);
   return dias.length === 0 ? TODOS_OS_DIAS : dias;
@@ -67,14 +74,17 @@ async function cancelarTodosAgendamentos(): Promise<void> {
  * Chamado ao iniciar o app e sempre que medicamentos/agendamentos forem alterados.
  * Cancela todos os alertas anteriores e re-agenda com base no banco atual.
  */
-async function lerToggles(): Promise<{ alertaDose: boolean; alertaEstoque: boolean }> {
-  const json = await AsyncStorage.getItem('@config_toggles');
+async function lerToggles(): Promise<{
+  alertaDose: boolean;
+  alertaEstoque: boolean;
+}> {
+  const json = await AsyncStorage.getItem("@config_toggles");
   const defaults = { alertaDose: true, alertaEstoque: true };
   return json ? { ...defaults, ...JSON.parse(json) } : defaults;
 }
 
 export async function sincronizarAlertas(usuarioId: number): Promise<void> {
-  if (Platform.OS === 'web') return;
+  if (Platform.OS === "web") return;
 
   try {
     const toggles = await lerToggles();
@@ -85,7 +95,8 @@ export async function sincronizarAlertas(usuarioId: number): Promise<void> {
     await cancelarTodosAgendamentos();
 
     const db = await getDatabase();
-    const agendamentos = (await db.getAllAsync(`
+    const agendamentos = (await db.getAllAsync(
+      `
       SELECT
         a.id          AS agendamento_id,
         m.id          AS medicamento_id,
@@ -103,12 +114,14 @@ export async function sincronizarAlertas(usuarioId: number): Promise<void> {
       WHERE a.ativo = 1
         AND i.id = (SELECT id FROM idoso WHERE id = ?)
       ORDER BY a.horario ASC;
-    `, [usuarioId])) as AgendamentoComMed[];
+    `,
+      [usuarioId],
+    )) as AgendamentoComMed[];
 
     const novoMapa: Record<number, string[]> = {};
 
     for (const ag of agendamentos) {
-      const [horaStr, minStr] = ag.horario.split(':');
+      const [horaStr, minStr] = ag.horario.split(":");
       const hora = parseInt(horaStr, 10);
       const minuto = parseInt(minStr, 10);
 
@@ -117,14 +130,29 @@ export async function sincronizarAlertas(usuarioId: number): Promise<void> {
       const descricao = `${ag.nome} ${ag.dosagem}${ag.unidade}`;
       const diasSelecionados = parsearDiasSemana(ag.dias_semana);
 
+      const metadados = {
+        id: ag.medicamento_id,
+        horario: ag.horario,
+        idosoId: ag.idoso_id,
+      };
+
       // Se todos os 7 dias estão selecionados, usa DAILY (mais eficiente)
       if (diasSelecionados.length === 7) {
-        const notifId = await agendarNotificacaoDose(descricao, hora, minuto);
+        const notifId = await agendarNotificacaoDose(
+          descricao,
+          hora,
+          minuto,
+          metadados,
+        );
         novoMapa[ag.agendamento_id] = [notifId];
       } else {
         // Agenda uma notificação semanal para cada dia selecionado
         const ids = await agendarNotificacaoPorDiaSemana(
-          descricao, hora, minuto, diasSelecionados,
+          descricao,
+          hora,
+          minuto,
+          diasSelecionados,
+          metadados,
         );
         novoMapa[ag.agendamento_id] = ids;
       }
@@ -132,9 +160,11 @@ export async function sincronizarAlertas(usuarioId: number): Promise<void> {
 
     await salvarNotifIds(novoMapa);
     const totalAlertas = Object.values(novoMapa).flat().length;
-    console.log(`[Monitor] ${totalAlertas} alertas agendados para ${Object.keys(novoMapa).length} medicamento(s).`);
+    console.log(
+      `[Monitor] ${totalAlertas} alertas agendados para ${Object.keys(novoMapa).length} medicamento(s).`,
+    );
   } catch (e) {
-    console.error('[Monitor] Erro ao sincronizar alertas:', e);
+    console.error("[Monitor] Erro ao sincronizar alertas:", e);
   }
 }
 
@@ -145,37 +175,51 @@ export async function sincronizarAlertas(usuarioId: number): Promise<void> {
  * para os que estão abaixo do nível de alerta.
  */
 export async function verificarEstoqueBaixo(usuarioId: number): Promise<void> {
-  if (Platform.OS === 'web') return;
+  if (Platform.OS === "web") return;
 
   const toggles = await lerToggles();
   if (!toggles.alertaEstoque) return;
 
   try {
     const db = await getDatabase();
-    const medicamentos = (await db.getAllAsync(`
+    const medicamentos = (await db.getAllAsync(
+      `
       SELECT m.id, m.nome, m.quantidade_estoque, m.quantidade_alerta
       FROM medicamento m
       JOIN idoso i ON i.id = m.idoso_id
       WHERE i.id = ?
         AND m.quantidade_estoque <= m.quantidade_alerta
         AND m.quantidade_estoque > 0;
-    `, [usuarioId])) as { id: number; nome: string; quantidade_estoque: number; quantidade_alerta: number; }[];
+    `,
+      [usuarioId],
+    )) as {
+      id: number;
+      nome: string;
+      quantidade_estoque: number;
+      quantidade_alerta: number;
+    }[];
 
     for (const med of medicamentos) {
       const mensagem = `${med.nome} está acabando — apenas ${med.quantidade_estoque} unidade(s) restante(s).`;
 
       // Salva no banco de notificações
-      await criarNotificacao({ usuario_id: usuarioId, tipo: 'ESTOQUE_BAIXO', mensagem });
+      await criarNotificacao({
+        usuario_id: usuarioId,
+        tipo: "ESTOQUE_BAIXO",
+        mensagem,
+      });
 
       // Dispara notificação nativa
-      await enviarNotificacaoNativa('ESTOQUE_BAIXO', mensagem);
+      await enviarNotificacaoNativa("ESTOQUE_BAIXO", mensagem);
     }
 
     if (medicamentos.length > 0) {
-      console.log(`[Monitor] ${medicamentos.length} alerta(s) de estoque disparado(s).`);
+      console.log(
+        `[Monitor] ${medicamentos.length} alerta(s) de estoque disparado(s).`,
+      );
     }
   } catch (e) {
-    console.error('[Monitor] Erro ao verificar estoque:', e);
+    console.error("[Monitor] Erro ao verificar estoque:", e);
   }
 }
 
@@ -185,7 +229,7 @@ export async function verificarEstoqueBaixo(usuarioId: number): Promise<void> {
  * Ponto de entrada principal — chamado no _layout.tsx ao abrir o app.
  */
 export async function inicializarMonitor(usuarioId: number): Promise<void> {
-  if (Platform.OS === 'web') return;
+  if (Platform.OS === "web") return;
   await sincronizarAlertas(usuarioId);
   await verificarEstoqueBaixo(usuarioId);
 }

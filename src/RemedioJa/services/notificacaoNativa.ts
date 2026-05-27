@@ -3,10 +3,14 @@ import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import { TipoNotificacao } from "../types/Notificacao";
 
+interface MetadadosAlarme {
+  id: number | string;
+  horario: string;
+  idosoId: number | string;
+}
+
 // ─── CONFIGURAÇÃO ────────────────────────────────────────────────────────────
 
-// Guard: no Expo Go com SDK 53+ push remoto foi removido, mas notificações
-// locais ainda funcionam. Evitamos crash configurando o handler com try/catch.
 try {
   Notifications.setNotificationHandler({
     handleNotification: async () => ({
@@ -149,7 +153,7 @@ export async function enviarNotificacaoNativa(
   medicamento: string,
   hora: number,
   minuto: number,
-  repeticaoDiaria: boolean = true,
+  metadados?: MetadadosAlarme,
 ): Promise<string> {
   try {
     // 1. Pegar o momento atual
@@ -182,7 +186,13 @@ export async function enviarNotificacaoNativa(
           sound: "default",
           priority: Notifications.AndroidNotificationPriority.MAX,
           ...(Platform.OS === "android" && { channelId: "alerta-dose" }),
-          data: { tipo: "ALERTA_DOSE", medicamento },
+          data: {
+            tipo: "ALERTA_DOSE",
+            medicamento,
+            id: metadados?.id,
+            horario: metadados?.horario,
+            idosoId: metadados?.idosoId,
+          },
         },
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
@@ -203,7 +213,13 @@ export async function enviarNotificacaoNativa(
           sound: "default",
           priority: Notifications.AndroidNotificationPriority.MAX,
           ...(Platform.OS === "android" && { channelId: "alerta-dose" }),
-          data: { tipo: "ALERTA_DOSE", medicamento },
+          data: {
+            tipo: "ALERTA_DOSE",
+            medicamento,
+            id: metadados?.id,
+            horario: metadados?.horario,
+            idosoId: metadados?.idosoId,
+          },
         },
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.DAILY,
@@ -235,6 +251,7 @@ export async function agendarNotificacaoPorDiaSemana(
   hora: number,
   minuto: number,
   diasSemana: number[],
+  metadados?: MetadadosAlarme,
 ): Promise<string[]> {
   const ids: string[] = [];
   for (const dia of diasSemana) {
@@ -246,7 +263,13 @@ export async function agendarNotificacaoPorDiaSemana(
           sound: "default",
           priority: Notifications.AndroidNotificationPriority.HIGH,
           ...(Platform.OS === "android" && { channelId: "alerta-dose" }),
-          data: { tipo: "ALERTA_DOSE", medicamento },
+          data: {
+            tipo: "ALERTA_DOSE",
+            medicamento,
+            id: metadados?.id,
+            horario: metadados?.horario,
+            idosoId: metadados?.idosoId,
+          },
         },
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.WEEKLY,

@@ -20,8 +20,8 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import BarraNavegacao from "../src/RemedioJa/components/BarraNavegacao";
 import { TamanhoFonte, useTema } from "../src/RemedioJa/contexts/TemaContext";
-import { useUsuarioId } from "../src/RemedioJa/hooks/useUsuarioId";
 import { contarNaoLidas } from "../src/RemedioJa/database/notificacao_db";
+import { useUsuarioId } from "../src/RemedioJa/hooks/useUsuarioId";
 import { sincronizarAlertas } from "../src/RemedioJa/services/monitorRemedios";
 import { solicitarPermissaoNotificacao } from "../src/RemedioJa/services/notificacaoNativa";
 
@@ -41,15 +41,36 @@ type OpcaoItem = {
 };
 
 // --- COMPONENTES ---
-function SecaoTitulo({ titulo, cores, fs }: { titulo: string; cores: any; fs: (n: number) => number }) {
+function SecaoTitulo({
+  titulo,
+  cores,
+  fs,
+}: {
+  titulo: string;
+  cores: any;
+  fs: (n: number) => number;
+}) {
   return (
-    <Text style={[styles.secaoTitulo, { color: cores.textoMuted, fontSize: fs(11) }]}>
+    <Text
+      style={[
+        styles.secaoTitulo,
+        { color: cores.textoMuted, fontSize: fs(11) },
+      ]}
+    >
       {titulo.toUpperCase()}
     </Text>
   );
 }
 
-function OpcaoRow({ item, cores, fs }: { item: OpcaoItem; cores: any; fs: (n: number) => number }) {
+function OpcaoRow({
+  item,
+  cores,
+  fs,
+}: {
+  item: OpcaoItem;
+  cores: any;
+  fs: (n: number) => number;
+}) {
   return (
     <TouchableOpacity
       style={styles.opcaoRow}
@@ -73,11 +94,18 @@ function OpcaoRow({ item, cores, fs }: { item: OpcaoItem; cores: any; fs: (n: nu
         />
       </View>
       <View style={styles.opcaoInfo}>
-        <Text style={[styles.opcaoLabel, { color: cores.texto, fontSize: fs(15) }]}>
+        <Text
+          style={[styles.opcaoLabel, { color: cores.texto, fontSize: fs(15) }]}
+        >
           {item.label}
         </Text>
         {item.sublabel ? (
-          <Text style={[styles.opcaoSublabel, { color: cores.textoMuted, fontSize: fs(12) }]}>
+          <Text
+            style={[
+              styles.opcaoSublabel,
+              { color: cores.textoMuted, fontSize: fs(12) },
+            ]}
+          >
             {item.sublabel}
           </Text>
         ) : null}
@@ -438,7 +466,10 @@ export default function ConfiguracoesScreen() {
       icone: "notifications",
       corIcone: "#004080",
       label: t("configuracoes.notif.verTodas"),
-      sublabel: notifNaoLidas > 0 ? t("configuracoes.notif.naoLidas", { count: notifNaoLidas }) : undefined,
+      sublabel:
+        notifNaoLidas > 0
+          ? t("configuracoes.notif.naoLidas", { count: notifNaoLidas })
+          : undefined,
       badge: notifNaoLidas > 0 ? String(notifNaoLidas) : undefined,
       corBadge: "#CC0000",
       tipo: "nav",
@@ -705,19 +736,27 @@ export default function ConfiguracoesScreen() {
           <Ionicons name="chevron-forward" size={18} color={cores.textoMuted} />
         </TouchableOpacity>
 
-        <SecaoTitulo titulo={t("configuracoes.secoes.conta")} cores={cores} fs={fs} />
+        <SecaoTitulo
+          titulo={t("configuracoes.secoes.conta")}
+          cores={cores}
+          fs={fs}
+        />
         {renderSecao(contaItens)}
 
-<SecaoTitulo titulo={t("configuracoes.secoes.vinculos")} cores={cores} fs={fs} />
+        <SecaoTitulo
+          titulo={t("configuracoes.secoes.vinculos")}
+          cores={cores}
+          fs={fs}
+        />
         {renderSecao([
-          ...(tipoUsuario === "idoso"
+          ...(tipoUsuario === "IDOSO"
             ? [
                 {
                   id: "meuQrCode",
                   icone: "qr-code-outline",
                   corIcone: "#0081c9",
-                  label: t("configuracoes.vinculos.meuQrCode"),
-                  sublabel: t("configuracoes.vinculos.meuQrCodeSub"),
+                  label: "Ver Meu Código de Vínculo",
+                  sublabel: "Mostre este código para seu cuidador ou médico",
                   tipo: "nav" as const,
                   onPress: () => router.push("./meu-qrcode"),
                 },
@@ -727,27 +766,47 @@ export default function ConfiguracoesScreen() {
                   id: "vincular",
                   icone: "qr-code",
                   corIcone: "#004080",
-                  label: t("configuracoes.vinculos.vincular"),
-                  sublabel: t("configuracoes.vinculos.vincularSub"),
+                  label: "Vincular Novo Idoso/Paciente",
+                  sublabel: "Escanie ou digite o código do idoso",
                   tipo: "nav" as const,
                   onPress: () => router.push("./vincular"),
                 },
               ]),
         ])}
 
-<SecaoTitulo titulo={t("configuracoes.secoes.seguranca")} cores={cores} fs={fs} />
+        <SecaoTitulo
+          titulo={t("configuracoes.secoes.seguranca")}
+          cores={cores}
+          fs={fs}
+        />
         {renderSecao(segurancaItens)}
 
-        <SecaoTitulo titulo={t("configuracoes.secoes.plano")} cores={cores} fs={fs} />
+        <SecaoTitulo
+          titulo={t("configuracoes.secoes.plano")}
+          cores={cores}
+          fs={fs}
+        />
         {renderSecao(planoItens)}
 
-<SecaoTitulo titulo={t("configuracoes.secoes.notificacoes")} cores={cores} fs={fs} />
-{renderSecao(notificacoesItens)}
+        <SecaoTitulo
+          titulo={t("configuracoes.secoes.notificacoes")}
+          cores={cores}
+          fs={fs}
+        />
+        {renderSecao(notificacoesItens)}
 
-<SecaoTitulo titulo={t("configuracoes.secoes.preferencias")} cores={cores} fs={fs} />
+        <SecaoTitulo
+          titulo={t("configuracoes.secoes.preferencias")}
+          cores={cores}
+          fs={fs}
+        />
         {renderSecao(preferenciasItens)}
 
-        <SecaoTitulo titulo={t("configuracoes.secoes.suporte")} cores={cores} fs={fs} />
+        <SecaoTitulo
+          titulo={t("configuracoes.secoes.suporte")}
+          cores={cores}
+          fs={fs}
+        />
         {renderSecao(suporteItens)}
 
         <TouchableOpacity

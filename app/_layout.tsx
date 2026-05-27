@@ -11,7 +11,6 @@ import {
   solicitarPermissaoNotificacao,
 } from "../src/RemedioJa/services/notificacaoNativa";
 
-
 function AppInit() {
   const router = useRouter(); // Hook de navegação do Expo Router
 
@@ -46,6 +45,15 @@ function AppInit() {
 
     // ─── 2. LISTENERS DE NOTIFICAÇÃO (INTERCEPTADORES DE ALARME) ──────────
 
+    // Tipagem estendida para mapear os dados cruciais que precisamos passar para a tela de alarme
+    interface PayloadAlarme {
+      tipo?: string;
+      medicamento?: string;
+      id?: string | number;
+      horario?: string;
+      idosoId?: string | number;
+    }
+
     const recebidaSubscription = Notifications.addNotificationReceivedListener(
       (notification) => {
         console.log(
@@ -53,16 +61,18 @@ function AppInit() {
           notification.request.content.title,
         );
 
-        const data = notification.request.content.data as {
-          tipo?: string;
-          medicamento?: string;
-        };
+        const data = notification.request.content.data as PayloadAlarme;
 
         // SE o app estiver aberto na mão dele, joga a tela do alarme na cara dele imediatamente!
         if (data && data.tipo === "ALERTA_DOSE" && data.medicamento) {
           router.push({
             pathname: "/alarme",
-            params: { medicamento: data.medicamento },
+            params: {
+              id: data.id?.toString(),
+              medicamento: data.medicamento,
+              horario: data.horario,
+              idosoId: data.idosoId?.toString(),
+            },
           });
         }
       },
@@ -71,15 +81,18 @@ function AppInit() {
     // Ouvinte B: Clique na notificação com tela bloqueada / barra de tarefas
     const tocadaSubscription =
       Notifications.addNotificationResponseReceivedListener((response) => {
-        const data = response.notification.request.content.data as {
-          tipo?: string;
-          medicamento?: string;
-        };
+        const data = response.notification.request.content
+          .data as PayloadAlarme;
 
         if (data && data.tipo === "ALERTA_DOSE" && data.medicamento) {
           router.push({
             pathname: "/alarme",
-            params: { medicamento: data.medicamento }, // Resolvido!
+            params: {
+              id: data.id?.toString(),
+              medicamento: data.medicamento,
+              horario: data.horario,
+              idosoId: data.idosoId?.toString(),
+            },
           });
         }
       });

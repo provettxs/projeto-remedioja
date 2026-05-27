@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1007325964241",
+    "project_id": "remedioja-pucminas",
+    "storage_bucket": "remedioja-pucminas.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1007325964241:android:451c780b4b6d5e55bda2f0",
+        "android_client_info": {
+          "package_name": "com.remedioja.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAYnq6K_HHmRsJFV9jvot4B7DfGk8S8PAQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

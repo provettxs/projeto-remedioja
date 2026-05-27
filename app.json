@@ -7,11 +7,6 @@
     "orientation": "portrait",
     "icon": "./assets/Image/icon.png",
     "userInterfaceStyle": "light",
-    "splash": {
-      "image": "./assets/Image/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.remedioja.app",
@@ -25,6 +20,7 @@
         "backgroundColor": "#ffffff"
       },
       "package": "com.remedioja.app",
+      "googleServicesFile": "./google-services.json",
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.RECORD_AUDIO",
@@ -52,10 +48,33 @@
       "expo-camera",
       "expo-local-authentication",
       "expo-image-picker",
-      "expo-location"
+      "expo-location",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/Image/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#ffffff"
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "packagingOptions": {
+              "pickFirst": [
+                "**/libc++_shared.so"
+              ]
+            }
+          }
+        }
+      ]
     ],
     "extra": {
-      "router": {}
+      "router": {},
+      "eas": {
+        "projectId": "67fcd742-8732-48e8-b49c-d5d654e3eb53"
+      }
     }
   }
 }

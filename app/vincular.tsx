@@ -1,9 +1,14 @@
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { CameraView, useCameraPermissions } from "expo-camera";
-import { Stack, useRouter } from "expo-router";
-import React, { useState } from "react";
 import {
+  BarcodeScanningResult,
+  CameraView,
+  useCameraPermissions,
+} from "expo-camera";
+import { Stack, useRouter } from "expo-router";
+import React, { useEffect, useState } from "react";
+import {
+  ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
   Platform,
@@ -24,10 +29,21 @@ const CHAVES: Record<NonNullable<TipoVinculo>, string> = {
   medico: "@dados_medico",
 };
 
+const SCAN_JANELA = 250;
+const SCAN_CANTO = 24;
+
 export default function VincularScreen() {
   const router = useRouter();
   const { cores, escalaFonte } = useTema();
   const [permission, requestPermission] = useCameraPermissions();
+
+  // Estados de controle de perfil
+  const [perfilLogado, setPerfilLogado] = useState<
+    "idoso" | "cuidador" | "medico" | null
+  >(null);
+  const [usuarioAtual, setUsuarioAtual] = useState<any>(null);
+  const [carregandoSessao, setCarregandoSessao] = useState(true); // GATILHO CONTRA TELA BRANCA
+
   const [tipoSelecionado, setTipoSelecionado] = useState<TipoVinculo>(null);
   const [modoEntrada, setModoEntrada] = useState<"qr" | "codigo" | null>(null);
   const [codigo, setCodigo] = useState("");
@@ -36,6 +52,30 @@ export default function VincularScreen() {
 
   const fs = (b: number) => b * escalaFonte;
 
+  // Carrega e identifica quem está usando o aplicativo
+  useEffect(() => {
+    const checarSessao = async () => {
+      try {
+        const json = await AsyncStorage.getItem("@sessao_ativa");
+        if (json) {
+          const usuario = JSON.parse(json);
+          setPerfilLogado(usuario.tipo); // 'idoso' ou 'cuidador'
+          setUsuarioAtual(usuario);
+
+          // Se for Cuidador logado, o "alvo" do vínculo é o idoso (usa a chave de cuidador no banco)
+          if (usuario.tipo === "cuidador") {
+            setTipoSelecionado("cuidador");
+          }
+        }
+      } catch (e) {
+        console.error("Erro ao ler sessão na tela Vincular", e);
+      } finally {
+        setCarregandoSessao(false); // Fim do carregamento
+      }
+    };
+    checarSessao();
+  }, []);
+
   const processarCodigo = async (raw: string) => {
     if (processando || !tipoSelecionado) return;
     setProcessando(true);
@@ -43,83 +83,252 @@ export default function VincularScreen() {
 
     const limpo = raw.trim().toUpperCase();
 
-    // Formato RJ-XXXXXX: vínculo real via banco SQLite
+    // ── 1. Fluxo Novo: Vínculo via Banco SQLite (Formato RJ-XXXXXX) ──
     if (/^RJ-[A-Z0-9]{6}$/.test(limpo)) {
       try {
-        const json = await AsyncStorage.getItem("@sessao_ativa");
-        if (!json) {
+        if (!usuarioAtual) {
           Alert.alert("Erro", "Você precisa estar logado.", [
-            { text: "OK", onPress: () => { setProcessando(false); setScanAtivo(true); } },
+            {
+              text: "OK",
+              onPress: () => {
+                setProcessando(false);
+                setScanAtivo(true);
+              },
+            },
           ]);
           return;
         }
-        const usuario = JSON.parse(json);
-        const resultado = await UserService.vincularCuidador(limpo, usuario.id);
-        Alert.alert(
-          resultado.ok ? "Vinculado!" : "Erro",
-          resultado.mensagem,
-          [{ text: "OK", onPress: () => resultado.ok ? router.back() : (() => { setProcessando(false); setScanAtivo(true); })() }],
-        );
-      } catch {
-        Alert.alert("Erro", "Não foi possível criar o vínculo.", [
-          { text: "OK", onPress: () => { setProcessando(false); setScanAtivo(true); } },
+
+        let resultado;
+
+        if (perfilLogado === "cuidador") {
+          console.log(
+            `[Vincular] Cuidador logado tentando ler o código do Paciente: ${limpo}`,
+          );
+          resultado = await UserService.vincularCuidador(
+            limpo,
+            usuarioAtual.id,
+          );
+        } else {
+          if (tipoSelecionado === "cuidador") {
+            console.log(
+              `[Vincular] Idoso logado tentando vincular código do Cuidador: ${limpo}`,
+            );
+            resultado = await UserService.vincularCuidador(
+              limpo,
+              usuarioAtual.id,
+            );
+          } else {
+            console.log(
+              `[Vincular] Idoso logado tentando vincular código do Médico: ${limpo}`,
+            );
+            resultado = await UserService.vincularMedico(
+              limpo,
+              usuarioAtual.id,
+            );
+          }
+        }
+
+        Alert.alert(resultado.ok ? "Vinculado!" : "Erro", resultado.mensagem, [
+          {
+            text: "OK",
+            onPress: () => {
+              if (resultado.ok) {
+                router.back();
+              } else {
+                setProcessando(false);
+                setScanAtivo(true);
+              }
+            },
+          },
         ]);
+      } catch (error) {
+        console.error("Erro ao criar vínculo:", error);
+        Alert.alert(
+          "Erro",
+          "Não foi possível criar o vínculo no banco local.",
+          [
+            {
+              text: "OK",
+              onPress: () => {
+                setProcessando(false);
+                setScanAtivo(true);
+              },
+            },
+          ],
+        );
       }
       return;
     }
 
-    // Formato legado: JSON ou "REMEDIOJA:tipo:..."
+    // ── 2. Fluxo Legado: QR Code estruturado em String/JSON ──
     try {
-      let dados: Record<string, string>;
+      let dados: Record<string, string> & {
+        id?: string;
+        codigo?: string;
+        nome?: string;
+      } = {};
+
       try {
         dados = JSON.parse(raw);
       } catch {
         if (!raw.startsWith("REMEDIOJA:")) {
-          Alert.alert("Código inválido", "Este QR code não é do RemédioJá.", [
-            { text: "OK", onPress: () => { setProcessando(false); setScanAtivo(true); } },
-          ]);
-          return;
-        }
-        const partes = raw.replace("REMEDIOJA:", "").split(":");
-        const tipo = partes[0];
-        if (tipo !== tipoSelecionado) {
           Alert.alert(
-            "Tipo incorreto",
-            `Este código é de ${tipo === "cuidador" ? "cuidador" : "médico"}. Selecione o tipo correto.`,
-            [{ text: "OK", onPress: () => { setProcessando(false); setScanAtivo(true); } }],
+            "Código inválido",
+            "Este código não é reconhecido pelo RemédioJá.",
+            [
+              {
+                text: "OK",
+                onPress: () => {
+                  setProcessando(false);
+                  setScanAtivo(true);
+                },
+              },
+            ],
           );
           return;
         }
-        dados = {};
-        partes.slice(1).join(":").split("|").forEach((par) => {
-          const idx = par.indexOf(":");
-          if (idx > -1) dados[par.slice(0, idx)] = par.slice(idx + 1);
-        });
+
+        const partes = raw.replace("REMEDIOJA:", "").split(":");
+        const tipoNoCodigo = partes[0].toLowerCase();
+
+        if (perfilLogado === "idoso" && tipoNoCodigo !== tipoSelecionado) {
+          Alert.alert(
+            "Tipo incorreto",
+            `Este código pertence a um ${tipoNoCodigo === "cuidador" ? "cuidador" : "médico"}. Altere a seleção se necessário.`,
+            [
+              {
+                text: "OK",
+                onPress: () => {
+                  setProcessando(false);
+                  setScanAtivo(true);
+                },
+              },
+            ],
+          );
+          return;
+        }
+
+        partes
+          .slice(1)
+          .join(":")
+          .split("|")
+          .forEach((par) => {
+            const idx = par.indexOf(":");
+            if (idx > -1) {
+              const chave = par.slice(0, idx);
+              const valor = par.slice(idx + 1);
+              dados[chave] = valor;
+            }
+          });
       }
-      await AsyncStorage.setItem(CHAVES[tipoSelecionado], JSON.stringify(dados));
-      const rotulo = tipoSelecionado === "cuidador" ? "Cuidador" : "Médico";
+
+      if (usuarioAtual) {
+        const codigoVinculo = dados.codigo || dados.id || limpo;
+
+        if (perfilLogado === "cuidador") {
+          await UserService.vincularCuidador(codigoVinculo, usuarioAtual.id);
+        } else {
+          if (tipoSelecionado === "cuidador") {
+            await UserService.vincularCuidador(codigoVinculo, usuarioAtual.id);
+          } else {
+            await UserService.vincularMedico(codigoVinculo, usuarioAtual.id);
+          }
+        }
+      }
+
+      await AsyncStorage.setItem(
+        CHAVES[tipoSelecionado],
+        JSON.stringify(dados),
+      );
+
+      const rotuloSucesso =
+        perfilLogado === "cuidador"
+          ? "Paciente"
+          : tipoSelecionado === "cuidador"
+            ? "Cuidador"
+            : "Médico";
+
       Alert.alert(
         "Vinculado!",
-        `${rotulo} vinculado com sucesso${dados.nome ? `: ${dados.nome}` : ""}.`,
-        [{ text: "OK", onPress: () => router.back() }],
+        `${rotuloSucesso} vinculado com sucesso${dados.nome ? `: ${dados.nome}` : ""}.`,
+        [
+          {
+            text: "OK",
+            onPress: () => {
+              setProcessando(false);
+              setScanAtivo(true);
+              router.back();
+            },
+          },
+        ],
       );
-    } catch {
-      Alert.alert("Erro", "Não foi possível processar o código.", [
-        { text: "OK", onPress: () => { setProcessando(false); setScanAtivo(true); } },
-      ]);
+    } catch (error) {
+      Alert.alert(
+        "Erro",
+        "Não foi possível processar este tipo de código e salvar no banco local.",
+        [
+          {
+            text: "OK",
+            onPress: () => {
+              setProcessando(false);
+              setScanAtivo(true);
+            },
+          },
+        ],
+      );
     }
+  };
+
+  const handleBarCodeScanned = ({ data }: BarcodeScanningResult) => {
+    if (!scanAtivo || processando) return;
+    processarCodigo(data);
   };
 
   const confirmarCodigo = () => {
     if (!codigo.trim()) {
-      Alert.alert("Atenção", "Digite o código.");
+      Alert.alert("Atenção", "Digite o código para continuar.");
       return;
     }
     processarCodigo(codigo.trim());
   };
 
-  // ── Passo 1: selecionar tipo ──────────────────────────────────────────────
-  if (!tipoSelecionado) {
+  // Enquanto checa o AsyncStorage, exibe um loading discreto em vez de retornar null bruto
+  if (carregandoSessao) {
+    return (
+      <View
+        style={[
+          styles.container,
+          {
+            backgroundColor: cores.fundo,
+            justifyContent: "center",
+            alignItems: "center",
+          },
+        ]}
+      >
+        <ActivityIndicator size="large" color={cores.primaria} />
+      </View>
+    );
+  }
+
+  // Definições visuais dinâmicas
+  const cor = tipoSelecionado === "medico" ? "#FF6B35" : "#9B59B6";
+  const icone = tipoSelecionado === "medico" ? "medical" : "people";
+
+  const rotuloAlvo =
+    perfilLogado === "cuidador"
+      ? "Paciente"
+      : tipoSelecionado === "cuidador"
+        ? "Cuidador"
+        : "Médico";
+
+  const tituloPasso2 =
+    perfilLogado === "cuidador"
+      ? "Vincular novo Paciente"
+      : "Como prefere inserir o código?";
+
+  // ── Passo 1: Selecionar o Tipo de Perfil (EXCLUSIVO DO IDOSO) ──
+  if (!tipoSelecionado && perfilLogado === "idoso") {
     return (
       <SafeAreaView
         style={[styles.container, { backgroundColor: cores.fundo }]}
@@ -146,7 +355,7 @@ export default function VincularScreen() {
               { color: cores.primaria, fontSize: fs(18) },
             ]}
           >
-            Vincular via QR Code
+            Vincular Perfil
           </Text>
           <View style={{ width: 32 }} />
         </View>
@@ -169,10 +378,11 @@ export default function VincularScreen() {
               { color: cores.textoSub, fontSize: fs(14) },
             ]}
           >
-            Escaneie o QR code gerado pelo cuidador ou médico, ou insira o
-            código manualmente.
+            Escaneie o QR code gerado ou insira o código manual enviado pelo seu
+            cuidador ou médico.
           </Text>
 
+          {/* Opção Cuidador */}
           <TouchableOpacity
             style={[
               styles.btnTipo,
@@ -193,7 +403,7 @@ export default function VincularScreen() {
                   { color: "#9B59B6", fontSize: fs(17) },
                 ]}
               >
-                Cuidador
+                Vincular Cuidador
               </Text>
               <Text
                 style={[
@@ -201,12 +411,13 @@ export default function VincularScreen() {
                   { color: cores.textoSub, fontSize: fs(13) },
                 ]}
               >
-                Familiar, amigo ou profissional de saúde
+                Familiar, amigo ou profissional que cuida de você
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color="#9B59B6" />
           </TouchableOpacity>
 
+          {/* Opção Médico */}
           <TouchableOpacity
             style={[
               styles.btnTipo,
@@ -227,7 +438,7 @@ export default function VincularScreen() {
                   { color: "#FF6B35", fontSize: fs(17) },
                 ]}
               >
-                Médico
+                Vincular Médico
               </Text>
               <Text
                 style={[
@@ -235,7 +446,7 @@ export default function VincularScreen() {
                   { color: cores.textoSub, fontSize: fs(13) },
                 ]}
               >
-                Médico responsável pelo acompanhamento
+                Médico ou especialista responsável pelas receitas
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color="#FF6B35" />
@@ -245,11 +456,33 @@ export default function VincularScreen() {
     );
   }
 
-  const cor = tipoSelecionado === "cuidador" ? "#9B59B6" : "#FF6B35";
-  const icone = tipoSelecionado === "cuidador" ? "people" : "medical";
-  const rotulo = tipoSelecionado === "cuidador" ? "Cuidador" : "Médico";
+  // Se caiu aqui e ainda não tem tipo selecionado (segurança extra se perfil logado for inválido)
+  if (!tipoSelecionado) {
+    return (
+      <View
+        style={[
+          styles.container,
+          {
+            backgroundColor: cores.fundo,
+            justifyContent: "center",
+            alignItems: "center",
+          },
+        ]}
+      >
+        <Text style={{ color: cores.texto }}>
+          Perfil não identificado para vínculo.
+        </Text>
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={{ marginTop: 10 }}
+        >
+          <Text style={{ color: cores.primaria }}>Voltar</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
 
-  // ── Passo 2: escolher modo ────────────────────────────────────────────────
+  // ── Passo 2: Escolher o Método de Entrada ──
   if (!modoEntrada) {
     return (
       <SafeAreaView
@@ -266,7 +499,13 @@ export default function VincularScreen() {
           ]}
         >
           <TouchableOpacity
-            onPress={() => setTipoSelecionado(null)}
+            onPress={() => {
+              if (perfilLogado === "cuidador") {
+                router.back();
+              } else {
+                setTipoSelecionado(null);
+              }
+            }}
             style={styles.btnVoltar}
           >
             <Ionicons name="arrow-back" size={24} color={cores.primaria} />
@@ -277,7 +516,9 @@ export default function VincularScreen() {
               { color: cores.primaria, fontSize: fs(18) },
             ]}
           >
-            Vincular {rotulo}
+            {perfilLogado === "cuidador"
+              ? "Adicionar Paciente"
+              : "Opções de Vínculo"}
           </Text>
           <View style={{ width: 32 }} />
         </View>
@@ -292,8 +533,19 @@ export default function VincularScreen() {
               { color: cores.texto, fontSize: fs(20) },
             ]}
           >
-            Como deseja inserir o código?
+            {tituloPasso2}
           </Text>
+          {perfilLogado === "cuidador" && (
+            <Text
+              style={[
+                styles.selecaoSub,
+                { color: cores.textoSub, fontSize: fs(14), marginBottom: 8 },
+              ]}
+            >
+              Escolha se prefere escanear o QR Code gerado no celular do idoso
+              ou digitar a chave de texto.
+            </Text>
+          )}
 
           <TouchableOpacity
             style={[
@@ -320,7 +572,7 @@ export default function VincularScreen() {
               <Text
                 style={[styles.btnTipoLabel, { color: cor, fontSize: fs(17) }]}
               >
-                Escanear QR Code
+                Usar Câmera (QR Code)
               </Text>
               <Text
                 style={[
@@ -328,7 +580,8 @@ export default function VincularScreen() {
                   { color: cores.textoSub, fontSize: fs(13) },
                 ]}
               >
-                Use a câmera para ler o código
+                Abre a câmera para ler a tela do aparelho do{" "}
+                {rotuloAlvo.toLowerCase()}
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color={cor} />
@@ -357,7 +610,7 @@ export default function VincularScreen() {
                   { color: cores.primaria, fontSize: fs(17) },
                 ]}
               >
-                Inserir Código
+                Digitar Código Manual
               </Text>
               <Text
                 style={[
@@ -365,7 +618,7 @@ export default function VincularScreen() {
                   { color: cores.textoSub, fontSize: fs(13) },
                 ]}
               >
-                Digite o código fornecido pelo {rotulo.toLowerCase()}
+                Para chaves de texto recebidas por mensagem
               </Text>
             </View>
             <Ionicons
@@ -379,7 +632,7 @@ export default function VincularScreen() {
     );
   }
 
-  // ── Passo 3a: câmera QR ───────────────────────────────────────────────────
+  // ── Passo 3a: Escaneamento via Câmera (QR) ──
   if (modoEntrada === "qr") {
     if (!permission?.granted) {
       return (
@@ -395,22 +648,22 @@ export default function VincularScreen() {
                 { color: cores.texto, fontSize: fs(16) },
               ]}
             >
-              Permissão de câmera necessária
+              Precisamos do acesso à câmera para ler o código.
             </Text>
             <TouchableOpacity
               style={[styles.btnPermissao, { backgroundColor: cores.primaria }]}
               onPress={requestPermission}
             >
               <Text style={[styles.btnPermissaoTexto, { fontSize: fs(15) }]}>
-                Permitir acesso
+                Ativar Câmera
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => setModoEntrada(null)}
               style={{ marginTop: 16 }}
             >
-              <Text style={[{ color: cores.textoMuted, fontSize: fs(14) }]}>
-                Voltar
+              <Text style={{ color: cores.textoMuted, fontSize: fs(14) }}>
+                Voltar às opções
               </Text>
             </TouchableOpacity>
           </View>
@@ -424,11 +677,9 @@ export default function VincularScreen() {
         <CameraView
           style={StyleSheet.absoluteFill}
           facing="back"
-          onBarcodeScanned={
-            scanAtivo ? ({ data }) => processarCodigo(data) : undefined
-          }
+          onBarcodeScanned={scanAtivo ? handleBarCodeScanned : undefined}
         />
-        {/* Overlay escurecido com janela central */}
+
         <View style={styles.scanOverlay} pointerEvents="none">
           <View style={styles.scanTop} />
           <View style={styles.scanMeio}>
@@ -467,7 +718,7 @@ export default function VincularScreen() {
           </View>
           <View style={styles.scanBottom} />
         </View>
-        {/* Botões sobrepostos */}
+
         <SafeAreaView style={styles.scanControles} pointerEvents="box-none">
           <TouchableOpacity
             style={styles.scanBtnVoltar}
@@ -478,7 +729,7 @@ export default function VincularScreen() {
           <View style={styles.scanInfo}>
             <Ionicons name={icone} size={20} color={cor} />
             <Text style={[styles.scanInfoTexto, { fontSize: fs(14) }]}>
-              Vincular {rotulo} — Aponte para o QR code
+              Escaneando {rotuloAlvo} — Centralize o QR code acima
             </Text>
           </View>
         </SafeAreaView>
@@ -486,7 +737,7 @@ export default function VincularScreen() {
     );
   }
 
-  // ── Passo 3b: entrada manual ──────────────────────────────────────────────
+  // ── Passo 3b: Entrada de Texto Manual ──
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: cores.fundo }]}>
       <Stack.Screen options={{ headerShown: false }} />
@@ -511,7 +762,7 @@ export default function VincularScreen() {
             { color: cores.primaria, fontSize: fs(18) },
           ]}
         >
-          Código do {rotulo}
+          Inserir Chave
         </Text>
         <View style={{ width: 32 }} />
       </View>
@@ -530,7 +781,7 @@ export default function VincularScreen() {
               { color: cores.texto, fontSize: fs(18) },
             ]}
           >
-            Digite o código do {rotulo.toLowerCase()}
+            Digite a chave identificadora do {rotuloAlvo.toLowerCase()}
           </Text>
           <Text
             style={[
@@ -538,14 +789,18 @@ export default function VincularScreen() {
               { color: cores.textoSub, fontSize: fs(13) },
             ]}
           >
-            O {rotulo.toLowerCase()} deve gerar e compartilhar este código com
-            você.
+            Insira o código enviado (Exemplo: RJ-ABC123) para vincular à sua
+            conta.
           </Text>
 
           <View
             style={[
               styles.inputCodigo,
-              { backgroundColor: cores.fundoCard, borderColor: cor },
+              {
+                backgroundColor: cores.fundoCard,
+                borderColor: cor,
+                alignItems: "center",
+              },
             ]}
           >
             <Ionicons
@@ -561,10 +816,10 @@ export default function VincularScreen() {
               ]}
               value={codigo}
               onChangeText={setCodigo}
-              placeholder="Cole ou digite o código aqui"
+              placeholder="Digite o código aqui"
               placeholderTextColor={cores.textoMuted}
-              autoCapitalize="none"
-              multiline
+              autoCapitalize="characters"
+              autoCorrect={false}
             />
           </View>
 
@@ -579,7 +834,9 @@ export default function VincularScreen() {
           >
             <Ionicons name="checkmark-circle" size={22} color="white" />
             <Text style={[styles.btnConfirmarTexto, { fontSize: fs(16) }]}>
-              {processando ? "Processando..." : `Vincular ${rotulo}`}
+              {processando
+                ? "Validando Chave..."
+                : `Confirmar Vínculo de ${rotuloAlvo}`}
             </Text>
           </TouchableOpacity>
         </View>
@@ -587,9 +844,6 @@ export default function VincularScreen() {
     </SafeAreaView>
   );
 }
-
-const SCAN_JANELA = 250;
-const SCAN_CANTO = 24;
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
@@ -639,7 +893,6 @@ const styles = StyleSheet.create({
   btnTipoTextos: { flex: 1 },
   btnTipoLabel: { fontWeight: "700" },
   btnTipoSub: { marginTop: 2 },
-  // Camera scan
   scanOverlay: { ...StyleSheet.absoluteFillObject },
   scanTop: { flex: 1, backgroundColor: "#00000088" },
   scanMeio: { flexDirection: "row", height: SCAN_JANELA },
@@ -678,7 +931,6 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   scanInfoTexto: { color: "white", fontWeight: "600" },
-  // Sem permissão
   semPermissao: {
     flex: 1,
     justifyContent: "center",
@@ -693,7 +945,6 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   btnPermissaoTexto: { color: "white", fontWeight: "bold" },
-  // Código manual
   codigoContainer: {
     flex: 1,
     padding: 24,
@@ -703,12 +954,11 @@ const styles = StyleSheet.create({
   },
   inputCodigo: {
     flexDirection: "row",
-    alignItems: "flex-start",
     borderRadius: 16,
     borderWidth: 2,
-    padding: 16,
+    paddingHorizontal: 16,
     width: "100%",
-    minHeight: 80,
+    height: 60,
   },
   inputCodigoTexto: { flex: 1 },
   btnConfirmar: {

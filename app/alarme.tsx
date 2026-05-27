@@ -8,40 +8,40 @@ import {
   Vibration,
   View,
 } from "react-native";
+import { MedicamentoService } from "../src/RemedioJa/database/medicamento_db";
+import { FirebaseSyncService } from "../src/RemedioJa/services/FirebaseSyncService";
 
 export default function AlarmeScreen() {
   const router = useRouter();
-  const { medicamento } = useLocalSearchParams<{ medicamento: string }>();
+
+  // 1. Pegamos também o id do remédio, o horário planejado e o id do idoso via parâmetros da rota
+  const { id, medicamento, horario, idosoId } = useLocalSearchParams<{
+    id: string;
+    medicamento: string;
+    horario: string;
+    idosoId: string;
+  }>();
+
   const somAlarmeRef = useRef<Audio.Sound | null>(null);
 
   useEffect(() => {
-    // Iniciar vibração contínua e pesada enquanto a tela estiver aberta
+    // --- Lógica de Vibração e Som (Mantém exatamente igual ao seu) ---
     const intervalVibrar = setInterval(() => {
       Vibration.vibrate([500, 500, 500], true);
     }, 1500);
 
-    // Tocar um som em loop persistente para o idoso escutar mesmo longe
-    // Dentro do useEffect no arquivo app/alarme.tsx:
-
     async function iniciarSom() {
       try {
-        // Ativa o áudio no modo correto para que toque mesmo em modo silencioso/vibrar do sistema
         await Audio.setAudioModeAsync({
           playsInSilentModeIOS: true,
           staysActiveInBackground: true,
-          playThroughEarpieceAndroid: false, // Força sair no alto-falante principal
+          playThroughEarpieceAndroid: false,
         });
 
-        // Carrega e reproduz o som da pasta assets
         const { sound } = await Audio.Sound.createAsync(
           require("../assets/sounds/universfield-digital-alarm-clock-151920.mp3"),
-          {
-            shouldPlay: true,
-            isLooping: true, // Mantém o som tocando repetidamente
-            volume: 1.0, // Volume máximo do app
-          },
+          { shouldPlay: true, isLooping: true, volume: 1.0 },
         );
-
         somAlarmeRef.current = sound;
       } catch (error) {
         console.warn("Não foi possível tocar o som do alarme:", error);
@@ -60,21 +60,54 @@ export default function AlarmeScreen() {
           .then(() => {
             somParaLimpar.unloadAsync();
           })
-          .catch((err) =>
-            console.warn("Erro ao parar ou descarregar o som do alarme:", err),
-          );
+          .catch((err) => console.warn("Erro ao limpar som:", err));
       }
     };
   }, []);
 
-  const pararAlarme = () => {
-    // Aqui você executará a query no SQLite para registrar que a dose foi tomada
-    router.replace("/NotificacoesScreen"); // Retorna para a listagem
+  // 2. FUNÇÃO ATUALIZADA COM SQLITE + FIREBASE SINK
+  const pararAlarme = async () => {
+    // Validação de segurança caso os parâmetros não tenham vindo corretamente
+    if (!id || !horario) {
+      console.warn(
+        "[Alarme] Faltando parâmetros de ID ou Horário para dar baixa.",
+      );
+      router.replace("./tabs/TelaIdoso"); // Volta seguro para a tela principal
+      return;
+    }
+
+    try {
+      const medId = parseInt(id, 10);
+
+      // A: Salva o status de tomado como TRUE no SQLite local
+      console.log(
+        `[Alarme] Atualizando SQLite local para o remédio ID: ${medId}`,
+      );
+      await MedicamentoService.updateStatusTomado(medId, horario, true);
+
+      // B: Dispara a sincronização em tempo real com o Firebase Firestore
+      console.log(
+        `[FirebaseSync] Disparando alerta de confirmação via Tela de Alarme: ${medicamento}`,
+      );
+      await FirebaseSyncService.dispararAlertaCuidador({
+        idosoId: idosoId ? parseInt(idosoId, 10) : 1,
+        medicamentoNome: medicamento || "Medicamento Desconhecido",
+        dosagem: "Verificado no Alarme", // Ou repasse a dosagem se preferir coletar via searchParams
+        horarioPlanejado: horario,
+      });
+
+      // C: Redireciona de volta para a Home (ou index do aplicativo) de forma segura, evitando a tela preta
+      router.replace("./tabs/TelaIdoso");
+    } catch (error) {
+      console.error("[Alarme] Erro ao processar confirmação de dose:", error);
+      // Fallback seguro mesmo se a nuvem falhar, o idoso não fica preso na tela de alarme
+      router.replace("./tabs/TelaIdoso");
+    }
   };
 
   const adiarAlarme = async () => {
-    // Agenda um novo disparo para daqui 10 minutos (600 segundos)
-    router.replace("/"); // Volta para a Home
+    // Retorna em segurança para a Home
+    router.replace("./tabs/TelaIdoso");
   };
 
   return (

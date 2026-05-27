@@ -19,6 +19,7 @@ import Calendario from "../../src/RemedioJa/components/Calendario";
 import HeaderPerfil from "../../src/RemedioJa/components/HeaderPerfil";
 import { UserService } from "../../src/RemedioJa/database/databaseService";
 import { MedicamentoService } from "../../src/RemedioJa/database/medicamento_db";
+import { FirebaseSyncService } from "../../src/RemedioJa/services/FirebaseSyncService";
 
 const TelaIdoso = () => {
   const router = useRouter();
@@ -95,6 +96,18 @@ const TelaIdoso = () => {
             : r,
         ),
       );
+
+      if (novoStatus === true) {
+        console.log(
+          `[FirebaseSync] Disparando alerta de configuração para o medicamento: ${remedio.nome}`,
+        );
+        await FirebaseSyncService.dispararAlertaCuidador({
+          idosoId: idosoId || 1,
+          medicamentoNome: remedio.nome,
+          dosagem: `${remedio.dosagem} ${remedio.unidade || "UN"}`,
+          horarioPlanejado: remedio.horario,
+        });
+      }
     } catch (error) {
       Alert.alert("Erro", "Não foi possível salvar o status.");
     }
@@ -295,82 +308,97 @@ const TelaIdoso = () => {
         {remedios.length === 0 ? (
           <Text style={styles.textoVazio}>Nenhum remédio para hoje.</Text>
         ) : (
-          remedios.map((item) => (
-            <View key={`${item.id}-${item.horario}`} style={styles.cardRemedio}>
-              <View style={styles.row}>
-                <Ionicons
-                  name={item.foto ? "camera" : "medical"}
-                  size={22}
-                  color="#003366"
-                />
-                <Text style={styles.nomeMedicamento}>{item.nome}</Text>
-                <Text style={styles.horario}>{item.horario}</Text>
-              </View>
+          remedios.map((item) => {
+            const isTomado = item.tomado === 1 || item.tomado === true;
 
-              <View style={styles.dosagemBadge}>
-                <Text style={styles.textoDosagem}>
-                  {item.dosagem} {item.unidade || "UN"}
-                </Text>
-              </View>
-              <TouchableOpacity
-                style={[
-                  styles.botaoAcao,
-                  item.tomado ? styles.btnTomado : styles.btnPendente,
-                ]}
-                onPress={() => alternarTomado(item.id, item.horario)}
+            return (
+              // 👇 Altera dinamicamente o fundo do card para cinza e reduz opacidade se tomado
+              <View
+                key={`${item.id}-${item.horario}`}
+                style={[styles.cardRemedio, isTomado && styles.cardTomadoCinza]}
               >
-                <Ionicons
-                  name={item.tomado ? "checkbox" : "checkmark-circle"}
-                  size={20}
-                  color="white"
-                />
-                <Text style={styles.textoBrancoBotao}>
-                  {item.tomado ? "TOMADO" : "MARCAR COMO TOMADO"}
-                </Text>
-              </TouchableOpacity>
+                <View style={styles.row}>
+                  <Ionicons
+                    name={item.foto ? "camera" : "medical"}
+                    size={22}
+                    color={isTomado ? "#757575" : "#003366"}
+                  />
+                  {/* 👇 Aplica linha riscada (line-through) e cor cinza no texto do remédio */}
+                  <Text
+                    style={[
+                      styles.nomeMedicamento,
+                      isTomado && styles.textoTomadoRiscado,
+                    ]}
+                  >
+                    {item.nome}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.horario,
+                      isTomado && styles.textoTomadoRiscado,
+                    ]}
+                  >
+                    {item.horario}
+                  </Text>
+                </View>
 
-              <TouchableOpacity
-                onPress={() => editarRemedio(item.id)}
-                style={{ padding: 5, marginLeft: 5 }}
-              >
-                <Text
-                  style={{
-                    position: "absolute",
-                    left: 30,
-                    top: 0,
-                    fontSize: 18,
-                    color: "#000000",
-                  }}
+                <View
+                  style={[
+                    styles.dosagemBadge,
+                    isTomado && styles.dosagemBadgeTomado,
+                  ]}
                 >
-                  Editar
-                </Text>
-                <Ionicons name="create" size={20} color="#0081c9" />
-              </TouchableOpacity>
+                  <Text
+                    style={[
+                      styles.textoDosagem,
+                      isTomado && styles.textoTomadoRiscado,
+                    ]}
+                  >
+                    {item.dosagem} {item.unidade || "UN"}
+                  </Text>
+                </View>
 
-              <TouchableOpacity
-                onPress={() => excluirRemedio(item.id)}
-                style={{ padding: 5, marginLeft: 5 }}
-              >
-                <Text
-                  style={{
-                    position: "absolute",
-                    left: 30,
-                    top: 0,
-                    fontSize: 18,
-                    color: "#000000",
-                  }}
+                <TouchableOpacity
+                  style={[
+                    styles.botaoAcao,
+                    isTomado ? styles.btnTomado : styles.btnPendente,
+                  ]}
+                  onPress={() => alternarTomado(item.id, item.horario)}
                 >
-                  Excluir
-                </Text>
-                <Ionicons name="trash" size={20} color="#FF3B30" />
-              </TouchableOpacity>
-            </View>
-          ))
+                  <Ionicons
+                    name={isTomado ? "checkbox" : "checkmark-circle"}
+                    size={20}
+                    color="white"
+                  />
+                  <Text style={styles.textoBrancoBotao}>
+                    {isTomado ? "TOMADO" : "MARCAR COMO TOMADO"}
+                  </Text>
+                </TouchableOpacity>
+
+                <View style={styles.acoesContainer}>
+                  <TouchableOpacity
+                    onPress={() => editarRemedio(item.id)}
+                    style={styles.botaoEditarExcluir}
+                  >
+                    <Ionicons name="create" size={18} color="#0081c9" />
+                    <Text style={styles.textoBotaoSecundario}>Editar</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    onPress={() => excluirRemedio(item.id)}
+                    style={styles.botaoEditarExcluir}
+                  >
+                    <Ionicons name="trash" size={18} color="#FF3B30" />
+                    <Text style={styles.textoBotaoSecundario}>Excluir</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            );
+          })
         )}
       </ScrollView>
 
       <View style={styles.footer}>
-        {/* BOTÃO DE ADICIONAR REMÉDIO */}
         <TouchableOpacity
           style={styles.btnAdicionarPrincipal}
           onPress={handleAdicionarRemedio}
@@ -379,7 +407,6 @@ const TelaIdoso = () => {
           <Text style={styles.btnTexto}>ADICIONAR NOVO REMÉDIO</Text>
         </TouchableOpacity>
 
-        {/* BOTÃO SOS */}
         <TouchableOpacity
           style={[
             styles.btnSOS,
@@ -391,23 +418,6 @@ const TelaIdoso = () => {
           <Ionicons name="warning" size={24} color="white" />
           <Text style={styles.btnTexto}>PEDIR AJUDA (EMERGÊNCIA)</Text>
         </TouchableOpacity>
-
-        {/*<TouchableOpacity
-          onPress={exportarBanco}
-          style={{
-            backgroundColor: "#6c757d",
-            padding: 10,
-            borderRadius: 10,
-            marginHorizontal: 40,
-            marginTop: 20,
-            alignItems: "center",
-            opacity: 0.8,
-          }}
-        >
-           <Text style={{ color: "white", fontSize: 12, fontWeight: "bold" }}>
-            🛠️ EXPORTAR SQLITE PARA DEBUG
-          </Text>
-        </TouchableOpacity>*/}
       </View>
       <BarraNavegacao />
     </SafeAreaProvider>
@@ -417,38 +427,6 @@ const TelaIdoso = () => {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#f0f2f5" },
   scrollContent: { paddingBottom: 180 },
-  header: {
-    backgroundColor: "#fff",
-    padding: 20,
-    paddingTop: 50,
-    borderBottomLeftRadius: 30,
-    borderBottomRightRadius: 30,
-    elevation: 5,
-  },
-  perfilContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    width: "100%",
-  },
-  bordaAvatar: {
-    width: 65,
-    height: 65,
-    borderRadius: 32.5,
-    borderWidth: 3,
-    borderColor: "#0081c9",
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: 15,
-  },
-  avatarImage: { width: 55, height: 55, borderRadius: 27 },
-  textoNome: {
-    color: "#333",
-    fontSize: 22,
-    fontWeight: "bold",
-    marginRight: 5,
-    flexShrink: 1,
-  },
-  subtextoPerfil: { color: "#666", fontSize: 16 },
   modalOverlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.5)",
@@ -499,6 +477,12 @@ const styles = StyleSheet.create({
     padding: 15,
     elevation: 2,
   },
+  // 👇 Estilo aplicado quando o status for Tomado
+  cardTomadoCinza: {
+    backgroundColor: "#E5E5E5",
+    opacity: 0.65,
+    elevation: 0,
+  },
   row: { flexDirection: "row", alignItems: "center", marginBottom: 10 },
   nomeMedicamento: {
     fontSize: 18,
@@ -508,11 +492,19 @@ const styles = StyleSheet.create({
     marginLeft: 10,
   },
   horario: { fontSize: 16, fontWeight: "bold", color: "#333" },
+  // 👇 Risca e muda a cor dos textos principais para cinza escuro
+  textoTomadoRiscado: {
+    textDecorationLine: "line-through",
+    color: "#757575",
+  },
   dosagemBadge: {
     backgroundColor: "#F0F2F5",
     padding: 8,
     borderRadius: 10,
     marginBottom: 10,
+  },
+  dosagemBadgeTomado: {
+    backgroundColor: "#D6D6D6",
   },
   textoDosagem: { color: "#555" },
   botaoAcao: {
@@ -521,6 +513,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
+    marginBottom: 10,
   },
   btnPendente: { backgroundColor: "#32D74B" },
   btnTomado: { backgroundColor: "#A1A1A1" },
@@ -530,6 +523,24 @@ const styles = StyleSheet.create({
     marginTop: 20,
     color: "#999",
     fontSize: 16,
+  },
+  // Container técnico para alinhar os botões lado a lado de forma limpa
+  acoesContainer: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    gap: 20,
+    marginTop: 5,
+    paddingHorizontal: 5,
+  },
+  botaoEditarExcluir: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingVertical: 4,
+  },
+  textoBotaoSecundario: {
+    fontSize: 16,
+    color: "#333",
   },
   footer: { padding: 15, backgroundColor: "transparent" },
   btnAdicionarPrincipal: {
@@ -550,34 +561,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   btnTexto: { color: "white", fontWeight: "bold", marginLeft: 8 },
-
-  badgePlano: {
-    borderWidth: 1.5,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
-    backgroundColor: "#fff",
-  },
-  textoBadgePlano: {
-    fontSize: 10,
-    fontWeight: "bold",
-  },
-
-  textosPerfil: {
-    flex: 1,
-    marginLeft: 5,
-  },
-  btnPlanoContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  statusContainer: {
-    flexDirection: "column",
-    alignItems: "flex-start",
-    marginTop: 15,
-    gap: 8,
-  },
 });
 
 export default TelaIdoso;
