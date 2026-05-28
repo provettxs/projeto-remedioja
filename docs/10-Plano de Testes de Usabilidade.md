@@ -43,9 +43,70 @@ Abaixo, cinco cenários principais para o RemedioJá:
 **Critério(s) de Sucesso(s):** O usuário conclui o registro em até 5 minutos sem auxílio e confirma que os dados foram salvos.
 
 
+---
 
+**Cenário 2 – **
 
+**Objetivo:** 
 
+**Contexto:** 
+
+**Tarefa(s):** 
+- 
+- 
+- 
+- 
+
+**Critério(s) de Sucesso(s):** 
+
+---
+**Cenário 3 – **
+
+**Objetivo:** 
+
+**Contexto:** 
+
+**Tarefa(s):** 
+- 
+- 
+- 
+- 
+
+**Critério(s) de Sucesso(s):** 
+
+---
+
+**Cenário 4 – **
+
+**Objetivo:** 
+
+**Contexto:** 
+
+**Tarefa(s):** 
+- 
+- 
+- 
+- 
+
+**Critério(s) de Sucesso(s):** 
+
+---
+
+**Cenário 5 – **
+
+**Objetivo:** 
+
+**Contexto:** 
+
+**Tarefa(s):** 
+- 
+- 
+- 
+- 
+
+**Critério(s) de Sucesso(s):** 
+
+---
 
 **Exemplo: Cenário 1**
 
