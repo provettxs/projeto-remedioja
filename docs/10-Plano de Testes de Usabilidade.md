@@ -49,7 +49,7 @@ Abaixo, cinco cenários principais para o RemedioJá:
 
 **Objetivo:** Avaliar a eficiência e usabilidade do processo de registrar que um remédio foi ingerido.
 
-**Contexto:** O usuário acabou de tomar o seu medicamento do horário atual e precisa registrar no aplicativo que a dose foi ingerida corretamente para manter seu histórico em dia.
+**Contexto:** O usuário acabou de tomar o seu medicamento do horário atual e precisa registrar no aplicativo que a dose foi ingerida corretamente.
 
 **Tarefa(s):** 
 - Acessar a tela principal (dashboard) ou a lista de atividades do dia.
@@ -112,14 +112,20 @@ Abaixo, cinco cenários principais para o RemedioJá:
 
 ## Métodos de coleta de dados
 
-Os dados coletados devem ajudar a entender a experiência dos usuários e os dados podem ser coletados por observação direta incluindo métricas quantitativas (quantidade de cliques, número de erros, tempo gasto para cada tarefa etc.), métricas qualitativas (dificuldades, comentários etc.) e questionários pós-teste (A interface foi fácil de entender? Você encontrou dificuldades em alguma etapa? O que poderia ser melhorado?)
+Durante cada teste, serão registrados:
 
-Para cada voluntário do teste, é fundamental coletar e apresentar todos os dados/métricas previamente definidos, mas não se esqueça: atendendo à LGPD (Lei Geral de Proteção de Dados), nenhum dado sensível, que permita identificar o voluntário, deverá ser apresentado).
+**Métricas Quantitativas:**
+- Tempo de execução de cada tarefa.
+- Número de cliques.
+- Taxa de erros ou necessidade de ajuda.
 
-As referências abaixo irão auxiliá-lo na geração do artefato "Plano de Testes de Usabilidade".
+**Métricas Qualitativas:**
+- Dificuldades relatadas espontaneamente.
+- Comentários sobre clareza, estética e organização da interface.
 
-> **Links Úteis**:
-> - [Teste De Usabilidade: O Que É e Como Fazer Passo a Passo (neilpatel.com)](https://neilpatel.com/br/blog/teste-de-usabilidade/)
-> - [Teste de usabilidade: tudo o que você precisa saber! | by Jon Vieira | Aela.io | Medium](https://medium.com/aela/teste-de-usabilidade-o-que-voc%C3%AA-precisa-saber-39a36343d9a6/)
-> - [Planejando testes de usabilidade: o que (e o que não) fazer | iMasters](https://imasters.com.br/design-ux/planejando-testes-de-usabilidade-o-que-e-o-que-nao-fazer/)
-> - [Ferramentas de Testes de Usabilidade](https://www.usability.gov/how-to-and-tools/resources/templates.html)
+**Questionário Pós-Teste:**
+- “A interface foi fácil de entender?”
+- “Você encontrou dificuldades em alguma etapa?”
+- “O que poderia ser melhorado?”
+
+Todos os dados serão anonimizados para atender à **LGPD**, evitando coleta de informações pessoais ou sensíveis dos participantes.
