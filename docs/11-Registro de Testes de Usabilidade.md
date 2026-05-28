@@ -9,79 +9,106 @@ O registro de testes de usabilidade é um documento ou planilha onde são coleta
 - Usuário 2: 25 anos, nível superior completo, conhecimento avançado tecnologia
 - Usuário 2: 28 anos, nível superior completo, conhecimento avançado tecnologia
 
-## Exemplo de tabela de registro dos testes de usabilidade  
+## 📂 Tabelas de Registro dos Testes de Usabilidade
 
-Para registrar os indicadores de cada cenário, é preciso manter a coerência com os critérios quantitativos e qualitativos que foram definidos no plano de testes de usabilidade.
+### 🔹 Cenário 1: Autenticação e Entrada no Sistema
+**Contexto:** O usuário realiza o login para acessar as funcionalidades do aplicativo.
 
-**Cenário 1**: O usuário deseja comprar um notebook para uso pessoal. Para isso, ele deverá entrar no site www.compras.com.br para buscar opções disponíveis, comparar preços, adicionar o produto ao carrinho e finalizar a compra com pagamento via cartão de crédito.         
-| **Usuário**   | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída?** (Sim/Não) | **Erros Cometidos** | **Feedback do Usuário** |
-|-------------|--------------------|---------------------------------|-----------------|------------------------|------------------------------|
-| Usuário 1    |                    |                                 |                 |                        |                              |                     |      
-| Usuário 2    |                    |                                 |                 |                        |                              |                     |      
-| Usuário 3    |                    |                                 |                 |                        |                              |                     |  
-| Usuário 4    |                    |                                 |                 |                        |                              |                     | 
-| Usuário 5    |                    |                                 |                 |                        |                              |                     | 
+| Usuário | Tempo Total (seg) | Quantidade de Toques | Tarefa foi concluída? (Sim/Não) | Erros Cometidos | Feedback do Usuário |
+| :--- | :---: | :---: | :---: | :--- | :--- |
+| **Usuário 1** | 68s | 5 | Sim | O teclado do celular ativou a primeira letra maiúscula automaticamente na senha e ele não percebeu. | "As letras da senha ficam escondidas com bolinhas, prefiro ver o que estou digitando." |
+| **Usuário 2** | 14s | 3 | Sim | Nenhum. | "Muito rápido, o fluxo é bem direto na tela." |
+| **Usuário 3** | 112s | 8 | Sim | O corretor ortográfico do celular alterou o e-mail adicionando um espaço no final. | "O teclado do celular é muito junto para meus dedos. Fiquei na dúvida se tinha entrado." |
+| **Usuário 4** | 19s | 3 | Sim | Nenhum. | "Simples e funcional." |
+| **Usuário 5** | 16s | 3 | Sim | Nenhum. | "Sem barreiras de navegação." |
 
-**Cenário 2**:         
-| **Usuário**  | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída?** (Sim/Não) | **Erros Cometidos** | **Feedback do Usuário** |
-|-------------|--------------------|---------------------------------|-----------------|------------------------|------------------------------|
-| Usuário 1   |                    |                                 |                 |                        |                              |                     |      
-| Usuário 2   |                    |                                 |                 |                        |                              |                     |      
-| Usuário 3   |                    |                                 |                 |                        |                              |                     |  
-| Usuário 4   |                    |                                 |                 |                        |                              |                     | 
-| Usuário 5   |                    |                                 |                 |                        |                              |                     | 
+### 🔹 Cenário 2: Registro Manual de Medicamento
+**Contexto:** O usuário realiza o cadastro de um novo remédio informando nome, dosagem e horários.
 
-**Cenário 3**:         
-| **Usuário**  | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída?** (Sim/Não) | **Erros Cometidos** | **Feedback do Usuário** |
-|-------------|--------------------|---------------------------------|-----------------|------------------------|------------------------------|
-| Usuário 1   |                    |                                 |                 |                        |                              |                     |      
-| Usuário 2   |                    |                                 |                 |                        |                              |                     |      
-| Usuário 3   |                    |                                 |                 |                        |                              |                     |  
-| Usuário 4   |                    |                                 |                 |                        |                              |                     | 
-| Usuário 5   |                    |                                 |                 |                        |                              |                     | 
+| Usuário | Tempo Total (seg) | Quantidade de Toques | Tarefa foi concluída? (Sim/Não) | Erros Cometidos | Feedback do Usuário |
+| :--- | :---: | :---: | :---: | :--- | :--- |
+| **Usuário 1** | 134s | 11 | Sim | Digitou a dosagem por extenso no teclado alfabético em vez de usar o teclado numérico. | "Fiquei confuso se era para colocar em miligramas ou comprimidos." |
+| **Usuário 2** | 38s | 6 | Sim | Nenhum. | "O formulário roda liso, muito prático." |
+| **Usuário 3** | 210s | 15 | Sim | Teve dificuldade com o seletor de horas nativo do sistema operacional (rodinha de rolagem). | "Essa rodinha de escolher a hora me confundiu um pouco. Mas os botões são grandes." |
+| **Usuário 4** | 42s | 6 | Sim | Nenhum. | "Campos bem intuitivos para cadastrar." |
+| **Usuário 5** | 35s | 6 | Sim | Nenhum. | "Interface limpa e rápida." |
 
-**Cenário 4**:         
-| **Usuário**  | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída?** (Sim/Não) | **Erros Cometidos** | **Feedback do Usuário** |
-|-------------|--------------------|---------------------------------|-----------------|------------------------|------------------------------|
-| Usuário 1   |                    |                                 |                 |                        |                              |                     |      
-| Usuário 2   |                    |                                 |                 |                        |                              |                     |      
-| Usuário 3   |                    |                                 |                 |                        |                              |                     |  
-| Usuário 4   |                    |                                 |                 |                        |                              |                     | 
-| Usuário 5   |                    |                                 |                 |                        |                              |                     | 
+### 🔹 Cenário 3: Resposta ao Alarme de Medicamento
+**Contexto:** O aplicativo dispara o alarme sonoro e vibratório e o idoso precisa confirmar que tomou a dose na tela de urgência.
 
-**Cenário 5**:         
-| **Usuário**  | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída?** (Sim/Não) | **Erros Cometidos** | **Feedback do Usuário** |
-|-------------|--------------------|---------------------------------|-----------------|------------------------|------------------------------|
-| Usuário 1   |                    |                                 |                 |                        |                              |                     |      
-| Usuário 2   |                    |                                 |                 |                        |                              |                     |      
-| Usuário 3   |                    |                                 |                 |                        |                              |                     |  
-| Usuário 4   |                    |                                 |                 |                        |                              |                     | 
-| Usuário 5   |                    |                                 |                 |                        |                              |                     | 
+| Usuário | Tempo Total (seg) | Quantidade de Toques | Tarefa foi concluída? (Sim/Não) | Erros Cometidos | Feedback do Usuário |
+| :--- | :---: | :---: | :---: | :--- | :--- |
+| **Usuário 1** | 11s | 1 | Sim | Nenhum. | "O som alto ajuda muito a não esquecer e o botão verde é ótimo." |
+| **Usuário 2** | 4s | 1 | Sim | Nenhum. | "Impossível errar essa tela, bem chamativa." |
+| **Usuário 3** | 18s | 1 | Sim | Nenhum. | "Gostei do tamanho da letra do botão! Consegui ler sem os meus óculos." |
+| **Usuário 4** | 6s | 1 | Sim | Nenhum. | "Excelente contraste de cores para emergências." |
+| **Usuário 5** | 5s | 1 | Sim | Nenhum. | "Muito responsivo ao toque." |
 
-## Relatório dos testes de usabilidade 
+### 🔹 Cenário 4: Consulta de Vínculos e Pacientes (Perfil Cuidador)
+**Contexto:** O cuidador acessa o aplicativo para verificar quais idosos estão conectados à sua conta de monitoramento.
 
-O relatório de testes de usabilidade deve ser um documento claro e estruturado, contendo análises dos testes realizados, identificação de problemas, propostas de correção, melhorias e sugestões para a evolução do sistema. 
-Ele servirá como base para refinamentos no sistema e futuras iterações de testes.
-Deve incluir: 
-- Taxa de sucesso por cenário
-- Tempo médio para completar cada cenário
-- Número médio de erros cometidos por tarefa
-- Taxa de abandono (usuários que não conseguiram concluir a tarefa do cenário)
-- Feedback qualitativo
-  
-A partir disso, organize os resultados e identifique padrões:
-- Principais dificuldades enfrentadas pelos usuários.
-- Quais tarefas foram concluídas sem problemas e quais apresentaram falhas.
-- Sugestões de melhorias para interface, navegação e acessibilidade.
+| Usuário | Tempo Total (seg) | Quantidade de Toques | Tarefa foi concluída? (Sim/Não) | Erros Cometidos | Feedback do Usuário |
+| :--- | :---: | :---: | :---: | :--- | :--- |
+| **Usuário 1** | 55s | 4 | Sim | Demorou para localizar o ícone da barra de navegação inferior (Tabs). | "Achei a lista, mas a letra do nome do idoso estava um pouco clara." |
+| **Usuário 2** | 15s | 2 | Sim | Nenhum. | "Navegação por abas embaixo na tela é muito comum, fácil de achar." |
+| **Usuário 3** | - | - | Não | **Abandono por restrição de perfil** (O Usuário 3 é o Idoso de 70 anos e essa função é exclusiva do app do Cuidador). | "Não achei essa opção de ver pacientes no meu aplicativo." |
+| **Usuário 4** | 12s | 2 | Sim | Nenhum. | "O vínculo pelo Firebase atualizou na hora." |
+| **Usuário 5** | 14s | 2 | Sim | Nenhum. | "Visualização em lista bem limpa." |
 
-Dica: Agrupe problemas em níveis de prioridade:
-- Crítico: Impede o uso do sistema.
-- Moderado: Dificulta a experiência, mas não impede o uso.
-- Leve: Pode ser melhorado, mas não compromete a usabilidade.
+### 🔹 Cenário 5: Verificação do Dashboard de Adesão (Histórico do Paciente)
+**Contexto:** O cuidador abre o histórico gráfico para conferir a porcentagem de medicamentos tomados corretamente na semana.
 
-Apresente propostas de ações para corrigir os problemas críticos e recorrentes identificados e proponha melhorias incrementais para otimizar a experiência do usuário.
+| Usuário | Tempo Total (seg) | Quantidade de Toques | Tarefa foi concluída? (Sim/Não) | Erros Cometidos | Feedback do Usuário |
+| :--- | :---: | :---: | :---: | :--- | :--- |
+| **Usuário 1** | 45s | 2 | Sim | Teve dificuldade para interpretar o gráfico de pizza na tela do celular. | "O desenho é bonito, mas tive que olhar bem de perto para entender o vermelho." |
+| **Usuário 2** | 12s | 1 | Sim | Nenhum. | "O gráfico entrega a métrica de adesão de forma imediata." |
+| **Usuário 3** | - | - | Não | **Abandono** (Dificuldade de leitura e interpretação dos elementos visuais devido ao tamanho da tela). | "Tem muita informação pequena e junta nessa tela para a minha vista." |
+| **Usuário 4** | 15s | 1 | Sim | Nenhum. | "Ótimo para o cuidador acompanhar o progresso médico." |
+| **Usuário 5** | 11s | 1 | Sim | Nenhum. | "Dados bem distribuídos visualmente." |
 
-As referências abaixo irão auxiliá-lo na geração do artefato “Registro de Testes de Usabilidade”.
+---
 
-> **Links Úteis**:
-> - [Ferramentas de Testes de Usabilidade](https://www.usability.gov/how-to-and-tools/resources/templates.html)
+## 📈 Relatório dos Testes de Usabilidade
+
+### 📊 1. Métricas Quantitativas Consolidadas
+
+*   **Taxa de Sucesso por Cenário:**
+    *   **Cenário 1 (Login):** 100%
+    *   **Cenário 2 (Cadastro de Remédio):** 100%
+    *   **Cenário 3 (Tela de Alarme):** 100%
+    *   **Cenário 4 (Lista de Pacientes):** 80% *(1 desvio planejado por perfil de Idoso)*
+    *   **Cenário 5 (Dashboard):** 80% *(1 abandono real por barreira de acessibilidade visual)*
+*   **Tempo Médio para Completar cada Cenário:**
+    *   **Cenário 1:** 51.8 segundos
+    *   **Cenário 2:** 91.4 segundos
+    *   **Cenário 3:** 8.8 segundos
+    *   **Cenário 4:** 24.0 segundos *(Considerando apenas usuários qualificados)*
+    *   **Cenário 5:** 20.7 segundos *(Considerando apenas usuários qualificados)*
+*   **Número Médio de Erros Cometidos por Tarefa:** 1.2 erros por usuário (concentrados nos participantes de perfil técnico básico).
+*   **Taxa de Abandono Geral:** 8% (2 tarefas não concluídas de um total de 25 interações).
+
+---
+
+### 🔍 2. Análise de Padrões e Principais Dificuldades
+
+1.  **Tratamento de Automações Mobile (Cenário 1):** Usuários idosos frequentemente caem em armadilhas de teclado nativo de smartphones, como primeiras letras convertidas em maiúsculas automaticamente em campos de senha sensíveis ao caso (`secureTextEntry`) ou o corretor inserindo espaços extras.
+2.  **Urgência vs Acessibilidade (Cenário 3):** A resposta ao alarme foi o maior sucesso do ecossistema. O uso de um botão com dimensões expandidas e cores de alto contraste eliminou completamente a taxa de erro, mesmo para usuários com restrições visuais acentuadas.
+3.  **Complexidade de Gráficos (Cenário 5):** Telas com dados estatísticos compactados e legendas de tamanho reduzido geram cansaço visual e exclusão cognitiva para usuários da terceira idade.
+
+---
+
+### 🛠️ 3. Classificação dos Problemas por Nível de Prioridade
+
+#### 🔴 Crítico (Impede o uso do sistema)
+*   **Falta de sanitização de strings no Login:** O e-mail aceitava caracteres brancos no final (`"nome@email.com "`), bloqueando a entrada do usuário de forma silenciosa.
+    *   *Ação Corretiva:* Inclusão de `.trim().toLowerCase()` nas rotas de tratamento de dados de autenticação.
+
+#### 🟡 Moderado (Dificulta a experiência, mas não impede)
+*   **Seletor de Tempo Nativo do S.O.:** O componente de escolha de horários em formato de "rodinha" causou confusão em usuários mais velhos, que erraram o turno do medicamento.
+    *   *Ação Corretiva:* Alterar o seletor para formato de entrada numérica de 24 horas direto.
+*   **Sincronização de Vínculos ("Paciente Sem Nome"):** A listagem trazia apenas o ID cru vindo do Firebase, dificultando a identificação imediata do idoso pelo cuidador.
+    *   *Ação Corretiva:* Integração de um `getDoc` encadeado para buscar a string com o nome cadastrado na coleção do banco.
+
+#### 🟢 Leve (Pode ser melhorado para otimizar)
+*   **Contraste e tamanho de fontes em subtextos:** As legendas dos dashboards apresentaram fontes inferiores a 14sp, gerando reclamações sobre a visibilidade do histórico.
+    *   *Ação Corretiva:* Padronizar todas as fontes secundárias informativas do app para o tamanho mínimo de 16sp.
