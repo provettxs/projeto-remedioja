@@ -45,89 +45,70 @@ Abaixo, cinco cenários principais para o RemedioJá:
 
 ---
 
-**Cenário 2 – **
+**Cenário 2 – Confirmação de dose diária (Marcar como "tomado")**
 
-**Objetivo:** 
+**Objetivo:** Avaliar a eficiência e usabilidade do processo de registrar que um remédio foi ingerido.
 
-**Contexto:** 
+**Contexto:** O usuário acabou de tomar o seu medicamento do horário atual e precisa registrar no aplicativo que a dose foi ingerida corretamente para manter seu histórico em dia.
 
 **Tarefa(s):** 
-- 
-- 
-- 
-- 
+- Acessar a tela principal (dashboard) ou a lista de atividades do dia.
+- Localizar o lembrete do medicamento agendado para o horário atual.
+- Clicar na opção para confirmar a ingestão (ex: botão "Tomado" ou um check).
+- Verificar se o status do medicamento foi atualizado visualmente na tela.
 
-**Critério(s) de Sucesso(s):** 
+**Critério(s) de Sucesso(s):** O usuário encontra a funcionalidade rapidamente e conclui a confirmação da dose em menos de 1 minuto, compreendendo o feedback visual de sucesso do aplicativo.
 
 ---
-**Cenário 3 – **
+**Cenário 3 – Edição de um medicamento existente.**
 
-**Objetivo:** 
+**Objetivo:** Avaliar a clareza e a facilidade em alterar os dados de um tratamento já cadastrado.
 
-**Contexto:** 
-
-**Tarefa(s):** 
-- 
-- 
-- 
-- 
-
-**Critério(s) de Sucesso(s):** 
-
----
-
-**Cenário 4 – **
-
-**Objetivo:** 
-
-**Contexto:** 
+**Contexto:** O usuário foi a uma consulta médica de retorno e o médico alterou a dosagem de um remédio que ele já toma. Ele precisa atualizar essa informação no aplicativo.
 
 **Tarefa(s):** 
-- 
-- 
-- 
-- 
+- Acessar a lista de medicamentos cadastrados.
+- Localizar e selecionar o medicamento específico que precisa ser alterado.
+- Encontrar a opção de "Editar".
+- Alterar a informação da dosagem para a nova quantidade receitada.
+- Salvar as alterações.
 
-**Critério(s) de Sucesso(s):** 
+**Critério(s) de Sucesso(s):** O usuário consegue localizar o medicamento e salvar a nova dosagem em até 3 minutos, sem cometer erros críticos ou precisar recomeçar o processo.
 
 ---
 
-**Cenário 5 – **
+**Cenário 4 – Exclusão ou suspensão de um medicamento**
 
-**Objetivo:** 
+**Objetivo:** Avaliar a facilidade de interromper os alertas removendo ou arquivando um remédio que não é mais necessário.
 
-**Contexto:** 
+**Contexto:** O tratamento com um determinado antibiótico chegou ao fim (ou o médico mandou suspender o uso). O usuário precisa retirar esse remédio do aplicativo para parar de receber notificações.
 
 **Tarefa(s):** 
-- 
-- 
-- 
-- 
+- Acessar a lista de medicamentos ativos.
+- Localizar o medicamento que teve o tratamento finalizado.
+- Encontrar a opção de "Excluir", "Arquivar" ou "Suspender".
+- Confirmar a ação na mensagem de aviso do sistema (se houver).
+- Verificar se o medicamento não aparece mais na lista de lembretes ativos.
 
-**Critério(s) de Sucesso(s):** 
+**Critério(s) de Sucesso(s):** O usuário conclui a remoção em até 2 minutos, sem auxílio, e tem clareza de que não receberá mais notificações sobre aquele medicamento específico.
 
 ---
 
-**Exemplo: Cenário 1**
+**Cenário 5 – Monitoramento da adesão do paciente pelo médico**
 
-**Objetivo:** Avaliar a facilidade e eficiência do usuário em pesquisar, adicionar um produto ao carrinho e finalizar a compra sem dificuldades.
+**Objetivo:** Avaliar a facilidade e a rapidez com que o médico consegue acessar e interpretar os dados de tratamento de um de seus pacientes.
 
-**Contexto:** O usuário deseja comprar um notebook para uso pessoal. Para isso, ele deverá entrar no site www.compras.com.br para buscar opções disponíveis, comparar preços, adicionar o produto ao carrinho e finalizar a compra com pagamento via cartão de crédito.
+**Contexto:** O médico está em uma consulta de retorno com o paciente e precisa verificar no sistema se ele seguiu corretamente a prescrição do tratamento contínuo nos ultimos dias.
 
 **Tarefa(s):** 
-- Acessar o site e localizar a barra de pesquisa.
-- Pesquisar por "notebook" e utilizar os filtros para refinar a busca (exemplo: marca, preço, processador).
-- Escolher um dos notebooks listados e acessar a página do produto.
-- Adicionar o produto ao carrinho.
-- Finalizar a compra, preenchendo os dados de pagamento e endereço de entrega.
-- Confirmar a transação e verificar a tela de pedido concluído.
+- Acessar a página de login e entrar com sua conta de profissional de saúde.
+- Selecionar no modal o paciente que deseja visualizar os dados.
+- Acessar o histórico de adesão do paciente e visualizar as informações dos ultimos 7 dias.
+- Identificar visualmente os dias em que houve esquecimento, atraso ou confirmação de uso do medicamento.
 
-**Critério(s) de Sucesso(s):**
-- O usuário consegue encontrar e filtrar os produtos sem dificuldades.
-- O produto é adicionado ao carrinho corretamente.
-- O usuário consegue preencher as informações de pagamento e entrega sem erros.
-- A compra é finalizada com sucesso, e o usuário visualiza a confirmação do pedido.
-- Todo o processo ocorre em menos de 5 minutos, sem necessidade de assistência.
+**Critério(s) de Sucesso(s):** O médico consegue localizar o prontuário virtual do paciente em até 2 minutos, sem pedir ajuda, e interpreta corretamente os dados apresentados na tela.
+
+---
 
 ## Métodos de coleta de dados
 
