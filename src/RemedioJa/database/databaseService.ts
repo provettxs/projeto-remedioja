@@ -62,7 +62,7 @@ export const UserService = {
             }
         });
 
-        // 🔥 NOVO: ESPELHAR O USUÁRIO NO FIREBASE
+        // ESPELHAR O USUÁRIO NO FIREBASE
         try {
             const firestoreDb = getFirestore(getApp());
 
@@ -76,7 +76,7 @@ export const UserService = {
             console.log(`[Firebase] Usuário ${nome} (ID: ${userId}) espelhado com sucesso na nuvem!`);
         } catch (firebaseError) {
             console.error("[Firebase] Erro ao espelhar cadastro no Firestore:", firebaseError);
-            // Nota: O erro aqui não impede o cadastro local (o app não vai travar para o usuário)
+            
         }
 
         return userId;
@@ -141,7 +141,7 @@ export const UserService = {
     async vincularCuidador(
         qrCode: string,
         profissionalId: number,
-    ): Promise<{ ok: boolean; mensagem: string; idoso_id?: number }> { // <-- Adicionado idoso_id
+    ): Promise<{ ok: boolean; mensagem: string; idoso_id?: number }> { 
         const db = await getDatabase();
         const idoso = (await db.getFirstAsync(
             "SELECT id FROM idoso WHERE qr_code = ?",
@@ -179,7 +179,7 @@ export const UserService = {
                 [idoso.id, profissionalId],
             );
 
-            // 👇 AGORA VOCÊ RETORNA O ID DO IDOSO AQUI 👇
+            
             return { ok: true, mensagem: "Vínculo criado com sucesso!", idoso_id: idoso.id };
         } catch {
             return { ok: false, mensagem: "Erro ao criar vínculo." };
