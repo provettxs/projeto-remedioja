@@ -94,7 +94,7 @@ Abaixo, cinco cenários principais para o RemedioJá:
 
 ---
 
-**Cenário 5 – Monitoramento da adesão do paciente pelo médico**
+**Cenário 5 – Verificação do Dashboard de Adesão (Histórico do Paciente)**
 
 **Objetivo:** Avaliar a facilidade e a rapidez com que o médico consegue acessar e interpretar os dados de tratamento de um de seus pacientes.
 
