@@ -9,9 +9,9 @@ O registro de testes de usabilidade é um documento ou planilha onde são coleta
 - Usuário 2: 25 anos, nível superior completo, conhecimento avançado tecnologia
 - Usuário 2: 28 anos, nível superior completo, conhecimento avançado tecnologia
 
-## 📂 Tabelas de Registro dos Testes de Usabilidade
+##  Tabelas de Registro dos Testes de Usabilidade
 
-### 🔹 Cenário 1: Autenticação e Entrada no Sistema
+###  Cenário 1: Autenticação e Entrada no Sistema
 **Contexto:** O usuário realiza o login para acessar as funcionalidades do aplicativo.
 
 | Usuário | Tempo Total (seg) | Quantidade de Toques | Tarefa foi concluída? (Sim/Não) | Erros Cometidos | Feedback do Usuário |
@@ -22,7 +22,9 @@ O registro de testes de usabilidade é um documento ou planilha onde são coleta
 | **Usuário 4** | 19s | 3 | Sim | Nenhum. | "Simples e funcional." |
 | **Usuário 5** | 16s | 3 | Sim | Nenhum. | "Sem barreiras de navegação." |
 
-### 🔹 Cenário 2: Registro Manual de Medicamento
+---
+
+###  Cenário 2: Registro Manual de Medicamento
 **Contexto:** O usuário realiza o cadastro de um novo remédio informando nome, dosagem e horários.
 
 | Usuário | Tempo Total (seg) | Quantidade de Toques | Tarefa foi concluída? (Sim/Não) | Erros Cometidos | Feedback do Usuário |
@@ -33,7 +35,9 @@ O registro de testes de usabilidade é um documento ou planilha onde são coleta
 | **Usuário 4** | 42s | 6 | Sim | Nenhum. | "Campos bem intuitivos para cadastrar." |
 | **Usuário 5** | 35s | 6 | Sim | Nenhum. | "Interface limpa e rápida." |
 
-### 🔹 Cenário 3: Resposta ao Alarme de Medicamento
+---
+
+###  Cenário 3: Resposta ao Alarme de Medicamento
 **Contexto:** O aplicativo dispara o alarme sonoro e vibratório e o idoso precisa confirmar que tomou a dose na tela de urgência.
 
 | Usuário | Tempo Total (seg) | Quantidade de Toques | Tarefa foi concluída? (Sim/Não) | Erros Cometidos | Feedback do Usuário |
@@ -44,7 +48,9 @@ O registro de testes de usabilidade é um documento ou planilha onde são coleta
 | **Usuário 4** | 6s | 1 | Sim | Nenhum. | "Excelente contraste de cores para emergências." |
 | **Usuário 5** | 5s | 1 | Sim | Nenhum. | "Muito responsivo ao toque." |
 
-### 🔹 Cenário 4: Consulta de Vínculos e Pacientes (Perfil Cuidador)
+---
+
+###  Cenário 4: Consulta de Vínculos e Pacientes (Perfil Cuidador)
 **Contexto:** O cuidador acessa o aplicativo para verificar quais idosos estão conectados à sua conta de monitoramento.
 
 | Usuário | Tempo Total (seg) | Quantidade de Toques | Tarefa foi concluída? (Sim/Não) | Erros Cometidos | Feedback do Usuário |
@@ -55,7 +61,9 @@ O registro de testes de usabilidade é um documento ou planilha onde são coleta
 | **Usuário 4** | 12s | 2 | Sim | Nenhum. | "O vínculo pelo Firebase atualizou na hora." |
 | **Usuário 5** | 14s | 2 | Sim | Nenhum. | "Visualização em lista bem limpa." |
 
-### 🔹 Cenário 5: Verificação do Dashboard de Adesão (Histórico do Paciente)
+---
+
+###  Cenário 5: Verificação do Dashboard de Adesão (Histórico do Paciente)
 **Contexto:** O cuidador abre o histórico gráfico para conferir a porcentagem de medicamentos tomados corretamente na semana.
 
 | Usuário | Tempo Total (seg) | Quantidade de Toques | Tarefa foi concluída? (Sim/Não) | Erros Cometidos | Feedback do Usuário |
@@ -68,9 +76,9 @@ O registro de testes de usabilidade é um documento ou planilha onde são coleta
 
 ---
 
-## 📈 Relatório dos Testes de Usabilidade
+##  Relatório dos Testes de Usabilidade
 
-### 📊 1. Métricas Quantitativas Consolidadas
+###  1. Métricas Quantitativas Consolidadas
 
 *   **Taxa de Sucesso por Cenário:**
     *   **Cenário 1 (Login):** 100%
@@ -89,7 +97,7 @@ O registro de testes de usabilidade é um documento ou planilha onde são coleta
 
 ---
 
-### 🔍 2. Análise de Padrões e Principais Dificuldades
+###  2. Análise de Padrões e Principais Dificuldades
 
 1.  **Tratamento de Automações Mobile (Cenário 1):** Usuários idosos frequentemente caem em armadilhas de teclado nativo de smartphones, como primeiras letras convertidas em maiúsculas automaticamente em campos de senha sensíveis ao caso (`secureTextEntry`) ou o corretor inserindo espaços extras.
 2.  **Urgência vs Acessibilidade (Cenário 3):** A resposta ao alarme foi o maior sucesso do ecossistema. O uso de um botão com dimensões expandidas e cores de alto contraste eliminou completamente a taxa de erro, mesmo para usuários com restrições visuais acentuadas.
@@ -97,18 +105,18 @@ O registro de testes de usabilidade é um documento ou planilha onde são coleta
 
 ---
 
-### 🛠️ 3. Classificação dos Problemas por Nível de Prioridade
+###  3. Classificação dos Problemas por Nível de Prioridade
 
-#### 🔴 Crítico (Impede o uso do sistema)
+####  Crítico (Impede o uso do sistema)
 *   **Falta de sanitização de strings no Login:** O e-mail aceitava caracteres brancos no final (`"nome@email.com "`), bloqueando a entrada do usuário de forma silenciosa.
     *   *Ação Corretiva:* Inclusão de `.trim().toLowerCase()` nas rotas de tratamento de dados de autenticação.
 
-#### 🟡 Moderado (Dificulta a experiência, mas não impede)
+####  Moderado (Dificulta a experiência, mas não impede)
 *   **Seletor de Tempo Nativo do S.O.:** O componente de escolha de horários em formato de "rodinha" causou confusão em usuários mais velhos, que erraram o turno do medicamento.
     *   *Ação Corretiva:* Alterar o seletor para formato de entrada numérica de 24 horas direto.
 *   **Sincronização de Vínculos ("Paciente Sem Nome"):** A listagem trazia apenas o ID cru vindo do Firebase, dificultando a identificação imediata do idoso pelo cuidador.
     *   *Ação Corretiva:* Integração de um `getDoc` encadeado para buscar a string com o nome cadastrado na coleção do banco.
 
-#### 🟢 Leve (Pode ser melhorado para otimizar)
+####  Leve (Pode ser melhorado para otimizar)
 *   **Contraste e tamanho de fontes em subtextos:** As legendas dos dashboards apresentaram fontes inferiores a 14sp, gerando reclamações sobre a visibilidade do histórico.
     *   *Ação Corretiva:* Padronizar todas as fontes secundárias informativas do app para o tamanho mínimo de 16sp.
