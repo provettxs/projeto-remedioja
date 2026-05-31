@@ -12,7 +12,7 @@ import {
     Timestamp,
 } from "@react-native-firebase/firestore";
 
-// Inicializa o Firestore seguindo seu padrão
+// Inicializa o Firestore
 const db = getFirestore(getApp());
 
 type PacienteOption = {
@@ -83,9 +83,8 @@ function formatarDataHoraBR(data: string) {
     });
 }
 
-/**
- * Busca os pacientes vinculados ao cuidador diretamente da coleção 'vinculos'
- */
+
+ // Busca os pacientes vinculados ao cuidador diretamente da coleção 'vinculos'
 export async function buscarPacientesDoMedico(medicoId: string | number): Promise<PacienteOption[]> {
     try {
         const q = query(
@@ -97,21 +96,19 @@ export async function buscarPacientesDoMedico(medicoId: string | number): Promis
         const querySnapshot = await getDocs(q);
         const pacientes: PacienteOption[] = [];
 
-        // Usamos um for...of no lugar de forEach para podermos usar o 'await' na busca do nome
         for (const docSnap of querySnapshot.docs) {
             const data = docSnap.data();
 
             if (data.idoso_id) {
                 let nomePaciente = data.idoso_nome;
-
-                // Se o nome não estiver salvo no vínculo, busca na coleção 'usuarios' do Firestore
+                
                 if (!nomePaciente) {
                     const pacienteDoc = await getDoc(doc(db, "usuarios", String(data.idoso_id)));
 
                     if (pacienteDoc.exists() && pacienteDoc.data()?.nome) {
                         nomePaciente = pacienteDoc.data().nome;
                     } else {
-                        // Caso o idoso ainda não exista no Firebase, mostra o ID para não ficar "sem nome"
+                        
                         nomePaciente = `Paciente (ID: ${data.idoso_id})`;
                     }
                 }
@@ -123,7 +120,7 @@ export async function buscarPacientesDoMedico(medicoId: string | number): Promis
             }
         }
 
-        // Ordena alfabeticamente por nome
+       
         return pacientes.sort((a, b) => a.nome.localeCompare(b.nome));
     } catch (error) {
         console.error("Erro ao buscar pacientes do cuidador no Firestore:", error);
@@ -131,9 +128,6 @@ export async function buscarPacientesDoMedico(medicoId: string | number): Promis
     }
 }
 
-/**
- * Monta o Dashboard completo trazendo os dados sob demanda da Nuvem
- */
 export async function buscarDashboardMedico(
     medicoId: string | number,
     idosoId: string | number
@@ -157,7 +151,7 @@ export async function buscarDashboardMedico(
     seteDiasAtras.setDate(hoje.getDate() - 6);
     seteDiasAtras.setHours(0, 0, 0, 0);
 
-    // 3. Buscar histórico de medicamentos dos últimos 30 dias (Uma única query!)
+    // 3. Buscar histórico de medicamentos dos últimos 30 dias 
     const qMedicamentos = query(
         collection(db, "historico_medicamentos"),
         where("idoso_id", "==", String(idosoId)),
@@ -267,7 +261,7 @@ export async function buscarDashboardMedico(
 
     const alertas = [...listaNotif, ...listaSos].slice(0, 5);
 
-    // 5. HISTÓRICO RECENTE (Aproveita os 10 primeiros itens do snapshot já baixado!)
+    // 5. HISTÓRICO RECENTE 
     const docsHistorico = medsSnapshot.docs.slice(0, 10);
     const historico: HistoricoItem[] = docsHistorico.map((docSnap) => {
         const data = docSnap.data();
@@ -306,7 +300,6 @@ export async function buscarDashboardMedico(
         }
     });
 
-    // Retorno final estruturado idêntico ao modelo que suas telas já consomem
     return {
         nomeMedico,
         paciente: {

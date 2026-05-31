@@ -81,7 +81,7 @@ export default function VincularScreen() {
           setPerfilLogado(tipoNormalizado);
           setUsuarioAtual(usuario);
 
-          // 🔥 CORRIGIDO: Agora usa tipoNormalizado corretamente aqui
+          
           if (tipoNormalizado === "cuidador") {
             setTipoSelecionado("cuidador");
           }
@@ -152,17 +152,14 @@ export default function VincularScreen() {
           );
         }
 
-        // 🔥 ─── SINCRONIZAÇÃO EM TEMPO REAL COM O FIRESTORE ───
+        // SINCRONIZAÇÃO EM TEMPO REAL COM O FIRESTORE 
           if (resultado.ok) {
               try {
                   const db = getFirestore(getApp());
 
-                  // Transformamos tudo em String para não dar aquele conflito no Firebase (número vs texto)
+                  
                   const cuidadorId = perfilLogado === "cuidador" ? String(usuarioAtual.id) : null;
                   const medicoId = perfilLogado === "medico" ? String(usuarioAtual.id) : null;
-
-                  // AQUI ESTÁ A MÁGICA: Se quem está logado é o idoso, usa o ID dele. 
-                  // Se for o médico ou cuidador, pega o ID que o UserService acabou de retornar!
                   const idosoId = perfilLogado === "idoso" ? String(usuarioAtual.id) : String(resultado.idoso_id);
 
                   console.log("[Firestore] Sincronizando tabela de vínculo na nuvem...");
@@ -174,7 +171,7 @@ export default function VincularScreen() {
                       cuidador_id: cuidadorId,
                       medico_id: medicoId,
                       status: "ATIVO",
-                      idoso_id: idosoId, // Agora vai preenchido lindamente!
+                      idoso_id: idosoId, 
                       criado_em: serverTimestamp(),
                   });
 
@@ -580,7 +577,7 @@ export default function VincularScreen() {
     );
   }
 
-  // ── Passo 2: Escolher o Método de Entrada ──
+  //2: Escolher o Método de Entrada 
   if (!modoEntrada) {
     return (
       <SafeAreaView
@@ -731,7 +728,7 @@ export default function VincularScreen() {
     );
   }
 
-  // ── Passo 3a: Escaneamento via Câmera (QR) ──
+  // 3a: Escaneamento via Câmera (QR) 
   if (modoEntrada === "qr") {
     if (!permission?.granted) {
       return (
@@ -836,7 +833,7 @@ export default function VincularScreen() {
     );
   }
 
-  // ── Passo 3b: Entrada de Texto Manual ──
+  // 3b: Entrada de Texto Manual 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: cores.fundo }]}>
       <Stack.Screen options={{ headerShown: false }} />
