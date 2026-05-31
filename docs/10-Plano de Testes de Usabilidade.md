@@ -54,7 +54,7 @@ Abaixo, cinco cenários principais para o RemedioJá:
 **Tarefa(s):** 
 - Acessar a tela principal (dashboard) ou a lista de atividades do dia.
 - Localizar o lembrete do medicamento agendado para o horário atual.
-- Clicar na opção para confirmar a ingestão (ex: botão "Tomado" ou um check).
+- Clicar na opção para confirmar a ingestão (botão "Marcar como tomado")
 - Verificar se o status do medicamento foi atualizado visualmente na tela.
 
 **Critério(s) de Sucesso(s):** O usuário encontra a funcionalidade rapidamente e conclui a confirmação da dose em menos de 1 minuto, compreendendo o feedback visual de sucesso do aplicativo.
@@ -86,7 +86,7 @@ Abaixo, cinco cenários principais para o RemedioJá:
 **Tarefa(s):** 
 - Acessar a lista de medicamentos ativos.
 - Localizar o medicamento que teve o tratamento finalizado.
-- Encontrar a opção de "Excluir", "Arquivar" ou "Suspender".
+- Encontrar a opção de "Excluir".
 - Confirmar a ação na mensagem de aviso do sistema (se houver).
 - Verificar se o medicamento não aparece mais na lista de lembretes ativos.
 
