@@ -114,7 +114,7 @@ export default function VincularScreen() {
           throw new Error("Usuário atual não carregado na sessão.");
         }
 
-        let resultado;
+        let resultado: any;
 
         if (perfilLogado === "cuidador") {
           console.log(
@@ -153,37 +153,36 @@ export default function VincularScreen() {
         }
 
         // 🔥 ─── SINCRONIZAÇÃO EM TEMPO REAL COM O FIRESTORE ───
-        if (resultado.ok) {
-          try {
-            const db = getFirestore(getApp());
+          if (resultado.ok) {
+              try {
+                  const db = getFirestore(getApp());
 
-            const cuidadorId =
-              perfilLogado === "cuidador" ? usuarioAtual.id : null;
-            const idosoId = perfilLogado === "idoso" ? usuarioAtual.id : null;
+                  // Transformamos tudo em String para não dar aquele conflito no Firebase (número vs texto)
+                  const cuidadorId = perfilLogado === "cuidador" ? String(usuarioAtual.id) : null;
+                  const medicoId = perfilLogado === "medico" ? String(usuarioAtual.id) : null;
 
-            console.log(
-              "[Firestore] Sincronizando tabela de vínculo na nuvem...",
-            );
+                  // AQUI ESTÁ A MÁGICA: Se quem está logado é o idoso, usa o ID dele. 
+                  // Se for o médico ou cuidador, pega o ID que o UserService acabou de retornar!
+                  const idosoId = perfilLogado === "idoso" ? String(usuarioAtual.id) : String(resultado.idoso_id);
 
-            await addDoc(collection(db, "vinculos"), {
-              token_vinculo: limpo,
-              perfil_solicitante: perfilLogado,
-              tipo_vinculado: tipoSelecionado || "idoso",
-              cuidador_id: cuidadorId,
-              idoso_id: idosoId,
-              criado_em: serverTimestamp(),
-            });
+                  console.log("[Firestore] Sincronizando tabela de vínculo na nuvem...");
 
-            console.log(
-              "[Firestore] Sucesso! Coleção 'vinculos' criada/atualizada na nuvem.",
-            );
-          } catch (firebaseError) {
-            console.error(
-              "[Firestore] Erro ao espelhar vínculo na nuvem:",
-              firebaseError,
-            );
+                  await addDoc(collection(db, "vinculos"), {
+                      token_vinculo: limpo,
+                      perfil_solicitante: perfilLogado,
+                      tipo_vinculado: tipoSelecionado || "idoso",
+                      cuidador_id: cuidadorId,
+                      medico_id: medicoId,
+                      status: "ATIVO",
+                      idoso_id: idosoId, // Agora vai preenchido lindamente!
+                      criado_em: serverTimestamp(),
+                  });
+
+                  console.log("[Firestore] Sucesso! Coleção 'vinculos' criada/atualizada na nuvem.");
+              } catch (firebaseError) {
+                  console.error("[Firestore] Erro ao espelhar vínculo na nuvem:", firebaseError);
+              }
           }
-        }
 
         Alert.alert(resultado.ok ? t("common.sucesso") : t("common.erro"), resultado.mensagem, [
           {
@@ -387,7 +386,8 @@ export default function VincularScreen() {
   if (
     !tipoSelecionado &&
     perfilLogado !== "idoso" &&
-    perfilLogado !== "cuidador"
+      perfilLogado !== "cuidador" &&
+      perfilLogado !== "medico"
   ) {
     return (
       <View

@@ -1,21 +1,22 @@
 import React, { useEffect, useState, useRef } from 'react';
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View, Modal, Alert, Image } from 'react-native';
-import { useTranslation } from 'react-i18next';
-import { buscarDashboardMedico, buscarPacientesDoCuidador, DashboardMedico, } from '../src/RemedioJa/services/medicoDashboardService';
+import { buscarDashboardMedico, buscarPacientesDoMedico, DashboardMedico, } from '../src/RemedioJa/services/medicoDashboardService';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
-import { seedParaMeuUsuario } from "../src/RemedioJa/services/seedDatabase";
 import BarraNavegacaoMedico from '../src/RemedioJa/components/BarraNavegacaoMedico';
+import { useRouter } from 'expo-router';
 
 export default function TelaMedico() {
     const { t } = useTranslation();
 
+    const router = useRouter();
     const scrollViewRef = useRef<ScrollView>(null);
 
-    const [cuidadorId, setCuidadorId] = useState<number | null>(null);
-    const [pacientes, setPacientes] = useState<{ id: number; nome: string }[]>([]);
-    const [idosoSelecionadoId, setIdosoSelecionadoId] = useState<number | null>(null);
+    const [medicoId, setMedicoId] = useState<string | number | null>(null);
+    const [nomeUsuario, setNomeUsuario] = useState<string>("Médico");
+    const [pacientes, setPacientes] = useState<{ id: string | number; nome: string }[]>([]);
+    const [idosoSelecionadoId, setIdosoSelecionadoId] = useState<string | number | null>(null);
     const [dados, setDados] = useState<DashboardMedico | null>(null);
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState('');
@@ -29,8 +30,8 @@ export default function TelaMedico() {
                 const usuarioLogado = jsonValue != null ? JSON.parse(jsonValue) : null;
 
                 if (usuarioLogado && usuarioLogado.id) {
-                    setCuidadorId(usuarioLogado.id);
-                    
+                    setMedicoId(usuarioLogado.id);
+                    setNomeUsuario(usuarioLogado.nome || "Médico");
                     setPerfilFoto(usuarioLogado.foto_perfil || usuarioLogado.foto || null);
                 } else {
                     setErro(t("telaMedico.alertas.usuarioNaoIdentificado"));
@@ -45,7 +46,7 @@ export default function TelaMedico() {
 
     function abrirListaPacientes() { setModalPacientesVisivel(true); }
     function fecharListaPacientes() { setModalPacientesVisivel(false); }
-    function selecionarPaciente(id: number) { setIdosoSelecionadoId(id); setModalPacientesVisivel(false); }
+    function selecionarPaciente(id: string | number) { setIdosoSelecionadoId(id); setModalPacientesVisivel(false); }
 
     async function gerarPDF() {
         if (!dados) return;
@@ -114,13 +115,13 @@ export default function TelaMedico() {
     }
 
     async function carregarPacientes() {
-        if (!cuidadorId) return;
+        if (!medicoId) return;
 
         try {
             setCarregando(true);
             setErro('');
 
-            const lista = await buscarPacientesDoCuidador(cuidadorId);
+            const lista = await buscarPacientesDoMedico(medicoId);
             setPacientes(lista);
 
             if (lista.length > 0) {
@@ -136,14 +137,14 @@ export default function TelaMedico() {
         }
     }
 
-    async function carregarDashboard(idosoId: number) {
-        if (!cuidadorId) return;
+    async function carregarDashboard(idosoId: string | number) {
+        if (!medicoId) return;
 
         try {
             setCarregando(true);
             setErro('');
 
-            const dashboard = await buscarDashboardMedico(cuidadorId, idosoId);
+            const dashboard = await buscarDashboardMedico(medicoId, idosoId);
             setDados(dashboard);
         } catch (e: any) {
             setErro(e.message || t("telaMedico.alertas.erroAoCarregarDashboard"));
@@ -154,7 +155,7 @@ export default function TelaMedico() {
 
     useEffect(() => {
         carregarPacientes();
-    }, [cuidadorId]);
+    }, [medicoId]);
 
     useEffect(() => {
         if (idosoSelecionadoId) {
@@ -173,30 +174,19 @@ export default function TelaMedico() {
 
     if (erro && !dados) {
         return (
-            <View style={styles.loadingContainer}>
-                <Text style={styles.errorText}>{erro}</Text>
+            <View style={styles.emptyContainer}>
+                <Text style={styles.emptyMessageText}>
+                   {erro} 
+                </Text>
 
                 <TouchableOpacity
-                    style={{ backgroundColor: '#f39c12', padding: 15, borderRadius: 10, marginTop: 30, paddingHorizontal: 20 }}
-                    onPress={async () => {
-                        if (cuidadorId) {
-                            setCarregando(true);
-                            try {
-                                await seedParaMeuUsuario(cuidadorId);
-                                Alert.alert(t("telaMedico.alertas.sucesso"), t("telaMedico.alertas.dadosDeTeste"));
-                                await carregarPacientes();
-                            } catch (e: any) {
-                                Alert.alert(t("telaMedico.alertas.erroTecnico"), t("telaMedico.alertas.detalhe") + " " + e.message);
-                                setCarregando(false);
-                            }
-                        }
-                    }}
+                    style={styles.linkButton}
+                    onPress={() => router.push('/vincular')} 
                 >
-                    <Text style={{ color: 'white', fontWeight: 'bold', textAlign: 'center' }}>
-                        🧪 {t("telaMedico.botoes.gerarDadosTeste")}
+                    <Text style={styles.linkButtonText}>
+                        🔗 CLIQUE AQUI PARA VINCULAR
                     </Text>
                 </TouchableOpacity>
-
             </View>
         );
     }
@@ -225,21 +215,22 @@ export default function TelaMedico() {
                 {/* HEADER COM FOTO DE PERFIL */}
                 <View style={styles.header}>
                     <View style={styles.perfilContainer}>
-                        <View style={styles.bordaAvatar}>
-                            <Image
-                                style={styles.avatarImage}
-                                source={
-                                    perfilFoto
-                                        ? { uri: perfilFoto }
-                                        
-                                        : require("../assets/Image/Iron.jpg")
-                                }
-                                onError={() => setPerfilFoto(null)}
-                            />
+                        <View style={[styles.bordaAvatar, !perfilFoto && { backgroundColor: '#E8EEF7' }]}>
+                            {perfilFoto ? (
+                                <Image
+                                    style={styles.avatarImage}
+                                    source={{ uri: perfilFoto }}
+                                    onError={() => setPerfilFoto(null)}
+                                />
+                            ) : (
+                                <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#004080' }}>
+                                    {nomeUsuario ? nomeUsuario.charAt(0).toUpperCase() : 'M'}
+                                </Text>
+                            )}
                         </View>
                         <View style={styles.textosPerfil}>
-                            <Text style={styles.doctorName} numberOfLines={1}>{nomeMedico}</Text>
-                            <Text style={styles.subtextoPerfil}>{t("telaMedico.visaoGeral")}</Text>
+                            <Text style={styles.doctorName} numberOfLines={1}>{nomeUsuario}</Text>
+                            <Text style={styles.subtextoPerfil}>Visão Geral do Paciente</Text>
                         </View>
                     </View>
 
@@ -729,5 +720,36 @@ const styles = StyleSheet.create({
         fontSize: 20,
         color: "#004080",
         fontWeight: "bold",
+    },
+
+    emptyContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: '#dadde0',
+        padding: 24,
+    },
+    emptyMessageText: {
+        fontSize: 18,
+        color: '#555',
+        textAlign: 'center',
+        marginBottom: 24,
+        fontWeight: '600',
+    },
+    linkButton: {
+        backgroundColor: '#004080',
+        paddingVertical: 16,
+        paddingHorizontal: 24,
+        borderRadius: 12,
+        shadowColor: '#000',
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+        elevation: 3,
+    },
+    linkButtonText: {
+        color: '#FFFFFF',
+        fontWeight: 'bold',
+        textAlign: 'center',
+        fontSize: 16,
     },
 });

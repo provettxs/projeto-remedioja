@@ -1,5 +1,7 @@
 import * as Crypto from "expo-crypto";
 import { getDatabase } from "./database";
+import { getApp } from "@react-native-firebase/app";
+import { getFirestore, doc, setDoc, serverTimestamp } from "@react-native-firebase/firestore";
 
 const SENDGRID_API_KEY = process.env.EXPO_PUBLIC_SENDGRID_API_KEY || "";
 
@@ -16,52 +18,69 @@ export interface Usuario {
 }
 
 export const UserService = {
-  async create(
-    nome: string,
-    email: string,
-    senha: string,
-    telefone: string,
-    tipo: "IDOSO" | "CUIDADOR" | "MEDICO",
-  ): Promise<number> {
-    const db = await getDatabase();
-    let userId: number = 0;
+    async create(
+        nome: string,
+        email: string,
+        senha: string,
+        telefone: string,
+        tipo: "IDOSO" | "CUIDADOR" | "MEDICO",
+    ): Promise<number> {
+        const db = await getDatabase();
+        let userId: number = 0;
 
-    const hash = await Crypto.digestStringAsync(
-      Crypto.CryptoDigestAlgorithm.SHA256,
-      email.toLowerCase().trim() + senha,
-    );
-
-    await db.withTransactionAsync(async () => {
-      // 1. Salva na tabela principal 'usuario'
-      const result = await db.runAsync(
-        "INSERT INTO usuario (nome, email, senha, telefone, tipo) VALUES (?, ?, ?, ?, ?)",
-        [nome, email.toLowerCase().trim(), hash, telefone, tipo],
-      );
-      userId = result.lastInsertRowId;
-
-      // 2. Guarda os detalhes na gaveta certa de acordo com o tipo
-      if (tipo === "IDOSO") {
-        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-        const rand = Array.from({ length: 6 }, () =>
-          chars.charAt(Math.floor(Math.random() * chars.length)),
-        ).join("");
-        const qrCode = `RJ-${rand}`;
-        await db.runAsync("INSERT INTO idoso (id, qr_code) VALUES (?, ?)", [
-          userId,
-          qrCode,
-        ]);
-      } else if (tipo === "CUIDADOR") {
-        await db.runAsync(
-          "INSERT INTO cuidador (id, tipo_cuidador) VALUES (?, 'FAMILIAR')",
-          [userId],
+        const hash = await Crypto.digestStringAsync(
+            Crypto.CryptoDigestAlgorithm.SHA256,
+            email.toLowerCase().trim() + senha,
         );
-      } else if (tipo === "MEDICO") {
-        await db.runAsync("INSERT INTO medico (id) VALUES (?)", [userId]);
-      }
-    });
 
-    return userId;
-  },
+        await db.withTransactionAsync(async () => {
+            // 1. Salva na tabela principal 'usuario'
+            const result = await db.runAsync(
+                "INSERT INTO usuario (nome, email, senha, telefone, tipo) VALUES (?, ?, ?, ?, ?)",
+                [nome, email.toLowerCase().trim(), hash, telefone, tipo],
+            );
+            userId = result.lastInsertRowId;
+
+            // 2. Guarda os detalhes na gaveta certa de acordo com o tipo
+            if (tipo === "IDOSO") {
+                const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+                const rand = Array.from({ length: 6 }, () =>
+                    chars.charAt(Math.floor(Math.random() * chars.length)),
+                ).join("");
+                const qrCode = `RJ-${rand}`;
+                await db.runAsync("INSERT INTO idoso (id, qr_code) VALUES (?, ?)", [
+                    userId,
+                    qrCode,
+                ]);
+            } else if (tipo === "CUIDADOR") {
+                await db.runAsync(
+                    "INSERT INTO cuidador (id, tipo_cuidador) VALUES (?, 'FAMILIAR')",
+                    [userId],
+                );
+            } else if (tipo === "MEDICO") {
+                await db.runAsync("INSERT INTO medico (id) VALUES (?)", [userId]);
+            }
+        });
+
+        // 🔥 NOVO: ESPELHAR O USUÁRIO NO FIREBASE
+        try {
+            const firestoreDb = getFirestore(getApp());
+
+            // Usamos setDoc para forçar que o ID no Firestore seja o mesmo gerado no SQLite
+            await setDoc(doc(firestoreDb, "usuarios", String(userId)), {
+                nome: nome,
+                tipo: tipo,
+                criado_em: serverTimestamp()
+            });
+
+            console.log(`[Firebase] Usuário ${nome} (ID: ${userId}) espelhado com sucesso na nuvem!`);
+        } catch (firebaseError) {
+            console.error("[Firebase] Erro ao espelhar cadastro no Firestore:", firebaseError);
+            // Nota: O erro aqui não impede o cadastro local (o app não vai travar para o usuário)
+        }
+
+        return userId;
+    },
 
   async login(email: string, senhaDigitada: string): Promise<Usuario | null> {
     const db = await getDatabase();
@@ -119,20 +138,21 @@ export const UserService = {
   },
 
   // --- VÍNCULO: cria vínculo entre idoso (pelo qr_code) e cuidador/médico ---
-  async vincularCuidador(
-    qrCode: string,
-    profissionalId: number,
-  ): Promise<{ ok: boolean; mensagem: string }> {
-    const db = await getDatabase();
-    const idoso = (await db.getFirstAsync(
-      "SELECT id FROM idoso WHERE qr_code = ?",
-      [qrCode],
-    )) as { id: number } | null;
-    if (!idoso)
-      return {
-        ok: false,
-        mensagem: "Código não encontrado. Verifique e tente novamente.",
-      };
+    async vincularCuidador(
+        qrCode: string,
+        profissionalId: number,
+    ): Promise<{ ok: boolean; mensagem: string; idoso_id?: number }> { // <-- Adicionado idoso_id
+        const db = await getDatabase();
+        const idoso = (await db.getFirstAsync(
+            "SELECT id FROM idoso WHERE qr_code = ?",
+            [qrCode],
+        )) as { id: number } | null;
+
+        if (!idoso)
+            return {
+                ok: false,
+                mensagem: "Código não encontrado. Verifique e tente novamente.",
+            };
 
     // Garante que o profissional existe na tabela 'cuidador' (médicos também usam essa tabela de vínculo)
     const jaExisteCuidador = (await db.getFirstAsync(
@@ -147,35 +167,37 @@ export const UserService = {
       );
     }
 
-    try {
-      await db.runAsync(
-        `INSERT OR IGNORE INTO vinculo_cuidador (idoso_id, cuidador_id, status)
+        try {
+            await db.runAsync(
+                `INSERT OR IGNORE INTO vinculo_cuidador (idoso_id, cuidador_id, status)
          VALUES (?, ?, 'ATIVO')`,
-        [idoso.id, profissionalId],
-      );
-      await db.runAsync(
-        `UPDATE vinculo_cuidador SET status = 'ATIVO'
+                [idoso.id, profissionalId],
+            );
+            await db.runAsync(
+                `UPDATE vinculo_cuidador SET status = 'ATIVO'
          WHERE idoso_id = ? AND cuidador_id = ?`,
-        [idoso.id, profissionalId],
-      );
-      return { ok: true, mensagem: "Vínculo criado com sucesso!" };
-    } catch {
-      return { ok: false, mensagem: "Erro ao criar vínculo." };
-    }
-  },
+                [idoso.id, profissionalId],
+            );
 
-  async vincularMedico(
-    qrCode: string,
-    profissionalId: number,
-  ): Promise<{ ok: boolean; mensagem: string }> {
-    return this.vincularCuidador(qrCode, profissionalId);
-  },
+            // 👇 AGORA VOCÊ RETORNA O ID DO IDOSO AQUI 👇
+            return { ok: true, mensagem: "Vínculo criado com sucesso!", idoso_id: idoso.id };
+        } catch {
+            return { ok: false, mensagem: "Erro ao criar vínculo." };
+        }
+    },
+
+    async vincularMedico(
+        qrCode: string,
+        profissionalId: number,
+    ): Promise<{ ok: boolean; mensagem: string; idoso_id?: number }> {
+        return this.vincularCuidador(qrCode, profissionalId);
+    },
 
   // --- VÍNCULO: fluxo inverso — idoso escaneia QR de cuidador/médico ---
-  async vincularIdoso(
-    qrCode: string,
-    profissionalId: number,
-  ): Promise<{ ok: boolean; mensagem: string }> {
+    async vincularIdoso(
+        qrCode: string,
+        profissionalId: number,
+    ): Promise<{ ok: boolean; mensagem: string; idoso_id?: number }> {
     const db = await getDatabase();
     const idoso = (await db.getFirstAsync(
       "SELECT id FROM idoso WHERE qr_code = ?",
@@ -184,7 +206,7 @@ export const UserService = {
     if (!idoso) return { ok: false, mensagem: "Código inválido." };
 
     // Reutiliza vincularCuidador para garantir a mesma lógica de compatibilidade com médicos
-    return this.vincularCuidador(qrCode, profissionalId);
+        return this.vincularCuidador(qrCode, profissionalId);
   },
 
   // --- SOS: grava evento e cria notificações para todos os vinculados ---

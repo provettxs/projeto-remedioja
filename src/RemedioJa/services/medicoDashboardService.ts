@@ -1,7 +1,22 @@
-import { getDatabase } from "../database/database"; 
+import { getApp } from "@react-native-firebase/app";
+import {
+    getFirestore,
+    collection,
+    query,
+    where,
+    getDocs,
+    getDoc,
+    doc,
+    orderBy,
+    limit,
+    Timestamp,
+} from "@react-native-firebase/firestore";
+
+// Inicializa o Firestore seguindo seu padrão
+const db = getFirestore(getApp());
 
 type PacienteOption = {
-    id: number;
+    id: string | number;
     nome: string;
 };
 
@@ -16,15 +31,8 @@ type EvolucaoItem = {
     percentual: number;
 };
 
-type AlertaItem = {
-    id: number;
-    tipo: string;
-    mensagem: string;
-    criado_em: string;
-};
-
 type HistoricoItem = {
-    id: number;
+    id: number | string;
     status: "ok" | "alerta" | "erro";
     texto: string;
 };
@@ -37,7 +45,7 @@ type FrequenciaSOS = {
 export type DashboardMedico = {
     nomeMedico: string;
     paciente: {
-        id: number;
+        id: string | number;
         nome: string;
     };
     adesao: Adesao;
@@ -47,15 +55,16 @@ export type DashboardMedico = {
     frequenciaSOS: FrequenciaSOS;
 };
 
+// Traduz o status baseado nos textos salvos pelo seu FirebaseSyncService
 function traduzirStatus(statusBanco: string): "ok" | "alerta" | "erro" {
-    if (statusBanco === "TOMADO") return "ok";
-    if (statusBanco === "ADIADO") return "alerta";
-    return "erro"; // PULADO ou PENDENTE
+    if (statusBanco === "No horário") return "ok";
+    if (statusBanco === "Atrasado") return "alerta";
+    return "erro"; // Caso adicione 'Pulado' ou 'Não tomado' futuramente
 }
 
-function formatarDataBR(data: string) {
-    const d = new Date(data);
-    if (isNaN(d.getTime())) return data;
+function formatarDataBR(dataStr: string) {
+    const d = new Date(dataStr + "T12:00:00"); // Força o meio-dia para evitar problemas de fuso horário
+    if (isNaN(d.getTime())) return dataStr;
     return d.toLocaleDateString("pt-BR", {
         day: "2-digit",
         month: "2-digit",
@@ -74,230 +83,235 @@ function formatarDataHoraBR(data: string) {
     });
 }
 
-export async function buscarPacientesDoCuidador(cuidadorId: number): Promise<PacienteOption[]> {
-    const db = await getDatabase();
+/**
+ * Busca os pacientes vinculados ao cuidador diretamente da coleção 'vinculos'
+ */
+export async function buscarPacientesDoMedico(medicoId: string | number): Promise<PacienteOption[]> {
+    try {
+        const q = query(
+            collection(db, "vinculos"),
+            where("medico_id", "==", String(medicoId)),
+            where("status", "==", "ATIVO")
+        );
 
-    const pacientes = await db.getAllAsync(
-        `
-    SELECT u.id, u.nome
-    FROM vinculo_cuidador vc
-    INNER JOIN usuario u ON u.id = vc.idoso_id
-    WHERE vc.cuidador_id = ?
-      AND vc.status = 'ATIVO'
-    ORDER BY u.nome
-    `,
-        [cuidadorId]
-    ) as PacienteOption[];
+        const querySnapshot = await getDocs(q);
+        const pacientes: PacienteOption[] = [];
 
-    return pacientes;
+        // Usamos um for...of no lugar de forEach para podermos usar o 'await' na busca do nome
+        for (const docSnap of querySnapshot.docs) {
+            const data = docSnap.data();
+
+            if (data.idoso_id) {
+                let nomePaciente = data.idoso_nome;
+
+                // Se o nome não estiver salvo no vínculo, busca na coleção 'usuarios' do Firestore
+                if (!nomePaciente) {
+                    const pacienteDoc = await getDoc(doc(db, "usuarios", String(data.idoso_id)));
+
+                    if (pacienteDoc.exists() && pacienteDoc.data()?.nome) {
+                        nomePaciente = pacienteDoc.data().nome;
+                    } else {
+                        // Caso o idoso ainda não exista no Firebase, mostra o ID para não ficar "sem nome"
+                        nomePaciente = `Paciente (ID: ${data.idoso_id})`;
+                    }
+                }
+
+                pacientes.push({
+                    id: String(data.idoso_id),
+                    nome: nomePaciente,
+                });
+            }
+        }
+
+        // Ordena alfabeticamente por nome
+        return pacientes.sort((a, b) => a.nome.localeCompare(b.nome));
+    } catch (error) {
+        console.error("Erro ao buscar pacientes do cuidador no Firestore:", error);
+        return [];
+    }
 }
 
+/**
+ * Monta o Dashboard completo trazendo os dados sob demanda da Nuvem
+ */
 export async function buscarDashboardMedico(
-    cuidadorId: number,
-    idosoId: number
+    medicoId: string | number,
+    idosoId: string | number
 ): Promise<DashboardMedico> {
-    const db = await getDatabase();
 
-    // Nome do médico/cuidador
-    const medico = await db.getFirstAsync(
-        `SELECT nome FROM usuario WHERE id = ?`,
-        [cuidadorId]
-    ) as { nome: string } | null;
+    // 1. Buscar dados básicos do Médico e do Paciente na coleção 'usuarios'
+    const medicoDoc = await getDoc(doc(db, "usuarios", String(medicoId)));
+    const nomeMedico = medicoDoc.exists() ? medicoDoc.data()?.nome : "Cuidador";
 
-    // Nome do paciente
-    const paciente = await db.getFirstAsync(
-        `SELECT id, nome FROM usuario WHERE id = ?`,
-        [idosoId]
-    ) as { id: number; nome: string } | null;
+    const pacienteDoc = await getDoc(doc(db, "usuarios", String(idosoId)));
+    
+    const nomePaciente = pacienteDoc.data()?.nome || "Paciente";
 
-    if (!paciente) {
-        throw new Error("Paciente não encontrado.");
+    // 2. Preparar as datas de corte (Últimos 30 dias e Últimos 7 dias)
+    const hoje = new Date();
+    const trintaDiasAtras = new Date();
+    trintaDiasAtras.setDate(hoje.getDate() - 29);
+    trintaDiasAtras.setHours(0, 0, 0, 0);
+
+    const seteDiasAtras = new Date();
+    seteDiasAtras.setDate(hoje.getDate() - 6);
+    seteDiasAtras.setHours(0, 0, 0, 0);
+
+    // 3. Buscar histórico de medicamentos dos últimos 30 dias (Uma única query!)
+    const qMedicamentos = query(
+        collection(db, "historico_medicamentos"),
+        where("idoso_id", "==", String(idosoId)),
+        where("criado_em", ">=", Timestamp.fromDate(trintaDiasAtras)),
+        orderBy("criado_em", "desc")
+    );
+
+    const medsSnapshot = await getDocs(qMedicamentos);
+
+    let tomados30Dias = 0;
+    let total30Dias = 0;
+
+    // Objeto auxiliar para agrupar as doses por dia da semana no formato YYYY-MM-DD
+    const agrupamentoDias: { [key: string]: { tomados: number; total: number } } = {};
+
+    // Inicializa o mapa com os últimos 7 dias zerados para garantir que o gráfico não fique quebrado
+    for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(hoje.getDate() - i);
+        const dataChave = d.toISOString().split("T")[0];
+        agrupamentoDias[dataChave] = { tomados: 0, total: 0 };
     }
 
-    
-    // ADESÃO DOS ÚLTIMOS 30 DIAS
-   
-    const resumoAdesao = await db.getFirstAsync(
-        `
-    SELECT
-      SUM(CASE WHEN ri.status = 'TOMADO' THEN 1 ELSE 0 END) AS tomados,
-      SUM(CASE WHEN ri.status IN ('PULADO', 'ADIADO', 'PENDENTE') THEN 1 ELSE 0 END) AS falhas,
-      COUNT(*) AS total
-    FROM registro_ingestao ri
-    INNER JOIN agendamento a ON a.id = ri.agendamento_id
-    INNER JOIN medicamento m ON m.id = a.medicamento_id
-    WHERE m.idoso_id = ?
-      AND date(ri.data_hora_prevista) >= date('now', '-29 day')
-    `,
-        [idosoId]
-    ) as {
-        tomados: number | null;
-        falhas: number | null;
-        total: number | null;
-    } | null;
+    // Processa todos os documentos retornados na memória
+    medsSnapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        const status = data.status;
+        const criadoEm: Timestamp = data.criado_em;
 
-    const total = Number(resumoAdesao?.total ?? 0);
-    const tomados = Number(resumoAdesao?.tomados ?? 0);
-    const falhas = Number(resumoAdesao?.falhas ?? 0);
+        if (!criadoEm) return;
 
-    const percentual = total > 0 ? Math.round((tomados / total) * 100) : 0;
+        const dataObj = criadoEm.toDate();
+        const dataChave = dataObj.toISOString().split("T")[0];
 
-    // Dias corretos e dias com falha
-    const dias = await db.getAllAsync(
-        `
-    SELECT
-      date(ri.data_hora_prevista) AS dia,
-      SUM(CASE WHEN ri.status = 'TOMADO' THEN 1 ELSE 0 END) AS tomados,
-      SUM(CASE WHEN ri.status IN ('PULADO', 'ADIADO', 'PENDENTE') THEN 1 ELSE 0 END) AS falhas
-    FROM registro_ingestao ri
-    INNER JOIN agendamento a ON a.id = ri.agendamento_id
-    INNER JOIN medicamento m ON m.id = a.medicamento_id
-    WHERE m.idoso_id = ?
-      AND date(ri.data_hora_prevista) >= date('now', '-29 day')
-    GROUP BY date(ri.data_hora_prevista)
-    ORDER BY date(ri.data_hora_prevista)
-    `,
-        [idosoId]
-    ) as {
-        dia: string;
-        tomados: number;
-        falhas: number;
-    }[];
+        const foiTomado = status === "No horário" || status === "Atrasado";
 
-    const diasCorretos = dias.filter((d) => Number(d.falhas) === 0 && Number(d.tomados) > 0).length;
-    const diasFalha = dias.filter((d) => Number(d.falhas) > 0).length;
+        // Contagem global dos 30 dias
+        total30Dias++;
+        if (foiTomado) tomados30Dias++;
 
-    
-    // EVOLUÇÃO DOS ÚLTIMOS 7 DIAS
-    
-    const evolucaoRaw = await db.getAllAsync(
-        `
-    SELECT
-      date(ri.data_hora_prevista) AS dia,
-      SUM(CASE WHEN ri.status = 'TOMADO' THEN 1 ELSE 0 END) AS tomados,
-      COUNT(*) AS total
-    FROM registro_ingestao ri
-    INNER JOIN agendamento a ON a.id = ri.agendamento_id
-    INNER JOIN medicamento m ON m.id = a.medicamento_id
-    WHERE m.idoso_id = ?
-      AND date(ri.data_hora_prevista) >= date('now', '-6 day')
-    GROUP BY date(ri.data_hora_prevista)
-    ORDER BY date(ri.data_hora_prevista)
-    `,
-        [idosoId]
-    ) as {
-        dia: string;
-        tomados: number;
-        total: number;
-    }[];
+        // Agrupamento por dia (usado tanto para dias corretos/falhas quanto para os 7 dias de evolução)
+        if (!agrupamentoDias[dataChave]) {
+            agrupamentoDias[dataChave] = { tomados: 0, total: 0 };
+        }
+        agrupamentoDias[dataChave].total++;
+        if (foiTomado) {
+            agrupamentoDias[dataChave].tomados++;
+        }
+    });
 
-    const evolucao: EvolucaoItem[] = evolucaoRaw.map((item) => ({
-        dia: formatarDataBR(item.dia),
-        percentual:
-            Number(item.total) > 0
-                ? Math.round((Number(item.tomados) / Number(item.total)) * 100)
-                : 0,
-    }));
+    // Cálculo de percentual e dias corretos/falhas
+    const percentual = total30Dias > 0 ? Math.round((tomados30Dias / total30Dias) * 100) : 0;
 
-    
-    // ALERTAS RECENTES
-    
-    const notificacoes = await db.getAllAsync(
-        `
-    SELECT id, tipo, mensagem, criado_em
-    FROM notificacao
-    WHERE usuario_id = ?
-    ORDER BY datetime(criado_em) DESC
-    LIMIT 5
-    `,
-        [idosoId]
-    ) as AlertaItem[];
+    let diasCorretos = 0;
+    let diasFalha = 0;
 
-    // Também adiciona SOS recente como alerta
-    const sosRecentes = await db.getAllAsync(
-        `
-    SELECT data_hora
-    FROM evento_sos
-    WHERE idoso_id = ?
-    ORDER BY datetime(data_hora) DESC
-    LIMIT 3
-    `,
-        [idosoId]
-    ) as { data_hora: string }[];
+    Object.keys(agrupamentoDias).forEach((diaChave) => {
+        const diaInfo = agrupamentoDias[diaChave];
+        if (diaInfo.total > 0) {
+            // Se tomou todas as doses planejadas daquele dia, conta como dia correto
+            if (diaInfo.tomados === diaInfo.total) diasCorretos++;
+            else diasFalha++;
+        }
+    });
 
-    const alertas: string[] = [
-        ...notificacoes.map((n) => n.mensagem),
-        ...sosRecentes.map((s) => `Evento SOS registrado em ${formatarDataHoraBR(s.data_hora)}`),
-    ].slice(0, 5);
+    // Montagem da Evolução dos últimos 7 dias (lido direto do nosso objeto agrupado)
+    const evolucao: EvolucaoItem[] = [];
+    for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(hoje.getDate() - i);
+        const dataChave = d.toISOString().split("T")[0];
+        const info = agrupamentoDias[dataChave] || { tomados: 0, total: 0 };
 
-    
-    // HISTÓRICO RECENTE
-    
-    const historicoRaw = await db.getAllAsync(
-        `
-    SELECT
-      ri.id,
-      m.nome AS nome_medicamento,
-      ri.status AS status_banco,
-      COALESCE(ri.data_hora_confirmacao, ri.data_hora_prevista) AS data_ref
-    FROM registro_ingestao ri
-    INNER JOIN agendamento a ON a.id = ri.agendamento_id
-    INNER JOIN medicamento m ON m.id = a.medicamento_id
-    WHERE m.idoso_id = ?
-    ORDER BY datetime(COALESCE(ri.data_hora_confirmacao, ri.data_hora_prevista)) DESC
-    LIMIT 10
-    `,
-        [idosoId]
-    ) as {
-        id: number;
-        nome_medicamento: string;
-        status_banco: string;
-        data_ref: string;
-    }[];
+        const pctDia = info.total > 0 ? Math.round((info.tomados / info.total) * 100) : 0;
+        evolucao.push({
+            dia: formatarDataBR(dataChave),
+            percentual: pctDia,
+        });
+    }
 
-    const historico: HistoricoItem[] = historicoRaw.map((item) => {
-        let descricao = "";
+    // 4. ALERTAS RECENTES (Notificações gerais + Eventos SOS)
+    const qNotif = query(
+        collection(db, "notificacoes"),
+        where("idoso_id", "==", String(idosoId)),
+        orderBy("criado_em", "desc"),
+        limit(5)
+    );
+    const notifSnapshot = await getDocs(qNotif);
+    const listaNotif: string[] = [];
+    notifSnapshot.forEach((d) => listaNotif.push(d.data().mensagem));
 
-        if (item.status_banco === "TOMADO") descricao = "Tomou corretamente";
-        else if (item.status_banco === "ADIADO") descricao = "Dose adiada";
-        else if (item.status_banco === "PULADO") descricao = "Dose pulada";
-        else descricao = "Dose pendente";
+    const qSos = query(
+        collection(db, "eventos_sos"),
+        where("idoso_id", "==", String(idosoId)),
+        orderBy("data_hora", "desc"),
+        limit(3)
+    );
+    const sosSnapshot = await getDocs(qSos);
+    const listaSos: string[] = [];
+    sosSnapshot.forEach((d) => {
+        const dataSos = d.data();
+        const dataHoraStr = dataSos.data_hora instanceof Timestamp
+            ? dataSos.data_hora.toDate().toISOString()
+            : dataSos.data_hora;
+        listaSos.push(`Evento SOS registrado em ${formatarDataHoraBR(dataHoraStr)}`);
+    });
+
+    const alertas = [...listaNotif, ...listaSos].slice(0, 5);
+
+    // 5. HISTÓRICO RECENTE (Aproveita os 10 primeiros itens do snapshot já baixado!)
+    const docsHistorico = medsSnapshot.docs.slice(0, 10);
+    const historico: HistoricoItem[] = docsHistorico.map((docSnap) => {
+        const data = docSnap.data();
+        const criadoEm: Timestamp = data.criado_em;
+        const dataRefStr = criadoEm ? criadoEm.toDate().toISOString() : new Date().toISOString();
+
+        let detalhe = data.status === "No horário" ? "Tomou corretamente" : "Dose com atraso";
 
         return {
-            id: item.id,
-            status: traduzirStatus(item.status_banco),
-            texto: `${formatarDataHoraBR(item.data_ref)} - ${item.nome_medicamento} - ${descricao}`,
+            id: docSnap.id,
+            status: traduzirStatus(data.status),
+            texto: `${formatarDataHoraBR(dataRefStr)} - ${data.medicamento_nome} - ${detalhe}`,
         };
     });
 
-    
-    // FREQUÊNCIA DE SOS
-    
-    const sos7 = await db.getFirstAsync(
-        `
-    SELECT COUNT(*) AS total
-    FROM evento_sos
-    WHERE idoso_id = ?
-      AND datetime(data_hora) >= datetime('now', '-7 day')
-    `,
-        [idosoId]
-    ) as { total: number } | null;
+    // 6. FREQUÊNCIA DE SOS (Últimos 7 e 30 dias)
+    const qSosContagem = query(
+        collection(db, "eventos_sos"),
+        where("idoso_id", "==", String(idosoId)),
+        where("data_hora", ">=", Timestamp.fromDate(trintaDiasAtras))
+    );
+    const sosContagemSnapshot = await getDocs(qSosContagem);
 
-    const sos30 = await db.getFirstAsync(
-        `
-    SELECT COUNT(*) AS total
-    FROM evento_sos
-    WHERE idoso_id = ?
-      AND datetime(data_hora) >= datetime('now', '-30 day')
-    `,
-        [idosoId]
-    ) as { total: number } | null;
+    let sos7Dias = 0;
+    let sos30Dias = 0;
 
+    sosContagemSnapshot.forEach((d) => {
+        const data = d.data();
+        const dataHora: Timestamp = data.data_hora;
+        if (dataHora) {
+            const dataObj = dataHora.toDate();
+            sos30Dias++;
+            if (dataObj >= seteDiasAtras) {
+                sos7Dias++;
+            }
+        }
+    });
+
+    // Retorno final estruturado idêntico ao modelo que suas telas já consomem
     return {
-        nomeMedico: medico?.nome ?? "Cuidador",
+        nomeMedico,
         paciente: {
-            id: paciente.id,
-            nome: paciente.nome,
+            id: String(idosoId),
+            nome: nomePaciente,
         },
         adesao: {
             percentual,
@@ -308,8 +322,8 @@ export async function buscarDashboardMedico(
         alertas,
         historico,
         frequenciaSOS: {
-            ultimos7Dias: Number(sos7?.total ?? 0),
-            ultimos30Dias: Number(sos30?.total ?? 0),
+            ultimos7Dias: sos7Dias,
+            ultimos30Dias: sos30Dias,
         },
     };
 }
