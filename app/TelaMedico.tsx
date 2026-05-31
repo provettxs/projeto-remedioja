@@ -1,11 +1,13 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View, Modal, Alert, Image } from 'react-native';
 import { buscarDashboardMedico, buscarPacientesDoMedico, DashboardMedico, } from '../src/RemedioJa/services/medicoDashboardService';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import BarraNavegacaoMedico from '../src/RemedioJa/components/BarraNavegacaoMedico';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
+import { useTranslation } from "react-i18next";
+
 
 export default function TelaMedico() {
     const { t } = useTranslation();
@@ -153,9 +155,13 @@ export default function TelaMedico() {
         }
     }
 
-    useEffect(() => {
-        carregarPacientes();
-    }, [medicoId]);
+    useFocusEffect(
+        useCallback(() => {
+            if (medicoId) {
+                carregarPacientes();
+            }
+        }, [medicoId])
+    );
 
     useEffect(() => {
         if (idosoSelecionadoId) {

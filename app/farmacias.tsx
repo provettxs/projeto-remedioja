@@ -1025,8 +1025,6 @@ export default function FarmaciasScreen() {
                 <Text style={[styles.btnSalvarTexto, { fontSize: fs(15) }]}>
                   {editando ? t("farmacias.modal.salvar") : t("farmacias.adicionar")}
                 </Text>
-                  {editando ? "Salvar Alteracoes" : "Adicionar Farmacia"}
-                </Text>
               </TouchableOpacity>
             </ScrollView>
           </View>
@@ -1174,6 +1172,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.5)",
     justifyContent: "flex-end",
+
   },
   modalCard: {
     borderTopLeftRadius: 24,
