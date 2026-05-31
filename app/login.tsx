@@ -2,21 +2,23 @@ import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    ActivityIndicator,
+    Alert,
+    KeyboardAvoidingView,
+    Platform,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { UserService } from "../src/RemedioJa/database/databaseService";
 
 export default function LoginScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -25,7 +27,7 @@ export default function LoginScreen() {
 
   const handleLogin = async () => {
     if (!email || !password) {
-      Alert.alert("Atenção", "Por favor, preencha todos os campos.");
+      Alert.alert(t("common.atencao"), t("login.alertas.preenchaCampos"));
       return;
     }
 
@@ -43,10 +45,10 @@ export default function LoginScreen() {
           router.replace("/tabs/TelaIdoso");
         }
       } else {
-        Alert.alert("Erro", "E-mail ou senha incorretos.");
+        Alert.alert(t("common.erro"), t("login.alertas.erroCredenciais"));
       }
     } catch (e) {
-      Alert.alert("Erro", "Falha na autenticação.");
+      Alert.alert(t("common.erro"), t("login.alertas.erroAutenticacao"));
       console.error(e);
     } finally {
       setCarregando(false);
@@ -55,25 +57,25 @@ export default function LoginScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Stack.Screen options={{ title: "Entrar", headerShown: false }} />
+      <Stack.Screen options={{ title: t("login.titulo"), headerShown: false }} />
 
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={styles.content}
       >
         <View style={styles.headerSection}>
-          <Text style={styles.title}>RemédioJá</Text>
+          <Text style={styles.title}>{t("login.tituloApp")}</Text>
           <Text style={styles.subtitle}>
-            Acesse sua conta para ver seus lembretes.
+            {t("login.descricao")}
           </Text>
         </View>
 
         <View style={styles.card}>
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>E-mail</Text>
+            <Text style={styles.label}>{t("login.email")}</Text>
             <TextInput
               style={styles.input}
-              placeholder="seu@email.com"
+              placeholder={t("login.placeholderEmail")}
               placeholderTextColor="#999"
               value={email}
               onChangeText={setEmail}
@@ -81,29 +83,29 @@ export default function LoginScreen() {
               autoCapitalize="none"
               autoComplete="email"
               textContentType="emailAddress"
-              accessibilityLabel="Endereço de e-mail"
+              accessibilityLabel={t("login.email")}
             />
           </View>
 
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>Senha</Text>
+            <Text style={styles.label}>{t("login.senha")}</Text>
             <View style={styles.passwordContainer}>
               <TextInput
                 style={styles.passwordInput}
                 secureTextEntry={!mostrarSenha}
-                placeholder="••••••••"
+                placeholder={t("login.placeholderSenha")}
                 placeholderTextColor="#999"
                 value={password}
                 onChangeText={setPassword}
                 autoComplete="password"
                 textContentType="password"
-                accessibilityLabel="Senha"
+                accessibilityLabel={t("login.senha")}
               />
               <TouchableOpacity
                 onPress={() => setMostrarSenha(!mostrarSenha)}
                 style={styles.eyeButton}
                 accessibilityLabel={
-                  mostrarSenha ? "Ocultar senha" : "Mostrar senha"
+                  mostrarSenha ? t("login.ocultarSenha") : t("login.mostrarSenha")
                 }
               >
                 <Ionicons
@@ -120,12 +122,12 @@ export default function LoginScreen() {
             onPress={handleLogin}
             disabled={carregando}
             accessibilityRole="button"
-            accessibilityLabel="Entrar no aplicativo"
+            accessibilityLabel={t("login.acessibilidade.botaoEntrar")}
           >
             {carregando ? (
               <ActivityIndicator color="#FFF" />
             ) : (
-              <Text style={styles.loginButtonText}>ENTRAR NO APP</Text>
+              <Text style={styles.loginButtonText}>{t("login.botaoEntrar")}</Text>
             )}
           </TouchableOpacity>
         </View>
@@ -135,8 +137,8 @@ export default function LoginScreen() {
           style={styles.cadastroLink}
         >
           <Text style={styles.footerText}>
-            Não tem uma conta?{" "}
-            <Text style={styles.footerLink}>Cadastre-se</Text>
+            {t("login.cadastroPergunta")} {" "}
+            <Text style={styles.footerLink}>{t("login.cadastroLink")}</Text>
           </Text>
         </TouchableOpacity>
       </KeyboardAvoidingView>

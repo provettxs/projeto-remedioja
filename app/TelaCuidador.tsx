@@ -2,21 +2,22 @@ import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getApp } from "@react-native-firebase/app";
 import {
-  collection,
-  getFirestore,
-  onSnapshot,
-  query,
-  where,
+    collection,
+    getFirestore,
+    onSnapshot,
+    query,
+    where,
 } from "@react-native-firebase/firestore";
 import { useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
-  FlatList,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    ActivityIndicator,
+    FlatList,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { enviarNotificacaoNativa } from "../src/RemedioJa/services/notificacaoNativa";
@@ -27,6 +28,7 @@ type Paciente = {
 };
 
 export default function ListaPacientesCuidadorScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const [cuidadorId, setCuidadorId] = useState<number | null>(null);
   const [pacientes, setPacientes] = useState<Paciente[]>([]);
@@ -43,19 +45,19 @@ export default function ListaPacientesCuidadorScreen() {
             setCuidadorId(Number(u.id));
           } else {
             setCarregando(false);
-            setErro("Sessão inválida. Faça login novamente.");
+            setErro(t("cuidador.alertas.sessaoInvalida"));
           }
         } else {
           setCarregando(false);
-          setErro("Nenhuma sessão ativa encontrada.");
+          setErro(t("cuidador.alertas.sessaoNaoEncontrada"));
         }
       })
       .catch((err) => {
         console.error("Erro ao ler AsyncStorage:", err);
         setCarregando(false);
-        setErro("Erro ao carregar dados locais.");
+        setErro(t("cuidador.alertas.erroCarregarDadosLocais"));
       });
-  }, []);
+  }, [t]);
 
   // 2. Escuta os pacientes vinculados e gerencia os alertas de medicamentos
   useEffect(() => {
@@ -84,7 +86,7 @@ export default function ListaPacientesCuidadorScreen() {
           if (dados.idoso_id) {
             listaPacientes.push({
               id: Number(dados.idoso_id), // Sincronia com o SQLite (Ex: ID 2)
-              nome: dados.idoso_nome || "Paciente Sem Nome",
+              nome: dados.idoso_nome || t("cuidador.pacientes.semNome"),
             });
           }
         });
@@ -93,7 +95,7 @@ export default function ListaPacientesCuidadorScreen() {
         setCarregando(false);
 
         if (listaPacientes.length === 0) {
-          setErro("Nenhum paciente vinculado à sua conta.");
+          setErro(t("cuidador.alertas.nenhumPacienteVinculado"));
           // Limpa escutas anteriores se a lista esvaziar
           unsubscribesRemedios.forEach((unsub) => unsub());
           return;
@@ -152,7 +154,7 @@ export default function ListaPacientesCuidadorScreen() {
       },
       (error) => {
         console.error("Erro ao escutar pacientes no Firebase: ", error);
-        setErro("Erro ao carregar pacientes em tempo real.");
+        setErro(t("cuidador.alertas.erroCarregarPacientesTempoReal"));
         setCarregando(false);
       },
     );
@@ -163,7 +165,7 @@ export default function ListaPacientesCuidadorScreen() {
       unsubscribeVinculos();
       unsubscribesRemedios.forEach((unsub) => unsub());
     };
-  }, [cuidadorId]);
+  }, [cuidadorId, t]);
 
   const abrirPaciente = (paciente: Paciente) => {
     router.push({

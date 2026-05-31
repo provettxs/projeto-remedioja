@@ -3,7 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as LocalAuthentication from "expo-local-authentication";
 import { Stack, useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
-import { getDatabase } from "../src/RemedioJa/database/database";
+import { useTranslation } from "react-i18next";
 import {
     Alert,
     Image,
@@ -18,7 +18,6 @@ import {
     View,
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { useTranslation } from "react-i18next";
 import BarraNavegacaoMedico from '../src/RemedioJa/components/BarraNavegacaoMedico';
 import { TamanhoFonte, useTema } from "../src/RemedioJa/contexts/TemaContext";
 import { useUsuarioId } from "../src/RemedioJa/hooks/useUsuarioId";
@@ -113,69 +112,42 @@ const TOGGLES_KEY = "@config_toggles";
 
 type ModalTipo = "faq" | "privacidade" | "fonte" | null;
 
-const FAQ_ITENS = [
-    {
-        q: "Como adicionar um remédio?",
-        r: "Na tela principal, toque no botão '+' para cadastrar um novo medicamento com nome, dose, horário e estoque.",
-    },
-    {
-        q: "Como funcionam os lembretes?",
-        r: "O app agenda notificações no horário configurado. Certifique-se de que as notificações estão ativadas nas configurações do celular.",
-    },
-    {
-        q: "O que é o alerta de estoque baixo?",
-        r: "Quando a quantidade de um remédio fica abaixo do nível de alerta configurado, você recebe uma notificação para reabastecer.",
-    },
-    {
-        q: "Como alterar minha foto de perfil?",
-        r: "Vá em Configurações → Editar Perfil e toque na foto atual ou no ícone de câmera.",
-    },
-    {
-        q: "Como vincular um cuidador?",
-        r: "Acesse Configurações → Cuidador Vinculado e preencha os dados da pessoa responsável pelo seu acompanhamento.",
-    },
-    {
-        q: "Posso usar o app sem internet?",
-        r: "Sim! Os dados são salvos localmente no seu dispositivo. A internet só é necessária para futuras funcionalidades de sincronização.",
-    },
-    {
-        q: "Como encontrar farmácias próximas?",
-        r: "Acesse a aba de farmácias na barra inferior. Ative o GPS para ordenar pelo mais próximo.",
-    },
-];
-
-const POLITICA_PRIVACIDADE = `Política de Privacidade — RemédioJá
-
-Última atualização: Janeiro de 2026
-
-1. DADOS COLETADOS
-O RemédioJá coleta apenas dados inseridos por você: nome, e-mail, telefone, medicamentos e horários. Esses dados são armazenados localmente no seu dispositivo.
-
-2. USO DOS DADOS
-Seus dados são usados exclusivamente para o funcionamento do aplicativo: lembretes de medicamentos, controle de estoque e notificações de emergência.
-
-3. COMPARTILHAMENTO
-Não compartilhamos seus dados pessoais com terceiros. O app não possui servidor externo — tudo fica no seu dispositivo.
-
-4. NOTIFICAÇÕES
-As notificações locais são usadas para lembretes de dose e alertas de estoque. Você pode desativá-las a qualquer momento nas configurações do app ou do celular.
-
-5. SEGURANÇA
-Seus dados são protegidos pelo armazenamento seguro do dispositivo (AsyncStorage com criptografia nativa do sistema operacional).
-
-6. SEUS DIREITOS
-Você pode excluir todos os seus dados a qualquer momento desinstalando o aplicativo ou limpando os dados do app nas configurações do celular.
-
-7. CONTATO
-Para dúvidas: suporte@remedioja.com.br
-
-© 2026 PUC Minas — Todos os direitos reservados.`;
-
 const IDIOMA_KEY = "@config_idioma";
 
 export default function ConfiguracoesScreen() {
     const router = useRouter();
     const { i18n, t } = useTranslation();
+    const FAQ_ITENS = [
+        {
+            q: t("configuracoes.faq.itens.0.q"),
+            r: t("configuracoes.faq.itens.0.r"),
+        },
+        {
+            q: t("configuracoes.faq.itens.1.q"),
+            r: t("configuracoes.faq.itens.1.r"),
+        },
+        {
+            q: t("configuracoes.faq.itens.2.q"),
+            r: t("configuracoes.faq.itens.2.r"),
+        },
+        {
+            q: t("configuracoes.faq.itens.3.q"),
+            r: t("configuracoes.faq.itens.3.r"),
+        },
+        {
+            q: t("configuracoes.faq.itens.4.q"),
+            r: t("configuracoes.faq.itens.4.r"),
+        },
+        {
+            q: t("configuracoes.faq.itens.5.q"),
+            r: t("configuracoes.faq.itens.5.r"),
+        },
+        {
+            q: t("configuracoes.faq.itens.6.q"),
+            r: t("configuracoes.faq.itens.6.r"),
+        },
+    ];
+    const POLITICA_PRIVACIDADE = t("configuracoes.privacidade.texto");
     const usuarioId = useUsuarioId();
     const insets = useSafeAreaInsets();
 
@@ -194,7 +166,7 @@ export default function ConfiguracoesScreen() {
         { label: t("configuracoes.preferencias.fontes.grande"), valor: "grande", exemplo: 18 },
         { label: t("configuracoes.preferencias.fontes.muitoGrande"), valor: "muito_grande", exemplo: 22 },
     ];
-    const [perfilNome, setPerfilNome] = useState("Carregando...");
+    const [perfilNome, setPerfilNome] = useState(t("common.carregando"));
     const [perfilEmail, setPerfilEmail] = useState("");
     const [perfilFoto, setPerfilFoto] = useState<string | null>(null);
     const [planoAtual, setPlanoAtual] = useState("Gratuito");
@@ -239,7 +211,7 @@ export default function ConfiguracoesScreen() {
             const json = await AsyncStorage.getItem("@sessao_ativa");
             if (json) {
                 const u = JSON.parse(json);
-                setPerfilNome(u.nome ?? "Usuário");
+                setPerfilNome(u.nome ?? t("common.usuario"));
                 setPerfilEmail(u.email ?? "");
                 setPerfilFoto(u.foto_perfil ?? null);
 
@@ -416,7 +388,7 @@ export default function ConfiguracoesScreen() {
             id: "ajuda",
             icone: "help-circle",
             corIcone: "#7F8C8D",
-            label: "Ajuda / FAQ",
+            label: t("configuracoes.suporte.faq"),
             tipo: "nav",
             onPress: () => setModalAtivo("faq"),
         },
@@ -424,7 +396,7 @@ export default function ConfiguracoesScreen() {
             id: "faleConosco",
             icone: "chatbubble",
             corIcone: "#7F8C8D",
-            label: "Fale Conosco",
+            label: t("configuracoes.suporte.faleConosco"),
             tipo: "nav",
             onPress: () =>
                 Linking.openURL(
@@ -435,7 +407,7 @@ export default function ConfiguracoesScreen() {
             id: "privacidade",
             icone: "shield-checkmark",
             corIcone: "#7F8C8D",
-            label: "Política de Privacidade",
+            label: t("configuracoes.suporte.privacidade"),
             tipo: "nav",
             onPress: () => setModalAtivo("privacidade"),
         },
@@ -443,13 +415,13 @@ export default function ConfiguracoesScreen() {
             id: "sobre",
             icone: "information-circle",
             corIcone: "#7F8C8D",
-            label: "Sobre o RemédioJá",
-            sublabel: "Versão 1.0.0",
+            label: t("configuracoes.suporte.sobre"),
+            sublabel: t("configuracoes.suporte.sobreSub"),
             tipo: "nav",
             onPress: () =>
                 Alert.alert(
-                    "RemédioJá",
-                    "Versão 1.0.0\n© 2026 PUC Minas\nTodos os direitos reservados.",
+                    t("configuracoes.suporte.sobre"),
+                    t("configuracoes.alertas.sobreMsg"),
                 ),
         },
     ];

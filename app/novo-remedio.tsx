@@ -3,18 +3,19 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
-  Alert,
-  Image,
-  KeyboardAvoidingView,
-  Platform,
-  SafeAreaView,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    Alert,
+    Image,
+    KeyboardAvoidingView,
+    Platform,
+    SafeAreaView,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { MedicamentoService } from "../src/RemedioJa/database/medicamento_db";
 import { sincronizarAlertas } from "../src/RemedioJa/services/monitorRemedios";
@@ -30,6 +31,7 @@ const Colors = {
 };
 
 export default function NewRemedyScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const params = useLocalSearchParams();
 
@@ -76,12 +78,12 @@ export default function NewRemedyScreen() {
 
   const handleSalvarRemedio = async () => {
     if (!nome) {
-      setErro("O nome do remédio é obrigatório.");
+      setErro(t("novoRemedio.alertas.nomeObrigatorio"));
       return;
     }
     const horaRegex = /^([01]\d|2[0-3]):([0-5]\d)$/;
     if (!horaRegex.test(horario)) {
-      setErro("Formato de hora inválido. Use 00:00");
+      setErro(t("novoRemedio.alertas.horaInvalida"));
       return;
     }
 
@@ -93,7 +95,7 @@ export default function NewRemedyScreen() {
       const user = userData ? JSON.parse(userData) : null;
 
       if (!user?.id) {
-        Alert.alert("Erro", "Sessão expirada. Faça login novamente.");
+        Alert.alert(t("common.erro"), t("novoRemedio.alertas.sessaoExpirada"));
         router.replace("/login");
         return;
       }
@@ -115,11 +117,11 @@ export default function NewRemedyScreen() {
       await sincronizarAlertas(user.id);
 
       // 2. Feedback profissional
-      Alert.alert("Sucesso!", "Medicamento adicionado ao plano.", [
-        { text: "OK", onPress: () => router.replace("/tabs/TelaIdoso") },
+      Alert.alert(t("common.sucesso"), t("novoRemedio.alertas.sucesso"), [
+        { text: t("common.ok"), onPress: () => router.replace("/tabs/TelaIdoso") },
       ]);
     } catch (e) {
-      setErro("Erro ao salvar no banco. Tente novamente.");
+      setErro(t("novoRemedio.alertas.erroSalvar"));
     }
   };
 
@@ -139,7 +141,7 @@ export default function NewRemedyScreen() {
     <SafeAreaView style={styles.container}>
       <Stack.Screen
         options={{
-          title: params.nome ? "Confirmar Remédio" : "Novo Lembrete",
+          title: params.nome ? t("novoRemedio.confirmarTitulo") : t("novoRemedio.novoTitulo"),
           headerShown: true,
           headerTintColor: Colors.primary,
         }}
@@ -156,21 +158,22 @@ export default function NewRemedyScreen() {
           {imagemReceita && (
             <View style={styles.imagePreview}>
               <Text style={styles.imageLabel}>
-                Receita Original (Lida por OCR)
+                {t("novoRemedio.imagemLabel")}
               </Text>
               <Image source={{ uri: imagemReceita }} style={styles.image} />
             </View>
           )}
 
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Verifique e confirme os dados</Text>
+            <Text style={styles.cardTitle}>{t("novoRemedio.subtitulo")}</Text>
 
             {erro ? <Text style={styles.errorText}>{erro}</Text> : null}
 
             {/* Nome do Remédio */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>
-                Nome do Remédio <Text style={{ color: Colors.error }}>*</Text>
+                {t("novoRemedio.campos.nome")}{" "}
+                <Text style={{ color: Colors.error }}>*</Text>
               </Text>
               <View
                 style={[
@@ -182,7 +185,7 @@ export default function NewRemedyScreen() {
                   style={styles.input}
                   value={nome}
                   onChangeText={setNome}
-                  placeholder="Ex: Dipirona"
+                  placeholder={t("novoRemedio.placeholders.nome")}
                 />
                 {nome.length > 2 && (
                   <Ionicons
@@ -196,23 +199,23 @@ export default function NewRemedyScreen() {
 
             {/* Dosagem */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Dosagem (opcional)</Text>
+              <Text style={styles.label}>{t("novoRemedio.campos.dosagem")}</Text>
               <TextInput
                 style={[styles.input, styles.simpleInput]}
                 value={dosagem}
                 onChangeText={setDosagem}
-                placeholder="Ex: 20mg, 1 comprimido"
+                placeholder={t("novoRemedio.placeholders.dosagem")}
               />
             </View>
 
             {/* Duração (em dias) */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Duração (em dias)</Text>
+              <Text style={styles.label}>{t("novoRemedio.campos.duracao")}</Text>
               <TextInput
                 style={[styles.input, styles.simpleInput]}
                 value={duracaoDias}
                 onChangeText={setDuracaoDias}
-                placeholder="Ex: 7"
+                placeholder={t("novoRemedio.placeholders.duracao")}
                 keyboardType="numeric"
               />
             </View>
@@ -220,7 +223,7 @@ export default function NewRemedyScreen() {
             {/* Horário */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>
-                A que horas deseja tomar a primeira dose?{" "}
+                {t("novoRemedio.campos.horario")} {" "}
                 <Text style={{ color: Colors.error }}>*</Text>
               </Text>
 
@@ -234,7 +237,7 @@ export default function NewRemedyScreen() {
                   color={Colors.primary}
                 />
                 <Text style={styles.timeButtonText}>{horario}</Text>
-                <Text style={styles.timeButtonSub}>Toque para alterar</Text>
+                <Text style={styles.timeButtonSub}>{t("novoRemedio.toqueAlterar")}</Text>
               </TouchableOpacity>
 
               {showPicker && (
@@ -250,7 +253,7 @@ export default function NewRemedyScreen() {
 
             {/* Frequência */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Repetir a cada quantos horas?</Text>
+              <Text style={styles.label}>{t("novoRemedio.campos.frequencia")}</Text>
               <View style={styles.frequenciaContainer}>
                 {opcoesFrequencia.map((item) => (
                   <TouchableOpacity
@@ -276,12 +279,12 @@ export default function NewRemedyScreen() {
 
             {/* Observações */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Observações (opcional)</Text>
+              <Text style={styles.label}>{t("novoRemedio.campos.observacoes")}</Text>
               <TextInput
                 style={[styles.input, styles.simpleInput, { height: 80 }]}
                 value={observacoes}
                 onChangeText={setObservacoes}
-                placeholder="Ex: Tomar em jejum"
+                placeholder={t("novoRemedio.placeholders.observacoes")}
                 multiline
               />
             </View>
@@ -291,7 +294,7 @@ export default function NewRemedyScreen() {
               onPress={handleSalvarRemedio}
             >
               <Ionicons name="save" size={24} color="#FFF" />
-              <Text style={styles.saveButtonText}>SALVAR NO BANCO</Text>
+              <Text style={styles.saveButtonText}>{t("novoRemedio.botaoSalvar")}</Text>
             </TouchableOpacity>
           </View>
         </ScrollView>

@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View, Modal, Alert, Image } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { buscarDashboardMedico, buscarPacientesDoCuidador, DashboardMedico, } from '../src/RemedioJa/services/medicoDashboardService';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
@@ -8,6 +9,7 @@ import { seedParaMeuUsuario } from "../src/RemedioJa/services/seedDatabase";
 import BarraNavegacaoMedico from '../src/RemedioJa/components/BarraNavegacaoMedico';
 
 export default function TelaMedico() {
+    const { t } = useTranslation();
 
     const scrollViewRef = useRef<ScrollView>(null);
 
@@ -31,7 +33,7 @@ export default function TelaMedico() {
                     
                     setPerfilFoto(usuarioLogado.foto_perfil || usuarioLogado.foto || null);
                 } else {
-                    setErro("Usuário não identificado.");
+                    setErro(t("telaMedico.alertas.usuarioNaoIdentificado"));
                     setCarregando(false);
                 }
             } catch (error) {
@@ -125,10 +127,10 @@ export default function TelaMedico() {
                 setIdosoSelecionadoId((atual) => atual ?? lista[0].id);
             } else {
                 setDados(null);
-                setErro('Você ainda não tem pacientes vinculados à sua conta.');
+                setErro(t("telaMedico.alertas.nenhumPacienteVinculado"));
             }
         } catch (e: any) {
-            setErro('Erro ao carregar pacientes.');
+            setErro(t("telaMedico.alertas.erroAoCarregarPacientes"));
         } finally {
             setCarregando(false);
         }
@@ -144,7 +146,7 @@ export default function TelaMedico() {
             const dashboard = await buscarDashboardMedico(cuidadorId, idosoId);
             setDados(dashboard);
         } catch (e: any) {
-            setErro(e.message || 'Erro ao carregar dashboard');
+            setErro(e.message || t("telaMedico.alertas.erroAoCarregarDashboard"));
         } finally {
             setCarregando(false);
         }
@@ -164,7 +166,7 @@ export default function TelaMedico() {
         return (
             <View style={styles.loadingContainer}>
                 <ActivityIndicator size="large" color="#0A4C97" />
-                <Text style={styles.loadingText}>Carregando dados...</Text>
+                <Text style={styles.loadingText}>{t("telaMedico.carregando")}</Text>
             </View>
         );
     }
@@ -181,17 +183,17 @@ export default function TelaMedico() {
                             setCarregando(true);
                             try {
                                 await seedParaMeuUsuario(cuidadorId);
-                                Alert.alert("Sucesso", "Dados de teste criados para sua conta!");
+                                Alert.alert(t("telaMedico.alertas.sucesso"), t("telaMedico.alertas.dadosDeTeste"));
                                 await carregarPacientes();
                             } catch (e: any) {
-                                Alert.alert("Erro Técnico", "Detalhe: " + e.message);
+                                Alert.alert(t("telaMedico.alertas.erroTecnico"), t("telaMedico.alertas.detalhe") + " " + e.message);
                                 setCarregando(false);
                             }
                         }
                     }}
                 >
                     <Text style={{ color: 'white', fontWeight: 'bold', textAlign: 'center' }}>
-                        🧪 GERAR MEUS DADOS DE TESTE
+                        🧪 {t("telaMedico.botoes.gerarDadosTeste")}
                     </Text>
                 </TouchableOpacity>
 
@@ -202,7 +204,7 @@ export default function TelaMedico() {
     if (!dados) {
         return (
             <View style={styles.loadingContainer}>
-                <Text style={styles.errorText}>Nenhum dado encontrado.</Text>
+                <Text style={styles.errorText}>{t("telaMedico.alertas.nenhumDado")}</Text>
             </View>
         );
     }
@@ -237,12 +239,12 @@ export default function TelaMedico() {
                         </View>
                         <View style={styles.textosPerfil}>
                             <Text style={styles.doctorName} numberOfLines={1}>{nomeMedico}</Text>
-                            <Text style={styles.subtextoPerfil}>Visão Geral do Paciente</Text>
+                            <Text style={styles.subtextoPerfil}>{t("telaMedico.visaoGeral")}</Text>
                         </View>
                     </View>
 
                     <View style={styles.selectBox}>
-                        <Text style={styles.selectedLabel}>Paciente selecionado:</Text>
+                        <Text style={styles.selectedLabel}>{t("telaMedico.pacienteSelecionado")}:</Text>
 
                         <TouchableOpacity
                             style={styles.selectedPatientButton}
@@ -268,7 +270,7 @@ export default function TelaMedico() {
                         onPress={fecharListaPacientes}
                     >
                         <View style={styles.modalContent}>
-                            <Text style={styles.modalTitle}>Selecionar paciente</Text>
+                            <Text style={styles.modalTitle}>{t("telaMedico.modal.selecionarPaciente")}</Text>
 
                             {pacientes.map((p) => {
                                 const selecionado = p.id === idosoSelecionadoId;
@@ -301,7 +303,7 @@ export default function TelaMedico() {
 
                 {/* CARD RESUMO */}
                 <View style={styles.card}>
-                    <Text style={styles.cardTitle}>📊 Adesão do tratamento</Text>
+                    <Text style={styles.cardTitle}>📊 {t("telaMedico.adesao.titulo")}</Text>
 
                     <View style={styles.centerBox}>
                         <Text
@@ -332,26 +334,26 @@ export default function TelaMedico() {
                                 },
                             ]}>
                             {adesao.percentual >= 80
-                                ? '✅ Bom acompanhamento'
+                                ? t("telaMedico.adesao.bom")
                                 : adesao.percentual >= 50
-                                    ? '⚠️ Atenção ao acompanhamento'
-                                    : '🚨 Baixa adesão'}
+                                    ? t("telaMedico.adesao.atencao")
+                                    : t("telaMedico.adesao.baixa")}
                         </Text>
                     </View>
 
                     <View style={styles.rowBetween}>
                         <Text style={styles.goodText}>
-                            🟢 {adesao.diasCorretos} dias corretos
+                            🟢 {adesao.diasCorretos} {t("telaMedico.adesao.diasCorretos")}
                         </Text>
                         <Text style={styles.badText}>
-                            🔴 {adesao.diasFalha} dias com falha
+                            🔴 {adesao.diasFalha} {t("telaMedico.adesao.diasComFalha")}
                         </Text>
                     </View>
                 </View>
 
                 {/* CARD EVOLUÇÃO */}
                 <View style={styles.card}>
-                    <Text style={styles.cardTitle}>📈 Evolução (7 dias)</Text>
+                    <Text style={styles.cardTitle}>📈 {t("telaMedico.evolucao.titulo")}</Text>
 
                     <View style={styles.chartBox}>
                         {evolucao.length > 0 ? (
@@ -375,14 +377,14 @@ export default function TelaMedico() {
                                 </View>
                             ))
                         ) : (
-                            <Text style={styles.emptyText}>Sem dados de evolução.</Text>
+                            <Text style={styles.emptyText}>{t("telaMedico.evolucao.semDados")}</Text>
                         )}
                     </View>
                 </View>
 
                 {/* ALERTAS */}
                 <View style={styles.alertCard}>
-                    <Text style={styles.cardTitle}>🚨 Alertas recentes</Text>
+                    <Text style={styles.cardTitle}>🚨 {t("telaMedico.alertas.recentes")}</Text>
 
                     {alertas.length > 0 ? (
                         alertas.map((alerta, index) => (
@@ -391,13 +393,13 @@ export default function TelaMedico() {
                             </Text>
                         ))
                     ) : (
-                        <Text style={styles.emptyText}>Nenhum alerta recente.</Text>
+                        <Text style={styles.emptyText}>{t("telaMedico.alertas.nenhumAlerta")}</Text>
                     )}
                 </View>
 
                 {/* HISTÓRICO */}
                 <View style={styles.card}>
-                    <Text style={styles.cardTitle}>🕒 Histórico recente</Text>
+                    <Text style={styles.cardTitle}>🕒 {t("telaMedico.historico.titulo")}</Text>
 
                     {historico.length > 0 ? (
                         historico.map((item) => (
@@ -417,23 +419,23 @@ export default function TelaMedico() {
                             </View>
                         ))
                     ) : (
-                        <Text style={styles.emptyText}>Sem histórico recente.</Text>
+                        <Text style={styles.emptyText}>{t("telaMedico.historico.semHistorico")}</Text>
                     )}
                 </View>
 
                 {/* SOS */}
                 <View style={styles.card}>
-                    <Text style={styles.cardTitle}>🚑 Frequência de SOS</Text>
+                    <Text style={styles.cardTitle}>🚑 {t("telaMedico.sos.titulo")}</Text>
                     <Text style={styles.infoText}>
-                        Últimos 7 dias: {frequenciaSOS.ultimos7Dias} eventos
+                        {t("telaMedico.sos.ultimos7Dias")}: {frequenciaSOS.ultimos7Dias} eventos
                     </Text>
                     <Text style={styles.infoText}>
-                        Últimos 30 dias: {frequenciaSOS.ultimos30Dias} eventos
+                        {t("telaMedico.sos.ultimos30Dias")}: {frequenciaSOS.ultimos30Dias} eventos
                     </Text>
                 </View>
 
                 <TouchableOpacity style={styles.primaryButton} onPress={gerarPDF}>
-                    <Text style={styles.primaryButtonText}>📄 GERAR RELATÓRIO PDF</Text>
+                    <Text style={styles.primaryButtonText}>📄 {t("telaMedico.botoes.gerarRelatorio")}</Text>
                 </TouchableOpacity>
             </ScrollView>
 

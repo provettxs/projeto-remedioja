@@ -72,9 +72,7 @@
     ],
     "extra": {
       "router": {},
-      "eas": {
-        "projectId": "67fcd742-8732-48e8-b49c-d5d654e3eb53"
-      }
+     
     }
   }
 }

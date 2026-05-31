@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Stack, useRouter } from "expo-router";
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
     Alert,
     KeyboardAvoidingView,
@@ -18,6 +19,7 @@ import { useTema } from "../src/RemedioJa/contexts/TemaContext";
 
 export default function AlternarSenhaScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { cores } = useTema();
   const [senhaAtual, setSenhaAtual] = useState("");
   const [novaSenha, setNovaSenha] = useState("");
@@ -31,28 +33,28 @@ export default function AlternarSenhaScreen() {
 
   const salvar = async () => {
     if (!senhaAtual || !novaSenha || !confirma) {
-      Alert.alert("Atenção", "Preencha todos os campos.");
+      Alert.alert(t("common.atencao"), t("alterarSenha.alertas.preenchaCampos"));
       return;
     }
     if (novaSenha.length < 6) {
-      Alert.alert("Atenção", "A nova senha deve ter pelo menos 6 caracteres.");
+      Alert.alert(t("common.atencao"), t("alterarSenha.alertas.minimoCaractere"));
       return;
     }
     if (novaSenha !== confirma) {
-      Alert.alert("Atenção", "As senhas não coincidem.");
+      Alert.alert(t("common.atencao"), t("alterarSenha.alertas.senhasNaoCoincidem"));
       return;
     }
     setSalvando(true);
     try {
       const json = await AsyncStorage.getItem("@sessao_ativa");
       if (!json) {
-        Alert.alert("Erro", "Sessão não encontrada.");
+        Alert.alert(t("common.erro"), t("alterarSenha.alertas.sessaoNaoEncontrada"));
         return;
       }
       const usuario = JSON.parse(json);
 
       if (usuario.senha !== senhaAtual) {
-        Alert.alert("Erro", "Senha atual incorreta.");
+        Alert.alert(t("common.erro"), t("alterarSenha.alertas.senhaAtualIncorreta"));
         return;
       }
 
@@ -63,11 +65,11 @@ export default function AlternarSenhaScreen() {
         JSON.stringify(atualizado),
       );
 
-      Alert.alert("Sucesso", "Senha alterada com sucesso!", [
-        { text: "OK", onPress: () => router.back() },
+      Alert.alert(t("common.sucesso"), t("alterarSenha.alertas.sucesso"), [
+        { text: t("common.ok"), onPress: () => router.back() },
       ]);
     } catch (e) {
-      Alert.alert("Erro", "Não foi possível alterar a senha.");
+      Alert.alert(t("common.erro"), t("alterarSenha.alertas.erro"));
     } finally {
       setSalvando(false);
     }
@@ -75,19 +77,19 @@ export default function AlternarSenhaScreen() {
 
   const campos = [
     {
-      label: "Senha atual",
+      label: t("alterarSenha.campos.atual"),
       value: senhaAtual,
       onChange: setSenhaAtual,
       key: "atual" as const,
     },
     {
-      label: "Nova senha",
+      label: t("alterarSenha.campos.nova"),
       value: novaSenha,
       onChange: setNovaSenha,
       key: "nova" as const,
     },
     {
-      label: "Confirmar nova senha",
+      label: t("alterarSenha.campos.confirma"),
       value: confirma,
       onChange: setConfirma,
       key: "confirma" as const,
@@ -124,7 +126,7 @@ export default function AlternarSenhaScreen() {
             <Ionicons name="lock-closed" size={40} color={cores.primaria} />
           </View>
           <Text style={[styles.descricao, { color: cores.textoSub }]}>
-            A senha deve ter no mínimo 6 caracteres.
+            {t("alterarSenha.descricao")}
           </Text>
 
           {campos.map(({ label, value, onChange, key }) => (
@@ -175,7 +177,7 @@ export default function AlternarSenhaScreen() {
           >
             <Ionicons name="checkmark-circle" size={20} color="white" />
             <Text style={styles.btnSalvarTexto}>
-              {salvando ? "Salvando..." : "Alterar Senha"}
+              {salvando ? t("common.salvar") + "..." : t("alterarSenha.titulo")}
             </Text>
           </TouchableOpacity>
         </ScrollView>

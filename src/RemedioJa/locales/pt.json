@@ -32,6 +32,26 @@
       "execute": "Execute com:"
     }
   },
+  "common": {
+    "ok": "OK",
+    "cancelar": "Cancelar",
+    "confirmar": "Confirmar",
+    "voltar": "Voltar",
+    "erro": "Erro",
+    "sucesso": "Sucesso",
+    "atencao": "Atenção",
+    "salvar": "Salvar",
+    "salvando": "Salvando...",
+    "carregando": "Carregando...",
+    "entrar": "Entrar",
+    "digite": "Digite",
+    "codigo": "Código",
+    "desconhecido": "Não identificado",
+    "usuario": "Usuário"
+  },
+  "tabs": {
+    "inicio": "Início"
+  },
   "farmacias": {
     "titulo": "Farmácias",
     "buscarPlaceholder": "Buscar farmácia, endereço ou especialidade...",
@@ -97,6 +117,8 @@
       "remover": "Remover",
       "erroGps": "Não foi possível obter a localização.",
       "erroCarregar": "Não foi possível carregar as farmácias.",
+      "localizacaoIndisponivelTitulo": "Localização indisponível",
+      "localizacaoIndisponivelMsg": "Verifique as permissões do app.",
       "ok": "OK",
       "tentarNovamente": "Tentar novamente",
       "servicoIndisponivel": "Serviço indisponível",
@@ -140,6 +162,7 @@
       "meuPlano": "Meu Plano",
       "gratuito": "Plano Gratuito",
       "badgeGratis": "GRÁTIS",
+      "badgeVip": "VIP",
       "pagamento": "Formas de Pagamento",
       "pagamentoSub": "Cartão, PIX, boleto"
     },
@@ -157,6 +180,9 @@
     "preferencias": {
       "idioma": "Idioma",
       "idiomaDialogo": "Selecione o idioma:",
+      "idiomaPortugues": "Português (Brasil)",
+      "idiomaEnglish": "English",
+      "idiomaEspanhol": "Español",
       "modoEscuro": "Modo Escuro",
       "modoEscuroAtivo": "Ativado",
       "modoEscuroInativo": "Desativado",
@@ -195,6 +221,444 @@
       "privacidadeTitulo": "Política de Privacidade",
       "fonteTitulo": "Tamanho da Fonte",
       "cancelar": "Cancelar"
+    },
+    "faq": {
+      "itens": [
+        {
+          "q": "Como adicionar um remédio?",
+          "r": "Na tela principal, toque no botão '+' para cadastrar um novo medicamento com nome, dose, horário e estoque."
+        },
+        {
+          "q": "Como funcionam os lembretes?",
+          "r": "O app agenda notificações no horário configurado. Certifique-se de que as notificações estão ativadas nas configurações do celular."
+        },
+        {
+          "q": "O que é o alerta de estoque baixo?",
+          "r": "Quando a quantidade de um remédio fica abaixo do nível de alerta configurado, você recebe uma notificação para reabastecer."
+        },
+        {
+          "q": "Como alterar minha foto de perfil?",
+          "r": "Vá em Configurações → Editar Perfil e toque na foto atual ou no ícone de câmera."
+        },
+        {
+          "q": "Como vincular um cuidador?",
+          "r": "Acesse Configurações → Cuidador Vinculado e preencha os dados da pessoa responsável pelo seu acompanhamento."
+        },
+        {
+          "q": "Posso usar o app sem internet?",
+          "r": "Sim! Os dados são salvos localmente no seu dispositivo. A internet só é necessária para futuras funcionalidades de sincronização."
+        },
+        {
+          "q": "Como encontrar farmácias próximas?",
+          "r": "Acesse a aba de farmácias na barra inferior. Ative o GPS para ordenar pelo mais próximo."
+        }
+      ]
+    },
+    "privacidade": {
+      "texto": "Política de Privacidade — RemédioJá\n\nÚltima atualização: Janeiro de 2026\n\n1. DADOS COLETADOS\nO RemédioJá coleta apenas dados inseridos por você: nome, e-mail, telefone, medicamentos e horários. Esses dados são armazenados localmente no seu dispositivo.\n\n2. USO DOS DADOS\nSeus dados são usados exclusivamente para o funcionamento do aplicativo: lembretes de medicamentos, controle de estoque e notificações de emergência.\n\n3. COMPARTILHAMENTO\nNão compartilhamos seus dados pessoais com terceiros. O app não possui servidor externo — tudo fica no seu dispositivo.\n\n4. NOTIFICAÇÕES\nAs notificações locais são usadas para lembretes de dose e alertas de estoque. Você pode desativá-las a qualquer momento nas configurações do app ou do celular.\n\n5. SEGURANÇA\nSeus dados são protegidos pelo armazenamento seguro do dispositivo (AsyncStorage com criptografia nativa do sistema operacional).\n\n6. SEUS DIREITOS\nVocê pode excluir todos os seus dados a qualquer momento desinstalando o aplicativo ou limpando os dados do app nas configurações do celular.\n\n7. CONTATO\nPara dúvidas: suporte@remedioja.com.br\n\n© 2026 PUC Minas — Todos os direitos reservados."
     }
+  },
+  "telaIdoso": {
+    "titulo": "Meus Medicamentos",
+    "planoDeHoje": "Plano de hoje",
+    "modal": {
+      "comoAdicionar": "Como deseja adicionar?",
+      "digitar": "Digitar Manual",
+      "tirarFoto": "Tirar Foto"
+    },
+    "botoes": {
+      "adicionar": "Adicionar",
+      "historico": "Histórico",
+      "marcarTomado": "MARCAR COMO TOMADO",
+      "tomado": "TOMADO",
+      "editar": "Editar",
+      "excluir": "Excluir",
+      "adicionarRemedio": "ADICIONAR NOVO REMÉDIO",
+      "pedirAjuda": "PEDIR AJUDA (EMERGÊNCIA)",
+      "verPlanos": "Ver Planos",
+      "agora": "Agora não",
+      "cancelar": "Cancelar"
+    },
+    "dialogs": {
+      "excluirTitulo": "Excluir",
+      "excluirMsg": "Deseja remover este remédio?"
+    },
+    "limites": {
+      "limiteAtingidoTitulo": "Limite Atingido 🔒",
+      "gratuito": "O plano atual permite cadastrar até 2 medicamentos. Faça um upgrade de plano para liberar mais cadastros!",
+      "base": "O plano atual permite cadastrar até 3 medicamentos. Faça um upgrade de plano para liberar mais cadastros!",
+      "premium": "O plano atual permite cadastrar até 4 medicamentos. Faça um upgrade de plano para liberar cadastros ilimitados!"
+    },
+    "sos": {
+      "recursoBloquedoTitulo": "Recurso Bloqueado 🔒",
+      "recursoBloquedo": "O botão de Emergência (SOS) está disponível a partir do plano Premium.",
+      "emergenciaTitulo": "⚠️ Emergência",
+      "confirmacao": "Deseja enviar um alerta SOS para seus cuidadores/médicos?",
+      "enviarSOS": "Enviar SOS",
+      "sosEnviado": "SOS Enviado",
+      "notificados": "Seus cuidadores e médicos foram notificados!"
+    },
+    "alertas": {
+      "nemhum": "Nenhum medicamento registrado.",
+      "nenhumRemedio": "Nenhum remédio para hoje.",
+      "erro": "Erro",
+      "erroAoSalvar": "Não foi possível salvar o status.",
+      "usuarioNaoIdentificado": "Usuário não identificado",
+      "erroAoCarregar": "Erro ao carregar os dados de perfil.",
+      "erroAoExcluir": "Não foi possível excluir.",
+      "aviso": "Aviso",
+      "bancoNaoCriado": "O banco ainda não foi criado. Cadastre um remédio primeiro!",
+      "erroAoEnviarSOS": "Não foi possível enviar o SOS."
+    }
+  },
+  "telaMedico": {
+    "carregando": "Carregando dados...",
+    "pacienteSelecionado": "Paciente selecionado",
+    "visaoGeral": "Visão Geral do Paciente",
+    "modal": {
+      "selecionarPaciente": "Selecionar paciente"
+    },
+    "adesao": {
+      "titulo": "Adesão do tratamento",
+      "bom": "✅ Bom acompanhamento",
+      "atencao": "⚠️ Atenção ao acompanhamento",
+      "baixa": "🚨 Baixa adesão",
+      "diasCorretos": "dias corretos",
+      "diasComFalha": "dias com falha"
+    },
+    "evolucao": {
+      "titulo": "Evolução (7 dias)",
+      "semDados": "Sem dados de evolução."
+    },
+    "historico": {
+      "titulo": "Histórico recente",
+      "semHistorico": "Sem histórico recente."
+    },
+    "sos": {
+      "titulo": "Frequência de SOS",
+      "ultimos7Dias": "Últimos 7 dias",
+      "ultimos30Dias": "Últimos 30 dias"
+    },
+    "botoes": {
+      "gerarDadosTeste": "GERAR MEUS DADOS DE TESTE",
+      "gerarRelatorio": "GERAR RELATÓRIO PDF"
+    },
+    "alertas": {
+      "usuarioNaoIdentificado": "Usuário não identificado.",
+      "nenhumPacienteVinculado": "Você ainda não tem pacientes vinculados à sua conta.",
+      "erroAoCarregarPacientes": "Erro ao carregar pacientes.",
+      "erroAoCarregarDashboard": "Erro ao carregar dashboard",
+      "nenhumDado": "Nenhum dado encontrado.",
+      "sucesso": "Sucesso",
+      "dadosDeTeste": "Dados de teste criados para sua conta!",
+      "erroTecnico": "Erro Técnico",
+      "detalhe": "Detalhe:",
+      "recentes": "Alertas recentes",
+      "nenhumAlerta": "Nenhum alerta recente."
+    }
+  },
+  "alterarSenha": {
+    "titulo": "Alterar Senha",
+    "descricao": "A senha deve ter no mínimo 6 caracteres.",
+    "campos": {
+      "atual": "Senha atual",
+      "nova": "Nova senha",
+      "confirma": "Confirmar nova senha"
+    },
+    "alertas": {
+      "preenchaCampos": "Preencha todos os campos.",
+      "minimoCaractere": "A nova senha deve ter pelo menos 6 caracteres.",
+      "senhasNaoCoincidem": "As senhas não coincidem.",
+      "sessaoNaoEncontrada": "Sessão não encontrada.",
+      "senhaAtualIncorreta": "Senha atual incorreta.",
+      "sucesso": "Senha alterada com sucesso!",
+      "erro": "Não foi possível alterar a senha."
+    }
+  },
+  "login": {
+    "titulo": "Entrar",
+    "tituloApp": "RemédioJá",
+    "descricao": "Acesse sua conta para ver seus lembretes.",
+    "email": "E-mail",
+    "senha": "Senha",
+    "placeholderEmail": "seu@email.com",
+    "placeholderSenha": "••••••••",
+    "mostrarSenha": "Mostrar senha",
+    "ocultarSenha": "Ocultar senha",
+    "botaoEntrar": "ENTRAR NO APP",
+    "acessibilidade": {
+      "botaoEntrar": "Botão entrar no app"
+    },
+    "cadastroPergunta": "Não tem uma conta?",
+    "cadastroLink": "Cadastre-se",
+    "alertas": {
+      "preenchaCampos": "Por favor, preencha todos os campos.",
+      "erroCredenciais": "E-mail ou senha incorretos.",
+      "erroAutenticacao": "Falha na autenticação."
+    }
+  },
+  "editarPerfil": {
+    "titulo": "Editar Perfil",
+    "salvar": "Salvar",
+    "salvando": "Salvando...",
+    "salvarAlteracoes": "Salvar Alterações",
+    "fotoInstrucao": "Toque para alterar a foto",
+    "labels": {
+      "nome": "Nome completo",
+      "email": "E-mail",
+      "telefone": "Telefone"
+    },
+    "placeholders": {
+      "nome": "Seu nome",
+      "email": "seu@email.com",
+      "telefone": "(11) 99999-0000"
+    },
+    "alertas": {
+      "permissaoGaleria": "Precisamos de acesso à galeria.",
+      "nomeObrigatorio": "O nome não pode estar vazio.",
+      "emailObrigatorio": "O e-mail não pode estar vazio.",
+      "sucesso": "Perfil atualizado!",
+      "erroSalvar": "Não foi possível salvar."
+    }
+  },
+  "verificarEmail": {
+    "titulo": "Verificar E-mail",
+    "subtitulo": "Enviamos um código de 6 dígitos para {{email}}",
+    "dica": "Verifique sua caixa de entrada, spam e lixeira.",
+    "botaoVerificar": "VERIFICAR CÓDIGO",
+    "naoRecebeu": "Não recebeu?",
+    "reenviarCodigo": "Reenviar código",
+    "placeholders": {
+      "codigo": "Digite o código"
+    },
+    "alertas": {
+      "codigoObrigatorio": "Digite o código de verificação.",
+      "sucesso": "E-mail verificado! Faça login para continuar.",
+      "codigoInvalido": "Código inválido ou expirado.",
+      "erroVerificar": "Erro ao verificar código.",
+      "reenviado": "Um novo código foi enviado para seu e-mail.",
+      "erroReenviar": "Falha ao reenviar código."
+    }
+  },
+  "novoRemedio": {
+    "confirmarTitulo": "Confirmar Remédio",
+    "novoTitulo": "Novo Lembrete",
+    "imagemLabel": "Receita Original (Lida por OCR)",
+    "cardTitulo": "Verifique e confirme os dados",
+    "nome": "Nome do Remédio",
+    "dosagem": "Dosagem (opcional)",
+    "duracao": "Duração (em dias)",
+    "primeiraDose": "A que horas deseja tomar a primeira dose?",
+    "toqueAlterar": "Toque para alterar",
+    "frequencia": "Repetir a cada quantos horas?",
+    "observacoes": "Observações (opcional)",
+    "placeholder": {
+      "nome": "Ex: Dipirona",
+      "dosagem": "Ex: 20mg, 1 comprimido",
+      "duracao": "Ex: 7",
+      "observacoes": "Ex: Tomar em jejum",
+      "codigo": "Digite o código aqui"
+    },
+    "salvarBotao": "SALVAR NO BANCO",
+    "alertas": {
+      "nomeObrigatorio": "O nome do remédio é obrigatório.",
+      "horaInvalida": "Formato de hora inválido. Use 00:00",
+      "sessaoExpirada": "Sessão expirada. Faça login novamente.",
+      "sucesso": "Medicamento adicionado ao plano.",
+      "erroSalvar": "Erro ao salvar no banco. Tente novamente."
+    }
+  },
+  "vincular": {
+    "titulo": "Vincular Perfil",
+    "selecionarTipo": "O que deseja vincular?",
+    "instrucao": "Escaneie o QR code gerado ou insira o código manual enviado pelo seu cuidador ou médico.",
+    "btnCuidador": "Vincular Cuidador",
+    "btnCuidadorSub": "Familiar, amigo ou profissional que cuida de você",
+    "btnMedico": "Vincular Médico",
+    "btnMedicoSub": "Médico ou especialista responsável pelas receitas",
+    "adicionarPaciente": "Adicionar Paciente",
+    "opcoesVinculo": "Opções de Vínculo",
+    "usarCamera": "Usar Câmera (QR Code)",
+    "cameraSub": "Abre a câmera para ler a tela do aparelho do {{alvo}}",
+    "digitarCodigo": "Digitar Código Manual",
+    "digitarCodigoSub": "Para chaves de texto recebidas por mensagem",
+    "precisamosCamera": "Precisamos do acesso à câmera para ler o código.",
+    "ativarCamera": "Ativar Câmera",
+    "voltarOpcoes": "Voltar às opções",
+    "inserirChave": "Inserir Chave",
+    "digiteChave": "Digite a chave identificadora do {{alvo}}",
+    "inserirCodigoExplicacao": "Insira o código enviado (Exemplo: RJ-ABC123) para vincular à sua conta.",
+    "placeholderCodigo": "Digite o código aqui",
+    "confirmarVinculo": "Confirmar Vínculo de {{alvo}}",
+    "validandoChave": "Validando Chave...",
+    "alertas": {
+      "selecaoTipo": "Selecione o tipo de perfil que deseja vincular.",
+      "codigoObrigatorio": "Digite o código para continuar.",
+      "codigoInvalido": "Este código não é reconhecido pelo RemédioJá.",
+      "tipoIncorreto": "Este código pertence a um {{tipo}}. Altere a seleção se necessário.",
+      "erroExecucao": "Ocorreu um problema ao registrar o vínculo no banco de dados local."
+    },
+    "successos": {
+      "vinculado": "{{alvo}} vinculado com sucesso{{nome}}."
+    },
+    "rotulo": {
+      "paciente": "Paciente",
+      "cuidador": "Cuidador",
+      "medico": "Médico"
+    },
+    "naoIdentificado": "Perfil não identificado para vínculo.",
+    "logadoComo": "Logado como: {{perfil}}",
+    "voltar": "Voltar"
+  },
+  "scan": {
+    "titulo": "Escanear Receita",
+    "permissaoCamera": "Precisamos de permissão para usar a câmera.",
+    "falhaLeitura": "Falha na leitura. Verifique sua conexão."
+  },
+  "dadosPaciente": {
+    "carregando": "Carregando dados...",
+    "adesaoTitulo": "Adesão ao tratamento",
+    "diasCorretos": "{{count}} dias corretos",
+    "diasFalha": "{{count}} dias com falha",
+    "alertas": {
+      "dadosInsuficientes": "Dados insuficientes.",
+      "erroCarregar": "Erro ao carregar dados do paciente."
+    }
+  },
+  "cuidador": {
+    "titulo": "Cuidador Vinculado",
+    "salvar": "Salvar",
+    "salvando": "Salvando...",
+    "salvarCuidador": "Salvar Cuidador",
+    "acoes": {
+      "ligar": "Ligar",
+      "email": "E-mail"
+    },
+    "secoes": {
+      "dados": "Dados do Cuidador",
+      "observacoes": "Observações"
+    },
+    "labels": {
+      "nome": "Nome completo",
+      "parentesco": "Parentesco / Relação",
+      "telefone": "Telefone",
+      "email": "E-mail",
+      "endereco": "Endereço"
+    },
+    "placeholders": {
+      "nome": "Nome do cuidador",
+      "parentesco": "Selecionar...",
+      "telefone": "(11) 99999-0000",
+      "email": "email@exemplo.com",
+      "endereco": "Rua, número, bairro...",
+      "observacoes": "Informações adicionais sobre o cuidador..."
+    },
+    "parentesco": {
+      "filho": "Filho(a)",
+      "conjuge": "Cônjuge",
+      "paiMae": "Pai/Mãe",
+      "irmao": "Irmão/Irmã",
+      "amigo": "Amigo(a)",
+      "profissional": "Profissional",
+      "outro": "Outro"
+    },
+    "alertas": {
+      "salvo": "Cuidador atualizado!",
+      "erroSalvar": "Não foi possível salvar.",
+      "semTelefone": "Nenhum telefone cadastrado.",
+      "semEmail": "Nenhum e-mail cadastrado.",
+      "sessaoInvalida": "Sessão inválida. Faça login novamente.",
+      "sessaoNaoEncontrada": "Nenhuma sessão ativa encontrada.",
+      "erroCarregarDadosLocais": "Erro ao carregar dados locais.",
+      "erroCarregarPacientesTempoReal": "Erro ao carregar pacientes em tempo real.",
+      "nenhumPacienteVinculado": "Você ainda não tem pacientes vinculados à sua conta."
+    },
+    "pacientes": {
+      "semNome": "Paciente sem nome"
+    }
+  },
+  "medico": {
+    "titulo": "Médico / Hospital",
+    "botaoSalvar": "Salvar",
+    "salvando": "Salvando...",
+    "alertas": {
+      "salvo": "Dados médicos atualizados!",
+      "erroSalvar": "Não foi possível salvar.",
+      "telefoneNaoCadastrado": "Nenhum telefone cadastrado."
+    },
+    "secoes": {
+      "responsavel": "Médico Responsável",
+      "hospital": "Hospital / Clínica",
+      "plano": "Plano de Saúde",
+      "observacoes": "Observações"
+    },
+    "campos": {
+      "nomeMedico": "Nome do médico",
+      "especialidade": "Especialidade",
+      "telefoneMedico": "Telefone do médico",
+      "nomeHospital": "Nome do hospital",
+      "enderecoHospital": "Endereço",
+      "telefoneHospital": "Telefone do hospital",
+      "planoSaude": "Plano de saúde",
+      "numeroCarteirinha": "Nº da carteirinha",
+      "observacoes": "Alergias, observações médicas..."
+    }
+  },
+  "cadastro": {
+    "titulo": "Criar Conta",
+    "tituloApp": "RemédioJá",
+    "descricao": "Cadastre-se gratuitamente",
+    "tipoUsuario": "Tipo de usuário",
+    "tipoPlaceholder": "Escolha seu tipo de usuário",
+    "labels": {
+      "nome": "Nome Completo",
+      "email": "E-mail",
+      "telefone": "Telefone (Com DDD)",
+      "senha": "Senha",
+      "confirmarSenha": "Confirmar Senha"
+    },
+    "placeholders": {
+      "nome": "Ex: João da Silva",
+      "email": "exemplo@email.com",
+      "telefone": "(11) 99999-9999",
+      "senha": "Digite sua senha",
+      "confirmarSenha": "Confirme sua senha"
+    },
+    "acessibilidade": {
+      "tipoUsuario": "Escolha seu tipo de usuário",
+      "nome": "Nome completo",
+      "email": "Endereço de e-mail",
+      "telefone": "Número de telefone com DDD",
+      "senha": "Senha",
+      "confirmarSenha": "Confirmar senha",
+      "mostrarSenha": "Mostrar senha",
+      "ocultarSenha": "Ocultar senha",
+      "finalizarCadastro": "Finalizar cadastro"
+    },
+    "passwordHint": "Mínimo 8 caracteres, 1 maiúscula, 1 minúscula, 1 número e 1 especial.",
+    "botaoFinalizar": "Finalizar Cadastro",
+    "footerPergunta": "Já possui uma conta?",
+    "footerLink": "Faça Login.",
+    "modalTitulo": "Selecione o tipo de usuário",
+    "tipo": {
+      "idoso": "Idoso",
+      "cuidador": "Cuidador",
+      "medico": "Médico"
+    }
+  },
+  "meuQrCode": {
+    "titulo": "Meu QR Code",
+    "copiado": {
+      "titulo": "Copiado!",
+      "descricao": "Código copiado para a área de transferência."
+    },
+    "compartilharMsg": "Meu código RemédioJá:",
+    "compartilharInstrucao": "Use este código no app para me vincular como cuidador.",
+    "naoDisponivel": "Código não disponível.\nApenas usuários do tipo Idoso possuem QR Code.",
+    "instrucao": "Mostre este QR Code ao seu cuidador para que ele escaneie e seja vinculado à sua conta.",
+    "codigoLabel": "CÓDIGO DE VINCULAÇÃO",
+    "codigoSub": "Compartilhe este código se o cuidador não puder escanear o QR",
+    "copiar": "Copiar",
+    "compartilhar": "Compartilhar"
   }
 }

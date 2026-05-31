@@ -5,17 +5,17 @@ import { Stack, useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Alert,
-  Image,
-  Linking,
-  Modal,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Switch,
-  Text,
-  TouchableOpacity,
-  View,
+    Alert,
+    Image,
+    Linking,
+    Modal,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    Switch,
+    Text,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BarraNavegacao from "../src/RemedioJa/components/BarraNavegacao";
@@ -140,68 +140,21 @@ const TOGGLES_KEY = "@config_toggles";
 type ModalTipo = "faq" | "privacidade" | "fonte" | null;
 
 const FAQ_ITENS = [
-  {
-    q: "Como adicionar um remédio?",
-    r: "Na tela principal, toque no botão '+' para cadastrar um novo medicamento com nome, dose, horário e estoque.",
-  },
-  {
-    q: "Como funcionam os lembretes?",
-    r: "O app agenda notificações no horário configurado. Certifique-se de que as notificações estão ativadas nas configurações do celular.",
-  },
-  {
-    q: "O que é o alerta de estoque baixo?",
-    r: "Quando a quantidade de um remédio fica abaixo do nível de alerta configurado, você recebe uma notificação para reabastecer.",
-  },
-  {
-    q: "Como alterar minha foto de perfil?",
-    r: "Vá em Configurações → Editar Perfil e toque na foto atual ou no ícone de câmera.",
-  },
-  {
-    q: "Como vincular um cuidador?",
-    r: "Acesse Configurações → Cuidador Vinculado e preencha os dados da pessoa responsável pelo seu acompanhamento.",
-  },
-  {
-    q: "Posso usar o app sem internet?",
-    r: "Sim! Os dados são salvos localmente no seu dispositivo. A internet só é necessária para futuras funcionalidades de sincronização.",
-  },
-  {
-    q: "Como encontrar farmácias próximas?",
-    r: "Acesse a aba de farmácias na barra inferior. Ative o GPS para ordenar pelo mais próximo.",
-  },
+  { q: "configuracoes.faq.pergunta1", r: "configuracoes.faq.resposta1" },
+  { q: "configuracoes.faq.pergunta2", r: "configuracoes.faq.resposta2" },
+  { q: "configuracoes.faq.pergunta3", r: "configuracoes.faq.resposta3" },
+  { q: "configuracoes.faq.pergunta4", r: "configuracoes.faq.resposta4" },
+  { q: "configuracoes.faq.pergunta5", r: "configuracoes.faq.resposta5" },
+  { q: "configuracoes.faq.pergunta6", r: "configuracoes.faq.resposta6" },
+  { q: "configuracoes.faq.pergunta7", r: "configuracoes.faq.resposta7" },
 ];
-
-const POLITICA_PRIVACIDADE = `Política de Privacidade — RemédioJá
-
-Última atualização: Janeiro de 2026
-
-1. DADOS COLETADOS
-O RemédioJá coleta apenas dados inseridos por você: nome, e-mail, telefone, medicamentos e horários. Esses dados são armazenados localmente no seu dispositivo.
-
-2. USO DOS DADOS
-Seus dados são usados exclusivamente para o funcionamento do aplicativo: lembretes de medicamentos, controle de estoque e notificações de emergência.
-
-3. COMPARTILHAMENTO
-Não compartilhamos seus dados pessoais com terceiros. O app não possui servidor externo — tudo fica no seu dispositivo.
-
-4. NOTIFICAÇÕES
-As notificações locais são usadas para lembretes de dose e alertas de estoque. Você pode desativá-las a qualquer momento nas configurações do app ou do celular.
-
-5. SEGURANÇA
-Seus dados são protegidos pelo armazenamento seguro do dispositivo (AsyncStorage com criptografia nativa do sistema operacional).
-
-6. SEUS DIREITOS
-Você pode excluir todos os seus dados a qualquer momento desinstalando o aplicativo ou limpando os dados do app nas configurações do celular.
-
-7. CONTATO
-Para dúvidas: suporte@remedioja.com.br
-
-© 2026 PUC Minas — Todos os direitos reservados.`;
 
 const IDIOMA_KEY = "@config_idioma";
 
 export default function ConfiguracoesScreen() {
   const router = useRouter();
   const { i18n, t } = useTranslation();
+  const POLITICA_PRIVACIDADE = t("configuracoes.privacidade.texto");
   const usuarioId = useUsuarioId();
   const {
     cores,
@@ -238,7 +191,7 @@ export default function ConfiguracoesScreen() {
       exemplo: 22,
     },
   ];
-  const [perfilNome, setPerfilNome] = useState("Carregando...");
+  const [perfilNome, setPerfilNome] = useState(t("common.carregando"));
   const [perfilEmail, setPerfilEmail] = useState("");
   const [perfilFoto, setPerfilFoto] = useState<string | null>(null);
   const [planoAtual, setPlanoAtual] = useState("Gratuito");
@@ -288,7 +241,7 @@ export default function ConfiguracoesScreen() {
       const json = await AsyncStorage.getItem("@sessao_ativa");
       if (json) {
         const u = JSON.parse(json);
-        setPerfilNome(u.nome ?? "Usuário");
+        setPerfilNome(u.nome ?? t("common.usuario"));
         setPerfilEmail(u.email ?? "");
         setPerfilFoto(u.foto_perfil ?? null);
 
@@ -302,7 +255,7 @@ export default function ConfiguracoesScreen() {
     } catch (e) {
       console.warn("Erro ao carregar perfil:", e);
     }
-  }, []);
+  }, [t]);
 
   const carregarNotifNaoLidas = useCallback(async () => {
     if (!usuarioId || usuarioId < 0 || Platform.OS === "web") return;
@@ -440,7 +393,9 @@ export default function ConfiguracoesScreen() {
         planoAtual === "Gratuito"
           ? t("configuracoes.plano.gratuito")
           : `Plano ${planoAtual}`,
-      badge: planoAtual === "Gratuito" ? "GRÁTIS" : "VIP",
+      badge: planoAtual === "Gratuito"
+        ? t("configuracoes.plano.badgeGratis")
+        : t("configuracoes.plano.badgeVip"),
       corBadge: coresPlano.texto,
       tipo: "nav",
       onPress: () => router.push("/TelaPlanos"),
@@ -515,10 +470,10 @@ export default function ConfiguracoesScreen() {
       label: t("configuracoes.preferencias.idioma"),
       sublabel:
         idiomaAtual === "en"
-          ? "English"
+          ? t("configuracoes.preferencias.idiomaEnglish")
           : idiomaAtual === "es"
-            ? "Español"
-            : "Português (Brasil)",
+            ? t("configuracoes.preferencias.idiomaEspanhol")
+            : t("configuracoes.preferencias.idiomaPortugues"),
       tipo: "nav",
       onPress: () =>
         Alert.alert(
@@ -526,7 +481,7 @@ export default function ConfiguracoesScreen() {
           t("configuracoes.preferencias.idiomaDialogo"),
           [
             {
-              text: "Português (Brasil)",
+              text: t("configuracoes.preferencias.idiomaPortugues"),
               onPress: () => {
                 i18n.changeLanguage("pt");
                 setIdiomaAtual("pt");
@@ -534,7 +489,7 @@ export default function ConfiguracoesScreen() {
               },
             },
             {
-              text: "English",
+              text: t("configuracoes.preferencias.idiomaEnglish"),
               onPress: () => {
                 i18n.changeLanguage("en");
                 setIdiomaAtual("en");
@@ -542,7 +497,7 @@ export default function ConfiguracoesScreen() {
               },
             },
             {
-              text: "Español",
+              text: t("configuracoes.preferencias.idiomaEspanhol"),
               onPress: () => {
                 i18n.changeLanguage("es");
                 setIdiomaAtual("es");
@@ -755,8 +710,8 @@ export default function ConfiguracoesScreen() {
                   id: "meuQrCode",
                   icone: "qr-code-outline",
                   corIcone: "#0081c9",
-                  label: "Ver Meu Código de Vínculo",
-                  sublabel: "Mostre este código para seu cuidador ou médico",
+                  label: t("configuracoes.vinculos.meuQrCode"),
+                  sublabel: t("configuracoes.vinculos.meuQrCodeSub"),
                   tipo: "nav" as const,
                   onPress: () => router.push("./meu-qrcode"),
                 },
@@ -766,8 +721,8 @@ export default function ConfiguracoesScreen() {
                   id: "vincular",
                   icone: "qr-code",
                   corIcone: "#004080",
-                  label: "Vincular Novo Idoso/Paciente",
-                  sublabel: "Escanie ou digite o código do idoso",
+                  label: t("configuracoes.vinculos.vincular"),
+                  sublabel: t("configuracoes.vinculos.vincularSub"),
                   tipo: "nav" as const,
                   onPress: () => router.push("./vincular"),
                 },
@@ -872,7 +827,7 @@ export default function ConfiguracoesScreen() {
                       { color: cores.texto, fontSize: fs(14) },
                     ]}
                   >
-                    {item.q}
+                    {t(item.q)}
                   </Text>
                 </View>
                 <Text
@@ -881,7 +836,7 @@ export default function ConfiguracoesScreen() {
                     { color: cores.textoSub, fontSize: fs(13) },
                   ]}
                 >
-                  {item.r}
+                  {t(item.r)}
                 </Text>
               </View>
             ))}
@@ -951,7 +906,7 @@ export default function ConfiguracoesScreen() {
                 { color: cores.texto, fontSize: fs(14) },
               ]}
             >
-              {POLITICA_PRIVACIDADE}
+              {t(POLITICA_PRIVACIDADE)}
             </Text>
           </ScrollView>
         </SafeAreaView>

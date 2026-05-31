@@ -1,39 +1,39 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
-  Alert,
-  Linking,
-  Modal,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    ActivityIndicator,
+    Alert,
+    Linking,
+    Modal,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useTranslation } from "react-i18next";
 import BarraNavegacao from "../src/RemedioJa/components/BarraNavegacao";
 import { useTema } from "../src/RemedioJa/contexts/TemaContext";
 import {
-  Farmacia,
-  alternarFavorita,
-  atualizarFarmacia,
-  buscarFarmacias,
-  criarFarmacia,
-  deletarFarmacia,
+    Farmacia,
+    alternarFavorita,
+    atualizarFarmacia,
+    buscarFarmacias,
+    criarFarmacia,
+    deletarFarmacia,
 } from "../src/RemedioJa/database/farmacia_db";
 import {
-  Coordenadas,
-  FarmaciaProxima,
-  buscarFarmaciasProximas,
-  calcularDistanciaKm,
-  formatarDistancia,
-  geocodificarEndereco,
-  obterLocalizacao,
+    Coordenadas,
+    FarmaciaProxima,
+    buscarFarmaciasProximas,
+    calcularDistanciaKm,
+    formatarDistancia,
+    geocodificarEndereco,
+    obterLocalizacao,
 } from "../src/RemedioJa/services/geolocation";
 
 type Filtro = "TODAS" | "PARCEIRAS" | "FAVORITAS" | "PROXIMAS";
@@ -161,7 +161,7 @@ export default function FarmaciasScreen() {
         setFarmacias(comDistancia);
       } catch (e) {
         console.error("Erro ao carregar farmacias:", e);
-        Alert.alert("Erro", "Nao foi possivel carregar as farmacias.");
+        Alert.alert(t("common.erro"), t("farmacias.alertas.erroCarregar"));
       } finally {
         setCarregando(false);
       }
@@ -189,19 +189,19 @@ export default function FarmaciasScreen() {
           setFarmaciasProximas(proximas);
         } catch {
           Alert.alert(
-            "Servi├ºo indispon├¡vel",
-            "N├úo foi poss├¡vel buscar farm├ícias pr├│ximas no momento. O servi├ºo de mapas pode estar sobrecarregado. Tente novamente em alguns instantes.",
+            t("farmacias.alertas.servicoIndisponivel"),
+            t("farmacias.alertas.proximasIndisponivelMsg"),
             [
-              { text: "OK" },
+              { text: t("common.ok") },
               {
-                text: "Tentar novamente",
+                text: t("farmacias.alertas.tentarNovamente"),
                 onPress: async () => {
                   try {
                     setBuscandoProximas(true);
                     const proximas = await buscarFarmaciasProximas(loc.latitude, loc.longitude);
                     setFarmaciasProximas(proximas);
                   } catch {
-                    Alert.alert("Erro", "Servi├ºo ainda indispon├¡vel. Tente mais tarde.");
+                    Alert.alert(t("common.erro"), t("farmacias.alertas.erroRetry"));
                   } finally {
                     setBuscandoProximas(false);
                   }
@@ -214,8 +214,8 @@ export default function FarmaciasScreen() {
         }
       } else
         Alert.alert(
-          "Localizacao indisponivel",
-          "Verifique as permissoes do app.",
+          t("farmacias.alertas.localizacaoIndisponivelTitulo"),
+          t("farmacias.alertas.localizacaoIndisponivelMsg"),
         );
     } finally {
       setBuscandoGps(false);
@@ -255,7 +255,7 @@ export default function FarmaciasScreen() {
   const handleLigar = (telefone: string) => {
     const nums = telefone.replace(/\D/g, "");
     if (!nums) {
-      Alert.alert("Telefone", "Esta farmacia nao tem telefone cadastrado.");
+      Alert.alert(t("farmacias.alertas.atencao"), t("farmacias.alertas.semTelefone"));
       return;
     }
     Linking.openURL("tel:" + nums);
@@ -276,18 +276,18 @@ export default function FarmaciasScreen() {
   const handleDeletar = (f: Farmacia) => {
     if (f.parceira) {
       Alert.alert(
-        "Nao permitido",
-        "Farmacias parceiras nao podem ser removidas.",
+        t("farmacias.alertas.naoPerm"),
+        t("farmacias.alertas.parceiraRemover"),
       );
       return;
     }
     Alert.alert(
-      "Remover Farmacia",
-      'Deseja remover "' + f.nome + '" da lista?',
+      t("farmacias.alertas.removerTitulo"),
+      t("farmacias.alertas.removerMsg", { nome: f.nome }),
       [
-        { text: "Cancelar", style: "cancel" },
+        { text: t("farmacias.alertas.cancelar"), style: "cancel" },
         {
-          text: "Remover",
+          text: t("farmacias.alertas.remover"),
           style: "destructive",
           onPress: async () => {
             await deletarFarmacia(f.id);
@@ -1023,6 +1023,8 @@ export default function FarmaciasScreen() {
               >
                 <Ionicons name="checkmark-circle" size={20} color="white" />
                 <Text style={[styles.btnSalvarTexto, { fontSize: fs(15) }]}>
+                  {editando ? t("farmacias.modal.salvar") : t("farmacias.adicionar")}
+                </Text>
                   {editando ? "Salvar Alteracoes" : "Adicionar Farmacia"}
                 </Text>
               </TouchableOpacity>

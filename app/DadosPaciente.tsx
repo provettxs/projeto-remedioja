@@ -1,21 +1,23 @@
 ﻿import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
-  SafeAreaView,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    ActivityIndicator,
+    SafeAreaView,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import {
-  buscarDashboardMedico,
-  DashboardMedico,
+    buscarDashboardMedico,
+    DashboardMedico,
 } from "../src/RemedioJa/services/medicoDashboardService";
 
 export default function DadosPaciente() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { pacienteId, paciente, cuidadorId } = useLocalSearchParams();
 
@@ -27,15 +29,15 @@ export default function DadosPaciente() {
     const pId = Number(pacienteId);
     const cId = Number(cuidadorId);
     if (!pId || !cId) {
-      setErro("Dados insuficientes.");
+      setErro(t("dadosPaciente.alertas.dadosInsuficientes"));
       setCarregando(false);
       return;
     }
     buscarDashboardMedico(cId, pId)
       .then(setDados)
-      .catch(() => setErro("Erro ao carregar dados do paciente."))
+      .catch(() => setErro(t("dadosPaciente.alertas.erroCarregar")))
       .finally(() => setCarregando(false));
-  }, [pacienteId, cuidadorId]);
+  }, [pacienteId, cuidadorId, t]);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -51,7 +53,7 @@ export default function DadosPaciente() {
       {carregando ? (
         <View style={styles.centro}>
           <ActivityIndicator size="large" color="#0A4C97" />
-          <Text style={styles.textoInfo}>Carregando dados...</Text>
+          <Text style={styles.textoInfo}>{t("dadosPaciente.carregando")}</Text>
         </View>
       ) : erro ? (
         <View style={styles.centro}>
@@ -60,13 +62,17 @@ export default function DadosPaciente() {
       ) : dados ? (
         <ScrollView contentContainerStyle={styles.scroll}>
           <View style={styles.card}>
-            <Text style={styles.cardTitulo}>Adesao ao tratamento</Text>
+            <Text style={styles.cardTitulo}>{t("dadosPaciente.adesaoTitulo")}</Text>
             <Text style={[styles.percentual, { color: dados.adesao.percentual >= 80 ? "#22C55E" : dados.adesao.percentual >= 50 ? "#F59E0B" : "#EF4444" }]}>
               {dados.adesao.percentual}%
             </Text>
             <View style={styles.row}>
-              <Text style={styles.textoOk}>{dados.adesao.diasCorretos} dias corretos</Text>
-              <Text style={styles.textoErroMed}>{dados.adesao.diasFalha} dias com falha</Text>
+              <Text style={styles.textoOk}>
+                {t("dadosPaciente.diasCorretos", { count: dados.adesao.diasCorretos })}
+              </Text>
+              <Text style={styles.textoErroMed}>
+                {t("dadosPaciente.diasFalha", { count: dados.adesao.diasFalha })}
+              </Text>
             </View>
           </View>
           <View style={styles.card}>

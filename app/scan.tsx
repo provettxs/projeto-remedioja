@@ -4,14 +4,14 @@ import * as ImagePicker from "expo-image-picker";
 import { Stack, useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
-  ActivityIndicator,
-  Alert,
-  Dimensions,
-  Image,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    ActivityIndicator,
+    Alert,
+    Dimensions,
+    Image,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -175,6 +175,7 @@ const extrairNomeRemedioInteligente = (textoBruto: string): string => {
 
 export default function ScanRecipeScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const [image, setImage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -182,7 +183,7 @@ export default function ScanRecipeScreen() {
     (async () => {
       const { status } = await ImagePicker.requestCameraPermissionsAsync();
       if (status !== "granted") {
-        Alert.alert("Atenção", "Precisamos de permissão para usar a câmera.");
+        Alert.alert(t("common.atencao"), t("scan.alertas.permissaoCamera"));
       }
     })();
   }, []);
@@ -240,7 +241,7 @@ export default function ScanRecipeScreen() {
       }
     } catch (error: any) {
       console.error(error);
-      Alert.alert("Erro", "Falha na leitura. Verifique sua conexão.");
+      Alert.alert(t("common.erro"), t("scan.alertas.falhaLeitura"));
     } finally {
       setLoading(false);
     }
@@ -262,7 +263,7 @@ export default function ScanRecipeScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <Stack.Screen
-        options={{ title: "Escanear Receita", headerTintColor: "#004080" }}
+        options={{ title: t("scan.titulo"), headerTintColor: "#004080" }}
       />
 
       <View style={styles.content}>

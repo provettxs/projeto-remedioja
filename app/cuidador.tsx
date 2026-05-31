@@ -2,17 +2,18 @@ import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Stack, useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
-  Alert,
-  KeyboardAvoidingView,
-  Linking,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    Alert,
+    KeyboardAvoidingView,
+    Linking,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTema } from "../src/RemedioJa/contexts/TemaContext";
@@ -37,22 +38,23 @@ const VAZIO: DadosCuidador = {
   observacoes: "",
 };
 
-const OPCOES_PARENTESCO = [
-  "Filho(a)",
-  "Cônjuge",
-  "Pai/Mãe",
-  "Irmão/Irmã",
-  "Amigo(a)",
-  "Profissional",
-  "Outro",
-];
-
 export default function CuidadorScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { cores, escalaFonte } = useTema();
   const [dados, setDados] = useState<DadosCuidador>(VAZIO);
   const [salvando, setSalvando] = useState(false);
   const [mostrarOpcoes, setMostrarOpcoes] = useState(false);
+
+  const OPCOES_PARENTESCO = [
+    t("cuidador.parentesco.filho"),
+    t("cuidador.parentesco.conjuge"),
+    t("cuidador.parentesco.paiMae"),
+    t("cuidador.parentesco.irmao"),
+    t("cuidador.parentesco.amigo"),
+    t("cuidador.parentesco.profissional"),
+    t("cuidador.parentesco.outro"),
+  ];
 
   useEffect(() => {
     AsyncStorage.getItem(CUIDADOR_KEY).then((json) => {
@@ -67,11 +69,11 @@ export default function CuidadorScreen() {
     setSalvando(true);
     try {
       await AsyncStorage.setItem(CUIDADOR_KEY, JSON.stringify(dados));
-      Alert.alert("Salvo", "Cuidador atualizado!", [
-        { text: "OK", onPress: () => router.back() },
+      Alert.alert(t("common.sucesso"), t("cuidador.alertas.salvo"), [
+        { text: t("common.ok"), onPress: () => router.back() },
       ]);
     } catch {
-      Alert.alert("Erro", "Não foi possível salvar.");
+      Alert.alert(t("common.erro"), t("cuidador.alertas.erroSalvar"));
     } finally {
       setSalvando(false);
     }
@@ -80,7 +82,7 @@ export default function CuidadorScreen() {
   const ligar = () => {
     const numero = dados.telefone.replace(/\D/g, "");
     if (!numero) {
-      Alert.alert("Atenção", "Nenhum telefone cadastrado.");
+      Alert.alert(t("common.atencao"), t("cuidador.alertas.semTelefone"));
       return;
     }
     Linking.openURL(`tel:${numero}`);
@@ -88,7 +90,7 @@ export default function CuidadorScreen() {
 
   const enviarEmail = () => {
     if (!dados.email) {
-      Alert.alert("Atenção", "Nenhum e-mail cadastrado.");
+      Alert.alert(t("common.atencao"), t("cuidador.alertas.semEmail"));
       return;
     }
     Linking.openURL(`mailto:${dados.email}`);
@@ -118,7 +120,7 @@ export default function CuidadorScreen() {
         <Text
           style={[styles.titulo, { color: cores.primaria, fontSize: fs(18) }]}
         >
-          Cuidador Vinculado
+          {t("cuidador.titulo")}
         </Text>
         <TouchableOpacity onPress={salvar} disabled={salvando}>
           <Text
@@ -127,7 +129,7 @@ export default function CuidadorScreen() {
               { color: cores.secundaria, fontSize: fs(15) },
             ]}
           >
-            {salvando ? "Salvando..." : "Salvar"}
+            {salvando ? t("cuidador.salvando") : t("cuidador.salvar")}
           </Text>
         </TouchableOpacity>
       </View>
@@ -160,7 +162,7 @@ export default function CuidadorScreen() {
                       { color: "#00796B", fontSize: fs(13) },
                     ]}
                   >
-                    Ligar
+                    {t("cuidador.acoes.ligar")}
                   </Text>
                 </TouchableOpacity>
               ) : null}
@@ -179,7 +181,7 @@ export default function CuidadorScreen() {
                       { color: cores.primaria, fontSize: fs(13) },
                     ]}
                   >
-                    E-mail
+                    {t("cuidador.acoes.email")}
                   </Text>
                 </TouchableOpacity>
               ) : null}
@@ -193,7 +195,7 @@ export default function CuidadorScreen() {
               { color: cores.textoMuted, fontSize: fs(11) },
             ]}
           >
-            DADOS DO CUIDADOR
+            {t("cuidador.secoes.dados")}
           </Text>
           <View style={[styles.card, { backgroundColor: cores.fundoCard }]}>
             {/* Nome */}
@@ -204,7 +206,7 @@ export default function CuidadorScreen() {
                   { color: cores.textoSub, fontSize: fs(13) },
                 ]}
               >
-                Nome completo
+                {t("cuidador.labels.nome")}
               </Text>
               <View style={styles.inputRow}>
                 <Ionicons
@@ -220,7 +222,7 @@ export default function CuidadorScreen() {
                   ]}
                   value={dados.nome}
                   onChangeText={set("nome")}
-                  placeholder="Nome do cuidador"
+                  placeholder={t("cuidador.placeholders.nome")}
                   placeholderTextColor={cores.textoMuted}
                 />
               </View>
@@ -238,7 +240,7 @@ export default function CuidadorScreen() {
                   { color: cores.textoSub, fontSize: fs(13) },
                 ]}
               >
-                Parentesco / Relação
+                {t("cuidador.labels.parentesco")}
               </Text>
               <TouchableOpacity
                 style={styles.inputRow}
@@ -259,7 +261,7 @@ export default function CuidadorScreen() {
                       : { color: cores.textoMuted },
                   ]}
                 >
-                  {dados.parentesco || "Selecionar..."}
+                  {dados.parentesco || t("cuidador.placeholders.parentesco")}
                 </Text>
                 <Ionicons
                   name={mostrarOpcoes ? "chevron-up" : "chevron-down"}
@@ -326,7 +328,7 @@ export default function CuidadorScreen() {
                   { color: cores.textoSub, fontSize: fs(13) },
                 ]}
               >
-                Telefone
+                {t("cuidador.labels.telefone")}
               </Text>
               <View style={styles.inputRow}>
                 <Ionicons
@@ -342,7 +344,7 @@ export default function CuidadorScreen() {
                   ]}
                   value={dados.telefone}
                   onChangeText={set("telefone")}
-                  placeholder="(11) 99999-0000"
+                  placeholder={t("cuidador.placeholders.telefone")}
                   placeholderTextColor={cores.textoMuted}
                   keyboardType="phone-pad"
                 />
@@ -361,7 +363,7 @@ export default function CuidadorScreen() {
                   { color: cores.textoSub, fontSize: fs(13) },
                 ]}
               >
-                E-mail
+                {t("cuidador.labels.email")}
               </Text>
               <View style={styles.inputRow}>
                 <Ionicons
@@ -377,7 +379,7 @@ export default function CuidadorScreen() {
                   ]}
                   value={dados.email}
                   onChangeText={set("email")}
-                  placeholder="email@exemplo.com"
+                  placeholder={t("cuidador.placeholders.email")}
                   placeholderTextColor={cores.textoMuted}
                   keyboardType="email-address"
                   autoCapitalize="none"
@@ -397,7 +399,7 @@ export default function CuidadorScreen() {
                   { color: cores.textoSub, fontSize: fs(13) },
                 ]}
               >
-                Endereço
+                {t("cuidador.labels.endereco")}
               </Text>
               <View style={styles.inputRow}>
                 <Ionicons
@@ -413,7 +415,7 @@ export default function CuidadorScreen() {
                   ]}
                   value={dados.endereco}
                   onChangeText={set("endereco")}
-                  placeholder="Rua, número, bairro..."
+                  placeholder={t("cuidador.placeholders.endereco")}
                   placeholderTextColor={cores.textoMuted}
                 />
               </View>
@@ -427,7 +429,7 @@ export default function CuidadorScreen() {
               { color: cores.textoMuted, fontSize: fs(11), marginTop: 16 },
             ]}
           >
-            OBSERVAÇÕES
+            {t("cuidador.secoes.observacoes")}
           </Text>
           <View style={[styles.card, { backgroundColor: cores.fundoCard }]}>
             <View style={styles.campoRow}>
@@ -445,7 +447,7 @@ export default function CuidadorScreen() {
                   ]}
                   value={dados.observacoes}
                   onChangeText={set("observacoes")}
-                  placeholder="Informações adicionais sobre o cuidador..."
+                  placeholder={t("cuidador.placeholders.observacoes")}
                   placeholderTextColor={cores.textoMuted}
                   multiline
                   numberOfLines={3}
@@ -461,7 +463,7 @@ export default function CuidadorScreen() {
           >
             <Ionicons name="checkmark-circle" size={20} color="white" />
             <Text style={[styles.btnSalvarLabel, { fontSize: fs(16) }]}>
-              {salvando ? "Salvando..." : "Salvar Cuidador"}
+              {salvando ? t("cuidador.salvando") : t("cuidador.salvarCuidador")}
             </Text>
           </TouchableOpacity>
         </ScrollView>

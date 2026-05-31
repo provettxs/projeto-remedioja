@@ -3,23 +3,25 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as ImagePicker from "expo-image-picker";
 import { Stack, useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
-  Alert,
-  Image,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    Alert,
+    Image,
+    KeyboardAvoidingView,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTema } from "../src/RemedioJa/contexts/TemaContext";
 import { UserService } from "../src/RemedioJa/database/databaseService";
 
 export default function EditarPerfilScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { cores } = useTema();
 
@@ -47,7 +49,7 @@ export default function EditarPerfilScreen() {
   const escolherFoto = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== "granted") {
-      Alert.alert("Permissão negada", "Precisamos de acesso à galeria.");
+      Alert.alert(t("common.permissaoNegada"), t("editarPerfil.alertas.permissaoGaleria"));
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -61,11 +63,11 @@ export default function EditarPerfilScreen() {
 
   const salvar = async () => {
     if (!nome.trim()) {
-      Alert.alert("Atenção", "O nome não pode estar vazio.");
+      Alert.alert(t("common.atencao"), t("editarPerfil.alertas.nomeObrigatorio"));
       return;
     }
     if (!email.trim()) {
-      Alert.alert("Atenção", "O e-mail não pode estar vazio.");
+      Alert.alert(t("common.atencao"), t("editarPerfil.alertas.emailObrigatorio"));
       return;
     }
 
@@ -104,11 +106,11 @@ export default function EditarPerfilScreen() {
         );
       }
 
-      Alert.alert("Sucesso", "Perfil atualizado!", [
-        { text: "OK", onPress: () => router.back() },
+      Alert.alert(t("common.sucesso"), t("editarPerfil.alertas.sucesso"), [
+        { text: t("common.ok"), onPress: () => router.back() },
       ]);
     } catch (e) {
-      Alert.alert("Erro", "Não foi possível salvar.");
+      Alert.alert(t("common.erro"), t("editarPerfil.alertas.erroSalvar"));
     } finally {
       setSalvando(false);
     }
@@ -134,11 +136,11 @@ export default function EditarPerfilScreen() {
           <Ionicons name="arrow-back" size={24} color={cores.primaria} />
         </TouchableOpacity>
         <Text style={[styles.titulo, { color: cores.primaria }]}>
-          Editar Perfil
+          {t("editarPerfil.titulo")}
         </Text>
         <TouchableOpacity onPress={salvar} disabled={salvando}>
           <Text style={[styles.btnSalvarTexto, { color: cores.secundaria }]}>
-            {salvando ? "Salvando..." : "Salvar"}
+            {salvando ? t("common.salvando") : t("common.salvar")}
           </Text>
         </TouchableOpacity>
       </View>
@@ -179,32 +181,32 @@ export default function EditarPerfilScreen() {
               </View>
             </TouchableOpacity>
             <Text style={[styles.fotoLabel, { color: cores.textoSub }]}>
-              Toque para alterar a foto
+              {t("editarPerfil.fotoLegenda")}
             </Text>
           </View>
 
           {/* CAMPOS */}
           {[
             {
-              label: "Nome completo",
+              label: t("editarPerfil.campos.nome"),
               value: nome,
               onChange: setNome,
-              placeholder: "Seu nome",
+              placeholder: t("editarPerfil.placeholders.nome"),
               icon: "person-outline" as const,
             },
             {
-              label: "E-mail",
+              label: t("editarPerfil.campos.email"),
               value: email,
               onChange: setEmail,
-              placeholder: "seu@email.com",
+              placeholder: t("editarPerfil.placeholders.email"),
               icon: "mail-outline" as const,
               keyboard: "email-address" as const,
             },
             {
-              label: "Telefone",
+              label: t("editarPerfil.campos.telefone"),
               value: telefone,
               onChange: setTelefone,
-              placeholder: "(11) 99999-0000",
+              placeholder: t("editarPerfil.placeholders.telefone"),
               icon: "call-outline" as const,
               keyboard: "phone-pad" as const,
             },
@@ -248,7 +250,7 @@ export default function EditarPerfilScreen() {
           >
             <Ionicons name="checkmark-circle" size={20} color="white" />
             <Text style={styles.btnSalvarLabel}>
-              {salvando ? "Salvando..." : "Salvar Alterações"}
+              {salvando ? t("editarPerfil.salvando") : t("editarPerfil.salvarAlteracoes")}
             </Text>
           </TouchableOpacity>
         </ScrollView>

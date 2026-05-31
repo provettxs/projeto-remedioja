@@ -1,7 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
+    ActivityIndicator,
     Alert,
     KeyboardAvoidingView,
     Platform,
@@ -10,12 +12,12 @@ import {
     TextInput,
     TouchableOpacity,
     View,
-    ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { UserService, EmailService } from "../src/RemedioJa/database/databaseService";
+import { EmailService, UserService } from "../src/RemedioJa/database/databaseService";
 
 export default function VerificarEmailScreen() {
+    const { t } = useTranslation();
     const router = useRouter();
     const { email } = useLocalSearchParams<{ email: string }>();
     const [codigo, setCodigo] = useState("");
@@ -24,21 +26,21 @@ export default function VerificarEmailScreen() {
 
     const handleVerificar = async () => {
         if (!codigo.trim()) {
-            setErro("Digite o código de verificação.");
+            setErro(t("verificarEmail.alertas.codigoObrigatorio"));
             return;
         }
         try {
             setCarregando(true);
             const valido = await UserService.verificarCodigo(email, codigo.trim());
             if (valido) {
-                Alert.alert("Sucesso", "E-mail verificado! Faca login para continuar.", [
-                    { text: "OK", onPress: () => router.replace("/login") },
+                Alert.alert(t("common.sucesso"), t("verificarEmail.alertas.sucesso"), [
+                    { text: t("common.ok"), onPress: () => router.replace("/login") },
                 ]);
             } else {
-                setErro("Código inválido ou expirado.");
+                setErro(t("verificarEmail.alertas.codigoInvalido"));
             }
         } catch (e) {
-            setErro("Erro ao verificar código.");
+            setErro(t("verificarEmail.alertas.erroVerificar"));
         } finally {
             setCarregando(false);
         }
@@ -49,9 +51,9 @@ export default function VerificarEmailScreen() {
             setCarregando(true);
             const novoCodigo = await UserService.criarCodigoVerificacao(email);
             await EmailService.enviarCodigoVerificacao(email, novoCodigo);
-            Alert.alert("Enviado", "Um novo código foi enviado para seu e-mail.");
+            Alert.alert(t("common.sucesso"), t("verificarEmail.alertas.reenviado"));
         } catch (e) {
-            Alert.alert("Erro", "Falha ao reenviar código.");
+            Alert.alert(t("common.erro"), t("verificarEmail.alertas.erroReenviar"));
         } finally {
             setCarregando(false);
         }
@@ -59,17 +61,17 @@ export default function VerificarEmailScreen() {
 
     return (
         <SafeAreaView style={styles.container}>
-            <Stack.Screen options={{ title: "Verificar E-mail", headerShown: true }} />
+            <Stack.Screen options={{ title: t("verificarEmail.titulo"), headerShown: true }} />
             <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1 }}>
                 <View style={styles.content}>
                     <View style={styles.header}>
                         <Ionicons name="mail-unread-outline" size={64} color="#004080" />
-                        <Text style={styles.title}>Verificação de E-mail</Text>
+                        <Text style={styles.title}>{t("verificarEmail.titulo")}</Text>
                         <Text style={styles.subtitle}>
-                            Enviamos um código de 6 dígitos para{"\n"}{email}
+                            {t("verificarEmail.subtitulo", { email })}
                         </Text>
                         <Text style={styles.hint}>
-                            Verifique sua caixa de entrada, spam e lixeira.
+                            {t("verificarEmail.dica")}
                         </Text>
                     </View>
 
@@ -77,7 +79,7 @@ export default function VerificarEmailScreen() {
                         {erro ? <Text style={styles.errorText}>{erro}</Text> : null}
                         <TextInput
                             style={styles.input}
-                            placeholder="Digite o código"
+                            placeholder={t("verificarEmail.placeholders.codigo")}
                             placeholderTextColor="#999"
                             keyboardType="number-pad"
                             maxLength={6}
@@ -95,14 +97,14 @@ export default function VerificarEmailScreen() {
                             {carregando ? (
                                 <ActivityIndicator color="#FFF" />
                             ) : (
-                                <Text style={styles.buttonText}>VERIFICAR CÓDIGO</Text>
+                                <Text style={styles.buttonText}>{t("verificarEmail.botaoVerificar")}</Text>
                             )}
                         </TouchableOpacity>
                     </View>
 
                     <TouchableOpacity onPress={handleReenviar} disabled={carregando} style={styles.reenviar}>
                         <Text style={styles.reenviarText}>
-                            Não recebeu? <Text style={styles.reenviarLink}>Reenviar código</Text>
+                            {t("verificarEmail.naoRecebeu")} <Text style={styles.reenviarLink}>{t("verificarEmail.reenviarCodigo")}</Text>
                         </Text>
                     </TouchableOpacity>
                 </View>

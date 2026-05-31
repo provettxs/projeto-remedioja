@@ -2,28 +2,29 @@ import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getApp } from "@react-native-firebase/app";
 import {
-  addDoc,
-  collection,
-  getFirestore,
-  serverTimestamp,
+    addDoc,
+    collection,
+    getFirestore,
+    serverTimestamp,
 } from "@react-native-firebase/firestore";
 import {
-  BarcodeScanningResult,
-  CameraView,
-  useCameraPermissions,
+    BarcodeScanningResult,
+    CameraView,
+    useCameraPermissions,
 } from "expo-camera";
 import { Stack, useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    ActivityIndicator,
+    Alert,
+    KeyboardAvoidingView,
+    Platform,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTema } from "../src/RemedioJa/contexts/TemaContext";
@@ -40,6 +41,7 @@ const SCAN_JANELA = 250;
 const SCAN_CANTO = 24;
 
 export default function VincularScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { cores, escalaFonte } = useTema();
   const [permission, requestPermission] = useCameraPermissions();
@@ -97,7 +99,7 @@ export default function VincularScreen() {
     if (processando) return;
 
     if (perfilLogado === "idoso" && !tipoSelecionado) {
-      Alert.alert("Atenção", "Selecione o tipo de perfil que deseja vincular.");
+      Alert.alert(t("common.atencao"), t("vincular.alertas.selecioneTipo"));
       return;
     }
 
@@ -183,7 +185,7 @@ export default function VincularScreen() {
           }
         }
 
-        Alert.alert(resultado.ok ? "Vinculado!" : "Erro", resultado.mensagem, [
+        Alert.alert(resultado.ok ? t("common.sucesso") : t("common.erro"), resultado.mensagem, [
           {
             text: "OK",
             onPress: () => {
@@ -199,11 +201,11 @@ export default function VincularScreen() {
       } catch (error) {
         console.error("Erro crítico ao processar vínculo no SQLite:", error);
         Alert.alert(
-          "Erro de Execução",
-          "Ocorreu um problem ao registrar o vínculo no banco de dados local.",
+          t("common.erro"),
+          t("vincular.alertas.erroExecucao"),
           [
             {
-              text: "OK",
+              text: t("common.ok"),
               onPress: () => {
                 setProcessando(false);
                 setScanAtivo(true);
@@ -228,11 +230,11 @@ export default function VincularScreen() {
       } catch {
         if (!raw.startsWith("REMEDIOJA:")) {
           Alert.alert(
-            "Código inválido",
-            "Este código não é reconhecido pelo RemédioJá.",
+            t("common.erro"),
+            t("vincular.alertas.codigoInvalido"),
             [
               {
-                text: "OK",
+                text: t("common.ok"),
                 onPress: () => {
                   setProcessando(false);
                   setScanAtivo(true);
@@ -248,11 +250,13 @@ export default function VincularScreen() {
 
         if (perfilLogado === "idoso" && tipoNoCodigo !== tipoSelecionado) {
           Alert.alert(
-            "Tipo incorreto",
-            `Este código pertence a um ${tipoNoCodigo === "cuidador" ? "cuidador" : "médico"}. Altere a seleção se necessário.`,
+            t("common.erro"),
+            t("vincular.alertas.tipoIncorreto", {
+              tipo: tipoNoCodigo === "cuidador" ? t("vincular.rotulo.cuidador") : t("vincular.rotulo.medico"),
+            }),
             [
               {
-                text: "OK",
+                text: t("common.ok"),
                 onPress: () => {
                   setProcessando(false);
                   setScanAtivo(true);
@@ -310,17 +314,20 @@ export default function VincularScreen() {
 
       const rotuloSucesso =
         perfilLogado === "cuidador"
-          ? "Paciente"
+          ? t("vincular.rotulo.paciente")
           : tipoSelecionado === "cuidador"
-            ? "Cuidador"
-            : "Médico";
+            ? t("vincular.rotulo.cuidador")
+            : t("vincular.rotulo.medico");
 
       Alert.alert(
-        "Vinculado!",
-        `${rotuloSucesso} vinculado com sucesso${dados.nome ? `: ${dados.nome}` : ""}.`,
+        t("common.sucesso"),
+        t("vincular.alertas.vinculadoSucesso", {
+          rotulo: rotuloSucesso,
+          nome: dados.nome || "",
+        }),
         [
           {
-            text: "OK",
+            text: t("common.ok"),
             onPress: () => {
               setProcessando(false);
               setScanAtivo(true);
@@ -332,8 +339,8 @@ export default function VincularScreen() {
     } catch (error) {
       console.error("Erro no fluxo legado:", error);
       Alert.alert(
-        "Erro",
-        "Não foi possível processar este tipo de código e salvar no banco local.",
+        t("common.erro"),
+        t("vincular.alertas.erroExecucao"),
         [
           {
             text: "OK",
@@ -354,7 +361,7 @@ export default function VincularScreen() {
 
   const confirmarCodigo = () => {
     if (!codigo.trim()) {
-      Alert.alert("Atenção", "Digite o código para continuar.");
+      Alert.alert(t("common.atencao"), t("vincular.alertas.codigoObrigatorio"));
       return;
     }
     processarCodigo(codigo.trim());
@@ -403,7 +410,7 @@ export default function VincularScreen() {
             textAlign: "center",
           }}
         >
-          Perfil não identificado para vínculo.
+          {t("vincular.naoIdentificado")}
         </Text>
         <Text
           style={{
@@ -413,7 +420,9 @@ export default function VincularScreen() {
             textAlign: "center",
           }}
         >
-          Logado como: {perfilLogado || "Não identificado"}
+          {t("vincular.logadoComo", {
+            perfil: perfilLogado || t("common.desconhecido"),
+          })}
         </Text>
         <TouchableOpacity
           onPress={() => router.back()}
@@ -425,7 +434,7 @@ export default function VincularScreen() {
             borderRadius: 12,
           }}
         >
-          <Text style={{ color: "#FFF", fontWeight: "bold" }}>Voltar</Text>
+          <Text style={{ color: "#FFF", fontWeight: "bold" }}>{t("vincular.voltar")}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -436,14 +445,14 @@ export default function VincularScreen() {
 
   const rotuloAlvo =
     perfilLogado === "cuidador"
-      ? "Paciente"
+      ? t("vincular.rotulo.paciente")
       : tipoSelecionado === "cuidador"
-        ? "Cuidador"
-        : "Médico";
+        ? t("vincular.rotulo.cuidador")
+        : t("vincular.rotulo.medico");
   const tituloPasso2 =
     perfilLogado === "cuidador"
-      ? "Vincular novo Paciente"
-      : "Como prefere inserir o código?";
+      ? t("vincular.adicionarPaciente")
+      : t("vincular.opcoesVinculo");
 
   // ── Passo 1: Selecionar o Tipo de Perfil (EXCLUSIVO DO IDOSO) ──
   if (!tipoSelecionado && perfilLogado === "idoso") {
@@ -473,7 +482,7 @@ export default function VincularScreen() {
               { color: cores.primaria, fontSize: fs(18) },
             ]}
           >
-            Vincular Perfil
+            {t("vincular.titulo")}
           </Text>
           <View style={{ width: 32 }} />
         </View>
@@ -488,7 +497,7 @@ export default function VincularScreen() {
               { color: cores.texto, fontSize: fs(20) },
             ]}
           >
-            O que deseja vincular?
+            {t("vincular.perguntaTipo")} 
           </Text>
           <Text
             style={[
@@ -496,8 +505,7 @@ export default function VincularScreen() {
               { color: cores.textoSub, fontSize: fs(14) },
             ]}
           >
-            Escaneie o QR code gerado ou insira o código manual enviado pelo seu
-            cuidador ou médico.
+            {t("vincular.selecaoDescricao")}
           </Text>
 
           <TouchableOpacity
@@ -520,7 +528,7 @@ export default function VincularScreen() {
                   { color: "#9B59B6", fontSize: fs(17) },
                 ]}
               >
-                Vincular Cuidador
+                {t("vincular.btnCuidador")}
               </Text>
               <Text
                 style={[
@@ -528,7 +536,7 @@ export default function VincularScreen() {
                   { color: cores.textoSub, fontSize: fs(13) },
                 ]}
               >
-                Familiar, amigo ou profissional que cuida de você
+                {t("vincular.btnCuidadorSub")}
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color="#9B59B6" />
@@ -554,7 +562,7 @@ export default function VincularScreen() {
                   { color: "#FF6B35", fontSize: fs(17) },
                 ]}
               >
-                Vincular Médico
+                {t("vincular.btnMedico")}
               </Text>
               <Text
                 style={[
@@ -562,7 +570,7 @@ export default function VincularScreen() {
                   { color: cores.textoSub, fontSize: fs(13) },
                 ]}
               >
-                Médico ou especialista responsável pelas receitas
+                {t("vincular.btnMedicoSub")}
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color="#FF6B35" />
@@ -607,8 +615,8 @@ export default function VincularScreen() {
             ]}
           >
             {perfilLogado === "cuidador"
-              ? "Adicionar Paciente"
-              : "Opções de Vínculo"}
+              ? t("vincular.adicionarPaciente")
+              : t("vincular.opcoesVinculo")}
           </Text>
           <View style={{ width: 32 }} />
         </View>
@@ -633,8 +641,7 @@ export default function VincularScreen() {
                 { color: cores.textoSub, fontSize: fs(14), marginBottom: 8 },
               ]}
             >
-              Escolha se prefere escanear o QR Code gerado no celular do idoso
-              ou digitar a chave de texto.
+              {t("vincular.btnCuidadorSub")}
             </Text>
           )}
 
@@ -663,7 +670,7 @@ export default function VincularScreen() {
               <Text
                 style={[styles.btnTipoLabel, { color: cor, fontSize: fs(17) }]}
               >
-                Usar Câmera (QR Code)
+                {t("vincular.usarCamera")}
               </Text>
               <Text
                 style={[
@@ -671,8 +678,9 @@ export default function VincularScreen() {
                   { color: cores.textoSub, fontSize: fs(13) },
                 ]}
               >
-                Abre a câmera para ler a tela do aparelho do{" "}
-                {rotuloAlvo.toLowerCase()}
+                {t("vincular.cameraSub", {
+                  alvo: rotuloAlvo.toLowerCase(),
+                })}
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color={cor} />
@@ -701,7 +709,7 @@ export default function VincularScreen() {
                   { color: cores.primaria, fontSize: fs(17) },
                 ]}
               >
-                Digitar Código Manual
+                {t("vincular.digitarCodigo")}
               </Text>
               <Text
                 style={[
@@ -709,7 +717,7 @@ export default function VincularScreen() {
                   { color: cores.textoSub, fontSize: fs(13) },
                 ]}
               >
-                Para chaves de texto recebidas por mensagem
+                {t("vincular.digitarCodigoSub")}
               </Text>
             </View>
             <Ionicons
@@ -739,7 +747,7 @@ export default function VincularScreen() {
                 { color: cores.texto, fontSize: fs(16) },
               ]}
             >
-              Precisamos do acesso à câmera para ler o código.
+              {t("vincular.precisamosCamera")}
             </Text>
             <TouchableOpacity
               style={[styles.btnPermissao, { backgroundColor: cores.primaria }]}
@@ -754,7 +762,7 @@ export default function VincularScreen() {
               style={{ marginTop: 16 }}
             >
               <Text style={{ color: cores.textoMuted, fontSize: fs(14) }}>
-                Voltar às opções
+                {t("vincular.voltarOpcoes")}
               </Text>
             </TouchableOpacity>
           </View>
@@ -820,7 +828,7 @@ export default function VincularScreen() {
           <View style={styles.scanInfo}>
             <Ionicons name={icone} size={20} color={cor} />
             <Text style={[styles.scanInfoTexto, { fontSize: fs(14) }]}>
-              Escaneando {rotuloAlvo} — Centralize o QR code acima
+              {t("vincular.scanInfo", { rotulo: rotuloAlvo })}
             </Text>
           </View>
         </SafeAreaView>
@@ -853,7 +861,7 @@ export default function VincularScreen() {
             { color: cores.primaria, fontSize: fs(18) },
           ]}
         >
-          Inserir Chave
+          {t("vincular.inserirChave")}
         </Text>
         <View style={{ width: 32 }} />
       </View>
@@ -872,7 +880,7 @@ export default function VincularScreen() {
               { color: cores.texto, fontSize: fs(18) },
             ]}
           >
-            Digite a chave identificadora do {rotuloAlvo.toLowerCase()}
+            {t("vincular.digiteChave", { alvo: rotuloAlvo.toLowerCase() })}
           </Text>
           <Text
             style={[
@@ -880,8 +888,7 @@ export default function VincularScreen() {
               { color: cores.textoSub, fontSize: fs(13) },
             ]}
           >
-            Insira o código enviado (Exemplo: RJ-ABC123) para vincular à sua
-            conta.
+            {t("vincular.inserirCodigoExplicacao")}
           </Text>
 
           <View
@@ -907,7 +914,7 @@ export default function VincularScreen() {
               ]}
               value={codigo}
               onChangeText={setCodigo}
-              placeholder="Digite o código aqui"
+              placeholder={t("vincular.placeholderCodigo")}
               placeholderTextColor={cores.textoMuted}
               autoCapitalize="characters"
               autoCorrect={false}
@@ -926,8 +933,8 @@ export default function VincularScreen() {
             <Ionicons name="checkmark-circle" size={22} color="white" />
             <Text style={[styles.btnConfirmarTexto, { fontSize: fs(16) }]}>
               {processando
-                ? "Validando Chave..."
-                : `Confirmar Vínculo de ${rotuloAlvo}`}
+                ? t("vincular.validandoChave")
+                : t("vincular.confirmarVinculo", { alvo: rotuloAlvo })}
             </Text>
           </TouchableOpacity>
         </View>

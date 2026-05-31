@@ -2,17 +2,18 @@ import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Stack, useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
-  Alert,
-  KeyboardAvoidingView,
-  Linking,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    Alert,
+    KeyboardAvoidingView,
+    Linking,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTema } from "../src/RemedioJa/contexts/TemaContext";
@@ -46,6 +47,7 @@ const VAZIO: DadosMedico = {
 export default function MedicoScreen() {
   const router = useRouter();
   const { cores, escalaFonte } = useTema();
+  const { t } = useTranslation();
   const [dados, setDados] = useState<DadosMedico>(VAZIO);
   const [salvando, setSalvando] = useState(false);
 
@@ -62,11 +64,11 @@ export default function MedicoScreen() {
     setSalvando(true);
     try {
       await AsyncStorage.setItem(MEDICO_KEY, JSON.stringify(dados));
-      Alert.alert("Salvo", "Dados médicos atualizados!", [
-        { text: "OK", onPress: () => router.back() },
+      Alert.alert(t("common.sucesso"), t("medico.alertas.salvo"), [
+        { text: t("common.ok"), onPress: () => router.back() },
       ]);
     } catch {
-      Alert.alert("Erro", "Não foi possível salvar.");
+      Alert.alert(t("common.erro"), t("medico.alertas.erroSalvar"));
     } finally {
       setSalvando(false);
     }
@@ -75,7 +77,7 @@ export default function MedicoScreen() {
   const ligar = (tel: string) => {
     const numero = tel.replace(/\D/g, "");
     if (!numero) {
-      Alert.alert("Atenção", "Nenhum telefone cadastrado.");
+      Alert.alert(t("common.atencao"), t("medico.alertas.telefoneNaoCadastrado"));
       return;
     }
     Linking.openURL(`tel:${numero}`);
@@ -94,16 +96,16 @@ export default function MedicoScreen() {
     }[];
   }[] = [
     {
-      titulo: "Médico Responsável",
+      titulo: t("medico.secoes.responsavel"),
       campos: [
-        { label: "Nome do médico", key: "nomeMedico", icon: "person-outline" },
+        { label: t("medico.campos.nomeMedico"), key: "nomeMedico", icon: "person-outline" },
         {
-          label: "Especialidade",
+          label: t("medico.campos.especialidade"),
           key: "especialidade",
           icon: "medical-outline",
         },
         {
-          label: "Telefone do médico",
+          label: t("medico.campos.telefoneMedico"),
           key: "telefoneMedico",
           icon: "call-outline",
           keyboard: "phone-pad",
@@ -112,20 +114,20 @@ export default function MedicoScreen() {
       ],
     },
     {
-      titulo: "Hospital / Clínica",
+      titulo: t("medico.secoes.hospital"),
       campos: [
         {
-          label: "Nome do hospital",
+          label: t("medico.campos.nomeHospital"),
           key: "nomeHospital",
           icon: "business-outline",
         },
         {
-          label: "Endereço",
+          label: t("medico.campos.enderecoHospital"),
           key: "enderecoHospital",
           icon: "location-outline",
         },
         {
-          label: "Telefone do hospital",
+          label: t("medico.campos.telefoneHospital"),
           key: "telefoneHospital",
           icon: "call-outline",
           keyboard: "phone-pad",
@@ -134,25 +136,25 @@ export default function MedicoScreen() {
       ],
     },
     {
-      titulo: "Plano de Saúde",
+      titulo: t("medico.secoes.plano"),
       campos: [
         {
-          label: "Plano de saúde",
+          label: t("medico.campos.planoSaude"),
           key: "planoSaude",
           icon: "shield-checkmark-outline",
         },
         {
-          label: "Nº da carteirinha",
+          label: t("medico.campos.numeroCarteirinha"),
           key: "numeroCarteirinha",
           icon: "card-outline",
         },
       ],
     },
     {
-      titulo: "Observações",
+      titulo: t("medico.secoes.observacoes"),
       campos: [
         {
-          label: "Alergias, observações médicas...",
+          label: t("medico.campos.observacoes"),
           key: "observacoes",
           icon: "document-text-outline",
         },
@@ -182,7 +184,7 @@ export default function MedicoScreen() {
         <Text
           style={[styles.titulo, { color: cores.primaria, fontSize: fs(18) }]}
         >
-          Médico / Hospital
+          {t("medico.titulo")}
         </Text>
         <TouchableOpacity onPress={salvar} disabled={salvando}>
           <Text
@@ -191,7 +193,7 @@ export default function MedicoScreen() {
               { color: cores.secundaria, fontSize: fs(15) },
             ]}
           >
-            {salvando ? "Salvando..." : "Salvar"}
+            {salvando ? t("medico.salvando") : t("medico.botaoSalvar")}
           </Text>
         </TouchableOpacity>
       </View>
@@ -286,7 +288,7 @@ export default function MedicoScreen() {
           >
             <Ionicons name="checkmark-circle" size={20} color="white" />
             <Text style={[styles.btnSalvarLabel, { fontSize: fs(16) }]}>
-              {salvando ? "Salvando..." : "Salvar Informações"}
+              {salvando ? t("common.salvando") : t("medico.botaoSalvar")}
             </Text>
           </TouchableOpacity>
 

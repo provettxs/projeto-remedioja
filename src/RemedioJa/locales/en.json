@@ -32,6 +32,25 @@
       "execute": "Run with:"
     }
   },
+  "common": {
+    "ok": "OK",
+    "cancelar": "Cancel",
+    "confirmar": "Confirm",
+    "voltar": "Back",
+    "erro": "Error",
+    "sucesso": "Success",
+    "atencao": "Attention",
+    "salvar": "Save",
+    "salvando": "Saving...",
+    "carregando": "Loading...",
+    "entrar": "Log In",
+    "digite": "Enter",
+    "codigo": "Code",
+    "usuario": "User"
+  },
+  "tabs": {
+    "inicio": "Home"
+  },
   "farmacias": {
     "titulo": "Pharmacies",
     "buscarPlaceholder": "Search pharmacy, address or specialty...",
@@ -140,6 +159,7 @@
       "meuPlano": "My Plan",
       "gratuito": "Free Plan",
       "badgeGratis": "FREE",
+      "badgeVip": "VIP",
       "pagamento": "Payment Methods",
       "pagamentoSub": "Card, PIX, bank slip"
     },
@@ -157,6 +177,9 @@
     "preferencias": {
       "idioma": "Language",
       "idiomaDialogo": "Select language:",
+      "idiomaPortugues": "Português (Brasil)",
+      "idiomaEnglish": "English",
+      "idiomaEspanhol": "Español",
       "modoEscuro": "Dark Mode",
       "modoEscuroAtivo": "Enabled",
       "modoEscuroInativo": "Disabled",
@@ -195,6 +218,379 @@
       "privacidadeTitulo": "Privacy Policy",
       "fonteTitulo": "Font Size",
       "cancelar": "Cancel"
+      }
+    },
+    "faq": {
+      "pergunta1": "How do I add a medicine?",
+      "resposta1": "On the main screen, tap the '+' button to register a new medicine with name, dose, time and stock.",
+      "pergunta2": "How do reminders work?",
+      "resposta2": "The app schedules notifications at the configured time. Make sure notifications are enabled in your phone settings.",
+      "pergunta3": "What is the low stock alert?",
+      "resposta3": "When the quantity of a medicine falls below the configured alert level, you receive a notification to restock.",
+      "pergunta4": "How do I change my profile picture?",
+      "resposta4": "Go to Settings → Edit Profile and tap the current photo or camera icon.",
+      "pergunta5": "How do I link a caregiver?",
+      "resposta5": "Go to Settings → Linked Caregiver and fill in the details of the person responsible for your care.",
+      "pergunta6": "Can I use the app without internet?",
+      "resposta6": "Yes! Data is saved locally on your device. Internet is only needed for future sync features.",
+      "pergunta7": "How do I find nearby pharmacies?",
+      "resposta7": "Go to the pharmacies tab in the bottom bar. Turn on GPS to sort by nearest."
+    },
+    "privacidade": {
+      "texto": "Privacy Policy — RemédioJá\n\nLast updated: January 2026\n\n1. DATA COLLECTED\nRemédioJá only collects data entered by you: name, email, phone, medicines and schedules. This data is stored locally on your device.\n\n2. DATA USE\nThe app uses this information only to remind you to take your medicines and provide notifications related to your doses.\n\n3. SHARING\nRemédioJá does not share your personal data with third parties without your explicit consent.\n\n4. SECURITY\nData is stored locally on your phone with standard security measures to prevent unauthorized access.\n\n5. CONTACT\nIf you have privacy questions, contact suporte@remedioja.com.br."
+    },
+    "telaIdoso": {
+      "titulo": "My Medications",
+      "planoDeHoje": "Today's Plan",
+      "modal": {
+        "comoAdicionar": "How would you like to add?",
+        "digitar": "Manual Entry",
+        "tirarFoto": "Take Photo"
+      },
+      "botoes": {
+        "adicionar": "Add",
+        "historico": "History",
+        "marcarTomado": "MARK AS TAKEN",
+        "tomado": "TAKEN",
+        "editar": "Edit",
+        "excluir": "Delete",
+        "adicionarRemedio": "ADD NEW MEDICATION",
+        "pedirAjuda": "REQUEST HELP (EMERGENCY)",
+        "verPlanos": "View Plans",
+        "agora": "Not now",
+        "cancelar": "Cancel"
+      },
+      "dialogs": {
+        "excluirTitulo": "Delete Medication",
+        "excluirMsg": "Are you sure you want to delete this medication?"
+      },
+      "limites": {
+        "limiteAtingidoTitulo": "Limit Reached",
+        "gratuito": "You have reached the medication limit for the free plan.",
+        "base": "You have reached the medication limit for the basic plan.",
+        "premium": "You have reached the medication limit for the premium plan."
+      },
+      "sos": {
+        "recursoBloquedoTitulo": "Feature Blocked",
+        "recursoBloquedo": "This feature is available only in paid plans.",
+        "emergenciaTitulo": "Emergency Call",
+        "confirmacao": "Are you sure you want to send the SOS?",
+        "enviarSOS": "Send SOS",
+        "sosEnviado": "SOS Sent!",
+        "notificados": "Your caregivers have been notified."
+      },
+      "alertas": {
+        "nemhum": "No medications registered.",
+        "nenhumRemedio": "No medication for today.",
+        "erro": "Error",
+        "erroAoSalvar": "Could not save status.",
+        "erroAoExcluir": "Could not delete.",
+        "aviso": "Warning",
+        "bancoNaoCriado": "Database not yet created. Register a medication first!",
+        "erroAoEnviarSOS": "Could not send SOS."
+      }
+    },
+    "telaMedico": {
+      "carregando": "Loading data...",
+      "pacienteSelecionado": "Selected patient",
+      "visaoGeral": "Patient Overview",
+      "modal": {
+        "selecionarPaciente": "Select patient"
+      },
+      "adesao": {
+        "titulo": "Treatment Adherence",
+        "bom": "✅ Good follow-up",
+        "atencao": "⚠️ Attention to follow-up",
+        "baixa": "🚨 Low adherence",
+        "diasCorretos": "correct days",
+        "diasComFalha": "days with failure"
+      },
+      "evolucao": {
+        "titulo": "Evolution (7 days)",
+        "semDados": "No evolution data."
+      },
+      "historico": {
+        "titulo": "Recent history",
+        "semHistorico": "No recent history."
+      },
+      "sos": {
+        "titulo": "SOS Frequency",
+        "ultimos7Dias": "Last 7 days",
+        "ultimos30Dias": "Last 30 days"
+      },
+      "botoes": {
+        "gerarDadosTeste": "GENERATE MY TEST DATA",
+        "gerarRelatorio": "GENERATE PDF REPORT"
+      },
+      "alertas": {
+        "usuarioNaoIdentificado": "User not identified.",
+        "erroAoCarregar": "Error loading the profile data.",
+        "nenhumPacienteVinculado": "You don't have any patients linked to your account yet.",
+        "erroAoCarregarPacientes": "Error loading patients.",
+        "erroAoCarregarDashboard": "Error loading dashboard",
+        "nenhumDado": "No data found.",
+        "sucesso": "Success",
+        "dadosDeTeste": "Test data created for your account!",
+        "erroTecnico": "Technical Error",
+        "detalhe": "Detail:",
+        "recentes": "Recent alerts",
+        "nenhumAlerta": "No recent alerts."
+      }
+    },
+    "alterarSenha": {
+      "titulo": "Change Password",
+      "descricao": "Password must be at least 6 characters long.",
+      "campos": {
+        "atual": "Current password",
+        "nova": "New password",
+        "confirma": "Confirm new password"
+      },
+      "alertas": {
+        "preenchaCampos": "Please fill in all fields.",
+        "minimoCaractere": "New password must have at least 6 characters.",
+        "senhasNaoCoincidem": "Passwords do not match.",
+        "sessaoNaoEncontrada": "Session not found.",
+        "senhaAtualIncorreta": "Current password is incorrect.",
+        "sucesso": "Password changed successfully!",
+        "erro": "Could not change password."
+      }
+    },
+    "login": {
+      "titulo": "Log In",
+      "tituloApp": "RemédioJá",
+      "descricao": "Access your account to view your reminders.",
+      "email": "Email",
+      "senha": "Password",
+      "placeholderEmail": "you@example.com",
+      "placeholderSenha": "••••••••",
+      "mostrarSenha": "Show password",
+      "ocultarSenha": "Hide password",
+      "botaoEntrar": "LOG IN",
+      "cadastroPergunta": "Don’t have an account?",
+      "cadastroLink": "Sign up",
+      "alertas": {
+        "preenchaCampos": "Please fill in all fields.",
+        "erroCredenciais": "Incorrect email or password.",
+        "erroAutenticacao": "Authentication failed."
+      }
+    },
+    "editarPerfil": {
+      "titulo": "Edit Profile",
+      "salvar": "Save",
+      "salvando": "Saving...",
+      "salvarAlteracoes": "Save Changes",
+      "fotoInstrucao": "Tap to change the photo",
+      "labels": {
+        "nome": "Full name",
+        "email": "Email",
+        "telefone": "Phone"
+      },
+      "placeholders": {
+        "nome": "Your name",
+        "email": "you@example.com",
+        "telefone": "(11) 99999-0000"
+      },
+      "alertas": {
+        "permissaoGaleria": "We need access to the gallery.",
+        "nomeObrigatorio": "Name cannot be empty.",
+        "emailObrigatorio": "Email cannot be empty.",
+        "sucesso": "Profile updated!",
+        "erroSalvar": "Could not save."
+      }
+    },
+    "verificarEmail": {
+      "titulo": "Verify Email",
+      "subtitulo": "We sent a 6-digit code to {{email}}",
+      "dica": "Check your inbox, spam, and trash.",
+      "botaoVerificar": "VERIFY CODE",
+      "naoRecebeu": "Didn't receive it?",
+      "reenviarCodigo": "Resend code",
+      "placeholders": {
+        "codigo": "Enter the code"
+      },
+      "alertas": {
+        "codigoObrigatorio": "Enter the verification code.",
+        "sucesso": "Email verified! Log in to continue.",
+        "codigoInvalido": "Invalid or expired code.",
+        "erroVerificar": "Error verifying code.",
+        "reenviado": "A new code was sent to your email.",
+        "erroReenviar": "Failed to resend code."
+      }
+    },
+    "novoRemedio": {
+      "confirmarTitulo": "Confirm Medication",
+      "novoTitulo": "New Reminder",
+      "imagemLabel": "Original Prescription (Read by OCR)",
+      "cardTitulo": "Review and confirm the details",
+      "nome": "Medication Name",
+      "dosagem": "Dosage (optional)",
+      "duracao": "Duration (days)",
+      "primeiraDose": "What time would you like to take the first dose?",
+      "toqueAlterar": "Tap to change",
+      "frequencia": "Repeat every how many hours?",
+      "observacoes": "Notes (optional)",
+      "placeholder": {
+        "nome": "Ex: Dipirone",
+        "dosagem": "Ex: 20mg, 1 pill",
+        "duracao": "Ex: 7",
+        "observacoes": "Ex: Take on an empty stomach",
+        "codigo": "Enter the code here"
+      },
+      "salvarBotao": "SAVE TO DATABASE",
+      "alertas": {
+        "nomeObrigatorio": "Medication name is required.",
+        "horaInvalida": "Invalid time format. Use 00:00",
+        "sessaoExpirada": "Session expired. Please log in again.",
+        "sucesso": "Medication added to the plan.",
+        "erroSalvar": "Error saving to the database. Try again."
+      }
+    },
+    "vincular": {
+      "titulo": "Link Profile",
+      "selecionarTipo": "What do you want to link?",
+      "instrucao": "Scan the QR code or enter the manual code sent by your caregiver or doctor.",
+      "btnCuidador": "Link Caregiver",
+      "btnCuidadorSub": "Family member, friend, or professional caregiver",
+      "btnMedico": "Link Doctor",
+      "btnMedicoSub": "Doctor or specialist responsible for prescriptions",
+      "adicionarPaciente": "Add Patient",
+      "opcoesVinculo": "Linking Options",
+      "usarCamera": "Use Camera (QR Code)",
+      "cameraSub": "Opens the camera to read the device screen of the {{alvo}}",
+      "digitarCodigo": "Enter Code Manually",
+      "digitarCodigoSub": "For text keys received by message",
+      "precisamosCamera": "We need camera access to read the code.",
+      "ativarCamera": "Enable Camera",
+      "voltarOpcoes": "Back to options",
+      "inserirChave": "Enter Code",
+      "digiteChave": "Enter the identifying key for the {{alvo}}",
+      "inserirCodigoExplicacao": "Enter the code sent (Example: RJ-ABC123) to link to your account.",
+      "placeholderCodigo": "Enter the code here",
+      "confirmarVinculo": "Confirm {{alvo}} Link",
+      "validandoChave": "Validating Code...",
+      "alertas": {
+        "selecaoTipo": "Select the profile type you want to link.",
+        "codigoObrigatorio": "Enter the code to continue.",
+        "codigoInvalido": "This code is not recognized by RemédioJá.",
+        "tipoIncorreto": "This code belongs to a {{tipo}}. Change the selection if needed.",
+        "erroExecucao": "There was a problem registering the link in the local database."
+      },
+      "successos": {
+        "vinculado": "{{alvo}} linked successfully{{nome}}."
+      },
+      "naoIdentificado": "Profile not identified for linking.",
+      "logadoComo": "Logged in as: {{perfil}}",
+      "voltar": "Back"
+    },
+    "scan": {
+      "titulo": "Scan Prescription",
+      "permissaoCamera": "We need permission to use the camera.",
+      "falhaLeitura": "Failed to read. Check your connection."
+    },
+    "dadosPaciente": {
+      "carregando": "Loading data...",
+      "adesaoTitulo": "Treatment adherence",
+      "diasCorretos": "{{count}} correct days",
+      "diasFalha": "{{count}} failed days",
+      "alertas": {
+        "dadosInsuficientes": "Insufficient data.",
+        "erroCarregar": "Failed to load patient data."
+      }
+    },
+    "medico": {
+      "titulo": "Doctor / Hospital",
+      "botaoSalvar": "Save",
+      "salvando": "Saving...",
+      "alertas": {
+        "salvo": "Medical data updated!",
+        "erroSalvar": "Could not save.",
+        "telefoneNaoCadastrado": "No phone number registered."
+      },
+      "secoes": {
+        "responsavel": "Responsible Doctor",
+        "hospital": "Hospital / Clinic",
+        "plano": "Health Plan",
+        "observacoes": "Notes"
+      },
+      "campos": {
+        "nomeMedico": "Doctor's name",
+        "especialidade": "Specialty",
+        "telefoneMedico": "Doctor's phone",
+        "nomeHospital": "Hospital name",
+        "enderecoHospital": "Address",
+        "telefoneHospital": "Hospital phone",
+        "planoSaude": "Health plan",
+        "numeroCarteirinha": "Card number",
+        "observacoes": "Allergies, medical notes..."
+      }
+    },
+    "cadastro": {
+      "titulo": "Create Account",
+      "tituloApp": "RemédioJá",
+      "descricao": "Register for free",
+      "tipoUsuario": "User type",
+      "tipoPlaceholder": "Choose your user type",
+      "labels": {
+        "nome": "Full Name",
+        "email": "Email",
+        "telefone": "Phone (with area code)",
+        "senha": "Password",
+        "confirmarSenha": "Confirm Password"
+      },
+      "placeholders": {
+        "nome": "Ex: John Doe",
+        "email": "example@email.com",
+        "telefone": "(11) 99999-9999",
+        "senha": "Enter your password",
+        "confirmarSenha": "Confirm your password"
+      },
+      "acessibilidade": {
+        "tipoUsuario": "Choose your user type",
+        "nome": "Full name",
+        "email": "Email address",
+        "telefone": "Phone number with area code",
+        "senha": "Password",
+        "confirmarSenha": "Confirm password",
+        "mostrarSenha": "Show password",
+        "ocultarSenha": "Hide password",
+        "finalizarCadastro": "Finish sign up"
+      },
+      "passwordHint": "Minimum 8 characters, 1 uppercase, 1 lowercase, 1 number and 1 special.",
+      "botaoFinalizar": "Finish Sign Up",
+      "footerPergunta": "Already have an account?",
+      "footerLink": "Log In.",
+      "modalTitulo": "Select user type",
+      "tipo": {
+        "idoso": "Elderly",
+        "cuidador": "Caregiver",
+        "medico": "Doctor"
+      }
+    },
+    "meuQrCode": {
+      "titulo": "My QR Code",
+      "copiado": {
+        "titulo": "Copied!",
+        "descricao": "Code copied to clipboard."
+      },
+      "compartilharMsg": "My RemédioJá code:",
+      "compartilharInstrucao": "Use this code in the app to link me as a caregiver.",
+      "naoDisponivel": "Code not available.\nOnly Elderly users have QR Code.",
+      "instrucao": "Show this QR Code to your caregiver so they can scan and link to your account.",
+      "codigoLabel": "LINKING CODE",
+      "codigoSub": "Share this code if the caregiver cannot scan the QR",
+      "copiar": "Copy",
+      "compartilhar": "Share"
+    },
+    "cuidador": {
+      "pacientes": {
+        "semNome": "Unnamed patient"
+      },
+      "alertas": {
+        "sessaoInvalida": "Invalid session. Please log in again.",
+        "sessaoNaoEncontrada": "No active session found.",
+        "erroCarregarDadosLocais": "Failed to load local data.",
+        "erroCarregarPacientesTempoReal": "Failed to load patients in real time.",
+        "nenhumPacienteVinculado": "You don't have any patients linked to your account yet."
+      }
     }
   }
-}

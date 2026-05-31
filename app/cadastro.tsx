@@ -1,8 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useRouter } from "expo-router";
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
-    Alert,
+    ActivityIndicator,
     KeyboardAvoidingView,
     Modal,
     Platform,
@@ -11,11 +12,10 @@ import {
     Text,
     TextInput,
     TouchableOpacity,
-    View,
-    ActivityIndicator,
+    View
 } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { UserService, EmailService } from "../src/RemedioJa/database/databaseService";
+import { EmailService, UserService } from "../src/RemedioJa/database/databaseService";
 
 export default function RegisterScreen() {
     const router = useRouter();
@@ -31,29 +31,30 @@ export default function RegisterScreen() {
     const [mostrarConfirma, setMostrarConfirma] = useState(false);
     const [modalTipoVisivel, setModalTipoVisivel] = useState(false);
     const [carregando, setCarregando] = useState(false);
+    const { t } = useTranslation();
 
     const tipoLabels: Record<string, string> = {
-        IDOSO: "Idoso",
-        CUIDADOR: "Cuidador",
-        MEDICO: "Médico",
+        IDOSO: t("cadastro.tipo.idoso"),
+        CUIDADOR: t("cadastro.tipo.cuidador"),
+        MEDICO: t("cadastro.tipo.medico"),
     };
 
     const validarSenha = (senha: string): string | null => {
-        if (senha.length < 8) return "A senha deve ter no mínimo 8 caracteres.";
-        if (!/[A-Z]/.test(senha)) return "A senha deve conter pelo menos uma letra maiúscula.";
-        if (!/[a-z]/.test(senha)) return "A senha deve conter pelo menos uma letra minúscula.";
-        if (!/[0-9]/.test(senha)) return "A senha deve conter pelo menos um número.";
-        if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(senha)) return "A senha deve conter pelo menos um caractere especial.";
+        if (senha.length < 8) return t("cadastro.alertas.senhaMinimo");
+        if (!/[A-Z]/.test(senha)) return t("cadastro.alertas.senhaMaiuscula");
+        if (!/[a-z]/.test(senha)) return t("cadastro.alertas.senhaMinuscula");
+        if (!/[0-9]/.test(senha)) return t("cadastro.alertas.senhaNumero");
+        if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(senha)) return t("cadastro.alertas.senhaEspecial");
         return null;
     };
 
     const handleCadastro = async () => {
         if (!nome || !email || !telefone || !senha || !tipo) {
-            setErro("Preencha todos os campos obrigatórios.");
+            setErro(t("cadastro.alertas.camposObrigatorios"));
             return;
         }
         if (senha !== confirmaSenha) {
-            setErro("As senhas não coincidem.");
+            setErro(t("cadastro.alertas.senhasNaoCoincidem"));
             return;
         }
 
@@ -75,9 +76,9 @@ export default function RegisterScreen() {
             router.replace(`/verificar-email?email=${encodeURIComponent(email)}`);
         } catch (e: any) {
             if (e.message && e.message.includes("UNIQUE constraint")) {
-                setErro("Este e-mail já está cadastrado.");
+                setErro(t("cadastro.alertas.emailCadastrado"));
             } else {
-                setErro("Erro ao criar conta. Tente novamente.");
+                setErro(t("cadastro.alertas.erroCriarConta"));
             }
         } finally {
             setCarregando(false);
@@ -89,13 +90,13 @@ export default function RegisterScreen() {
 
     return (
         <SafeAreaProvider style={styles.container}>
-            <Stack.Screen options={{ title: "Criar Conta", headerShown: true }} />
+            <Stack.Screen options={{ title: t("cadastro.titulo"), headerShown: true }} />
 
             <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1 }}>
                 <ScrollView contentContainerStyle={styles.content}>
                     <View style={styles.header}>
-                        <Text style={styles.title}>RemédioJá</Text>
-                        <Text style={styles.subtitle}>Cadastre-se gratuitamente</Text>
+                        <Text style={styles.title}>{t("cadastro.tituloApp")}</Text>
+                        <Text style={styles.subtitle}>{t("cadastro.descricao")}</Text>
                     </View>
 
                     <View style={styles.card}>
@@ -106,102 +107,104 @@ export default function RegisterScreen() {
                         ) : null}
 
                         <View style={styles.inputGroup}>
-                            <Text style={styles.label}>Tipo de usuário</Text>
+                            <Text style={styles.label}>{t("cadastro.tipoUsuario")}</Text>
                             <TouchableOpacity
                                 style={styles.tipoSelector}
                                 onPress={() => setModalTipoVisivel(true)}
                                 accessibilityRole="button"
-                                accessibilityLabel="Escolha seu tipo de usuário"
+                                accessibilityLabel={t("cadastro.acessibilidade.tipoUsuario")}
                             >
                                 <Ionicons name="people-outline" size={22} color="#004080" style={{ marginRight: 8 }} />
                                 <Text style={styles.tipoSelectorText}>
-                                    {tipo ? tipoLabels[tipo] : "Escolha seu tipo de usuário"}
+                                    {tipo ? tipoLabels[tipo] : t("cadastro.tipoPlaceholder")}
                                 </Text>
                                 <Ionicons name="chevron-down" size={22} color="#004080" />
                             </TouchableOpacity>
                         </View>
 
                         <View style={styles.inputGroup}>
-                            <Text style={styles.label}>Nome Completo</Text>
+                            <Text style={styles.label}>{t("cadastro.labels.nome")}</Text>
                             <TextInput
                                 style={styles.input}
-                                placeholder="Ex: João da Silva"
+                                placeholder={t("cadastro.placeholders.nome")}
                                 placeholderTextColor="#999"
                                 value={nome}
                                 onChangeText={setNome}
-                                accessibilityLabel="Nome completo"
+                                accessibilityLabel={t("cadastro.acessibilidade.nome")}
                             />
                         </View>
 
                         <View style={styles.inputGroup}>
-                            <Text style={styles.label}>E-mail</Text>
+                            <Text style={styles.label}>{t("cadastro.labels.email")}</Text>
                             <TextInput
                                 style={styles.input}
-                                placeholder="exemplo@email.com"
+                                placeholder={t("cadastro.placeholders.email")}
                                 placeholderTextColor="#999"
                                 keyboardType="email-address"
                                 autoCapitalize="none"
                                 value={email}
                                 onChangeText={setEmail}
-                                accessibilityLabel="Endereço de e-mail"
+                                accessibilityLabel={t("cadastro.acessibilidade.email")}
                             />
                         </View>
 
                         <View style={styles.inputGroup}>
-                            <Text style={styles.label}>Telefone (Com DDD)</Text>
+                            <Text style={styles.label}>{t("cadastro.labels.telefone")}</Text>
                             <TextInput
                                 style={styles.input}
-                                placeholder="(11) 99999-9999"
+                                placeholder={t("cadastro.placeholders.telefone")}
                                 placeholderTextColor="#999"
                                 keyboardType="phone-pad"
                                 value={telefone}
                                 onChangeText={setTelefone}
-                                accessibilityLabel="Número de telefone com DDD"
+                                accessibilityLabel={t("cadastro.acessibilidade.telefone")}
                             />
                         </View>
 
                         <View style={styles.inputGroup}>
-                            <Text style={styles.label}>Senha</Text>
+                            <Text style={styles.label}>{t("cadastro.labels.senha")}</Text>
                             <View style={styles.passwordContainer}>
                                 <TextInput
                                     style={styles.passwordInput}
                                     secureTextEntry={!mostrarSenha}
                                     value={senha}
                                     onChangeText={setSenha}
+                                    placeholder={t("cadastro.placeholders.senha")}
                                     placeholderTextColor="#999"
-                                    accessibilityLabel="Senha"
+                                    accessibilityLabel={t("cadastro.acessibilidade.senha")}
                                 />
                                 <TouchableOpacity
                                     onPress={() => setMostrarSenha(!mostrarSenha)}
                                     style={styles.eyeButton}
-                                    accessibilityLabel={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
+                                    accessibilityLabel={mostrarSenha ? t("cadastro.acessibilidade.ocultarSenha") : t("cadastro.acessibilidade.mostrarSenha")}
                                 >
                                     <Ionicons name={mostrarSenha ? "eye-off" : "eye"} size={28} color="#004080" />
                                 </TouchableOpacity>
                             </View>
                             <Text style={styles.passwordHint}>
-                                Mínimo 8 caracteres, 1 maiúscula, 1 minúscula, 1 número e 1 especial.
+                                {t("cadastro.passwordHint")}
                             </Text>
                         </View>
 
                         <View style={styles.inputGroup}>
-                            <Text style={styles.label}>Confirmar Senha</Text>
+                            <Text style={styles.label}>{t("cadastro.labels.confirmarSenha")}</Text>
                             <View style={styles.passwordContainer}>
                                 <TextInput
-                                    style={[
-                                        styles.passwordInput,
-                                        senha !== confirmaSenha && confirmaSenha !== "" ? { borderColor: "#fc1919" } : {},
-                                    ]}
+                                    style={{
+                                        ...styles.passwordInput,
+                                        ...(senha !== confirmaSenha && confirmaSenha !== "" ? { borderColor: "#fc1919" } : {}),
+                                    }}
                                     secureTextEntry={!mostrarConfirma}
                                     value={confirmaSenha}
                                     onChangeText={setConfirmaSenha}
+                                    placeholder={t("cadastro.placeholders.confirmarSenha")}
                                     placeholderTextColor="#999"
-                                    accessibilityLabel="Confirmar senha"
+                                    accessibilityLabel={t("cadastro.acessibilidade.confirmarSenha")}
                                 />
                                 <TouchableOpacity
                                     onPress={() => setMostrarConfirma(!mostrarConfirma)}
                                     style={styles.eyeButton}
-                                    accessibilityLabel={mostrarConfirma ? "Ocultar senha" : "Mostrar senha"}
+                                    accessibilityLabel={mostrarConfirma ? t("cadastro.acessibilidade.ocultarSenha") : t("cadastro.acessibilidade.mostrarSenha")}
                                 >
                                     <Ionicons name={mostrarConfirma ? "eye-off" : "eye"} size={28} color="#004080" />
                                 </TouchableOpacity>
@@ -213,19 +216,19 @@ export default function RegisterScreen() {
                             onPress={handleCadastro}
                             disabled={carregando}
                             accessibilityRole="button"
-                            accessibilityLabel="Finalizar cadastro"
+                            accessibilityLabel={t("cadastro.acessibilidade.finalizarCadastro")}
                         >
                             {carregando ? (
                                 <ActivityIndicator color={buttonTextColor} />
                             ) : (
-                                <Text style={[styles.buttonText, { color: buttonTextColor }]}>FINALIZAR CADASTRO</Text>
+                                <Text style={[styles.buttonText, { color: buttonTextColor }]}>{t("cadastro.botaoFinalizar")}</Text>
                             )}
                         </TouchableOpacity>
                     </View>
 
                     <TouchableOpacity onPress={() => router.push("/login")} style={styles.loginLink}>
                         <Text style={styles.footerText}>
-                            Já possui uma conta? <Text style={styles.footerLink}>Faça Login.</Text>
+                            {t("cadastro.footerPergunta")} <Text style={styles.footerLink}>{t("cadastro.footerLink")}</Text>
                         </Text>
                     </TouchableOpacity>
                 </ScrollView>
@@ -239,36 +242,36 @@ export default function RegisterScreen() {
             >
                 <View style={styles.modalOverlay}>
                     <View style={styles.modalCard}>
-                        <Text style={styles.modalTitle}>Selecione o tipo de usuario</Text>
+                        <Text style={styles.modalTitle}>{t("cadastro.modalTitulo")}</Text>
                         <TouchableOpacity
                             style={[styles.modalOption, tipo === "IDOSO" && styles.modalOptionAtiva]}
                             onPress={() => { setTipo("IDOSO"); setModalTipoVisivel(false); }}
                             accessibilityRole="button"
-                            accessibilityLabel="Idoso"
+                            accessibilityLabel={t("cadastro.tipo.idoso")}
                         >
                             <Ionicons name="person" size={24} color="#004080" />
-                            <Text style={styles.modalOptionText}>Idoso</Text>
+                            <Text style={styles.modalOptionText}>{t("cadastro.tipo.idoso")}</Text>
                         </TouchableOpacity>
                         <TouchableOpacity
                             style={[styles.modalOption, tipo === "CUIDADOR" && styles.modalOptionAtiva]}
                             onPress={() => { setTipo("CUIDADOR"); setModalTipoVisivel(false); }}
                             accessibilityRole="button"
-                            accessibilityLabel="Cuidador"
+                            accessibilityLabel={t("cadastro.tipo.cuidador")}
                         >
                             <Ionicons name="medical" size={24} color="#004080" />
-                            <Text style={styles.modalOptionText}>Cuidador</Text>
+                            <Text style={styles.modalOptionText}>{t("cadastro.tipo.cuidador")}</Text>
                         </TouchableOpacity>
                         <TouchableOpacity
                             style={[styles.modalOption, tipo === "MEDICO" && styles.modalOptionAtiva]}
                             onPress={() => { setTipo("MEDICO"); setModalTipoVisivel(false); }}
                             accessibilityRole="button"
-                            accessibilityLabel="Médico"
+                            accessibilityLabel={t("cadastro.tipo.medico")}
                         >
                             <Ionicons name="medkit" size={24} color="#004080" />
-                            <Text style={styles.modalOptionText}>Médico</Text>
+                            <Text style={styles.modalOptionText}>{t("cadastro.tipo.medico")}</Text>
                         </TouchableOpacity>
                         <TouchableOpacity style={styles.modalCancelar} onPress={() => setModalTipoVisivel(false)}>
-                            <Text style={styles.modalCancelarText}>Cancelar</Text>
+                            <Text style={styles.modalCancelarText}>{t("common.cancelar")}</Text>
                         </TouchableOpacity>
                     </View>
                 </View>

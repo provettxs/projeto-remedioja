@@ -2,18 +2,35 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import {
-    Alert,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  Alert,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { PlanoService } from "../src/RemedioJa/database/plano_db";
 
 export default function TelaPlanos() {
   const router = useRouter();
+  const { t } = useTranslation();
+
+  const obterRotuloPlano = (nomeDoPlano: string) => {
+    switch (nomeDoPlano) {
+      case "Gratuito":
+        return t("planos.tipos.gratuito");
+      case "Base":
+        return t("planos.tipos.base");
+      case "Premium":
+        return t("planos.tipos.premium");
+      case "Extra Premium":
+        return t("planos.tipos.extraPremium");
+      default:
+        return nomeDoPlano;
+    }
+  };
 
   const efetivarAssinatura = async (nomeDoPlano: string) => {
     try {
@@ -31,10 +48,10 @@ export default function TelaPlanos() {
 
         router.back();
       } else {
-        Alert.alert("Erro", "Usuário não identificado.");
+        Alert.alert(t("common.erro"), t("planos.alertas.usuarioNaoIdentificado"));
       }
     } catch (error) {
-      Alert.alert("Erro", "Não foi possível salvar seu plano.");
+      Alert.alert(t("common.erro"), t("planos.alertas.erroSalvar"));
       console.error(error);
     }
   };
@@ -53,24 +70,24 @@ export default function TelaPlanos() {
           JSON.stringify(usuarioAtualizado),
         );
 
-        Alert.alert("Sucesso", "Assinatura cancelada com sucesso!", [
-          { text: "OK", onPress: () => router.back() },
+        Alert.alert(t("common.sucesso"), t("planos.alertas.cancelamentoSucesso"), [
+          { text: t("common.ok"), onPress: () => router.back() },
         ]);
       }
     } catch (error) {
-      Alert.alert("Erro", "Não foi possível processar o cancelamento.");
+      Alert.alert(t("common.erro"), t("planos.alertas.erroCancelar"));
     }
   };
 
   const selecionarPlano = (nomeDoPlano: string) => {
     if (nomeDoPlano === "Gratuito") {
       Alert.alert(
-        "Cancelar Assinatura",
-        "Deseja usar o plano Gratuito? Se você tiver uma assinatura ativa, ela será cancelada.",
+        t("planos.alertas.cancelarAssinaturaTitulo"),
+        t("planos.alertas.cancelarAssinaturaMsg", { plano: obterRotuloPlano("Gratuito") }),
         [
-          { text: "Voltar", style: "cancel" },
+          { text: t("common.cancelar"), style: "cancel" },
           {
-            text: "Sim, Cancelar",
+            text: t("planos.alertas.simCancelar"),
             onPress: efetivarCancelamento,
             style: "destructive",
           },
@@ -78,11 +95,13 @@ export default function TelaPlanos() {
       );
     } else {
       Alert.alert(
-        "Confirmar plano",
-        `Deseja confirmar a assinatura do plano ${nomeDoPlano}?`,
+        t("planos.alertas.confirmarPlanoTitulo"),
+        t("planos.alertas.confirmarPlanoMsg", {
+          plano: obterRotuloPlano(nomeDoPlano),
+        }),
         [
-          { text: "Cancelar", style: "cancel" },
-          { text: "Confirmar", onPress: () => efetivarAssinatura(nomeDoPlano) },
+          { text: t("common.cancelar"), style: "cancel" },
+          { text: t("common.confirmar"), onPress: () => efetivarAssinatura(nomeDoPlano) },
         ],
       );
     }
@@ -91,45 +110,49 @@ export default function TelaPlanos() {
   const planos = [
     {
       nome: "Gratuito",
-      preco: "R$ 0,00",
-      descricao: "Ideal para uso básico do aplicativo.",
+      rotulo: t("planos.tipos.gratuito"),
+      preco: t("planos.precos.gratuito"),
+      descricao: t("planos.descricao.gratuito"),
       beneficios: [
-        "Cadastro de até 2 medicamentos",
-        "Vinculo com cuidador e medico",
-        "Notificações de remedios",       
+        t("planos.beneficios.gratuito.0"),
+        t("planos.beneficios.gratuito.1"),
+        t("planos.beneficios.gratuito.2"),
       ],
       destaque: false,
     },
     {
       nome: "Base",
-      preco: "R$ 9,90/mês",
-      descricao: "Mais controle para o dia a dia.",
+      rotulo: t("planos.tipos.base"),
+      preco: t("planos.precos.base"),
+      descricao: t("planos.descricao.base"),
       beneficios: [
-        "Tudo do plano Gratuito",
-        "Cadastro de até 3 medicamentos",
-        "Tela de farmácias parceiras",
+        t("planos.beneficios.base.0"),
+        t("planos.beneficios.base.1"),
+        t("planos.beneficios.base.2"),
       ],
       destaque: false,
     },
     {
       nome: "Premium",
-      preco: "R$ 15,90/mês",
-      descricao: "Para quem precisa de acompanhamento completo.",
+      rotulo: t("planos.tipos.premium"),
+      preco: t("planos.precos.premium"),
+      descricao: t("planos.descricao.premium"),
       beneficios: [
-        "Tudo do plano Base",
-        "Cadastro de até 4 medicamentos",
-        "Botão de emergência",        
+        t("planos.beneficios.premium.0"),
+        t("planos.beneficios.premium.1"),
+        t("planos.beneficios.premium.2"),
       ],
       destaque: true,
     },
     {
       nome: "Extra Premium",
-      preco: "R$ 20,90/mês",
-      descricao: "Plano completo com recursos avançados.",
+      rotulo: t("planos.tipos.extraPremium"),
+      preco: t("planos.precos.extraPremium"),
+      descricao: t("planos.descricao.extraPremium"),
       beneficios: [
-        "Tudo do plano Premium",
-        "Cadastro ilimitado de medicamentos", 
-        "Acesso prioritário a novos recursos",
+        t("planos.beneficios.extraPremium.0"),
+        t("planos.beneficios.extraPremium.1"),
+        t("planos.beneficios.extraPremium.2"),
       ],
       destaque: false,
     },
@@ -137,19 +160,17 @@ export default function TelaPlanos() {
 
   return (
     <ScrollView style={styles.container}>
-      <Text style={styles.titulo}>Escolha seu plano</Text>
-      <Text style={styles.subtitulo}>
-        Selecione o plano ideal para organizar seus medicamentos.
-      </Text>
+      <Text style={styles.titulo}>{t("planos.titulo")}</Text>
+      <Text style={styles.subtitulo}>{t("planos.subtitulo")}</Text>
 
       {planos.map((plano, index) => (
         <View
           key={index}
           style={[styles.card, plano.destaque && styles.cardDestaque]}
         >
-          {plano.destaque && <Text style={styles.selo}>Mais recomendado</Text>}
+          {plano.destaque && <Text style={styles.selo}>{t("planos.seloDestaque")}</Text>}
 
-          <Text style={styles.nomePlano}>{plano.nome}</Text>
+          <Text style={styles.nomePlano}>{plano.rotulo}</Text>
           <Text style={styles.preco}>{plano.preco}</Text>
           <Text style={styles.descricao}>{plano.descricao}</Text>
 
@@ -166,7 +187,7 @@ export default function TelaPlanos() {
             onPress={() => selecionarPlano(plano.nome)}
           >
             <Text style={styles.textoBotao}>
-              {plano.nome === "Gratuito" ? "Usar grátis" : "Assinar plano"}
+              {plano.nome === "Gratuito" ? t("planos.botao.gratis") : t("planos.botao.assinar")}
             </Text>
           </TouchableOpacity>
         </View>
@@ -177,7 +198,7 @@ export default function TelaPlanos() {
         onPress={() => selecionarPlano("Gratuito")}
       >
         <Ionicons name="close-circle-outline" size={20} color="#FFFFFF" />
-        <Text style={styles.txtCancelar}>CANCELAR MINHA ASSINATURA</Text>
+        <Text style={styles.txtCancelar}>{t("planos.botao.cancelarAssinatura")}</Text>
       </TouchableOpacity>
     </ScrollView>
   );

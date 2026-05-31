@@ -14,11 +14,13 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
 import { useTema } from "../src/RemedioJa/contexts/TemaContext";
 import { UserService } from "../src/RemedioJa/database/databaseService";
 
 export default function MeuQrCodeScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { cores, escalaFonte } = useTema();
   const fs = (b: number) => b * escalaFonte;
 
@@ -47,14 +49,14 @@ export default function MeuQrCodeScreen() {
   const copiar = async () => {
     if (!codigo) return;
     Clipboard.setString(codigo);
-    Alert.alert("Copiado!", "Código copiado para a área de transferência.");
+    Alert.alert(t("meuQrCode.copiado.titulo"), t("meuQrCode.copiado.descricao"));
   };
 
   const compartilhar = async () => {
     if (!codigo) return;
     await Share.share({
-      message: `Meu código RemédioJá: ${codigo}\n\nUse este código no app para me vincular como cuidador.`,
-      title: "Meu código RemédioJá",
+      message: `${t("meuQrCode.compartilharMsg")} ${codigo}\n\n${t("meuQrCode.compartilharInstrucao")}`,
+      title: t("meuQrCode.titulo"),
     });
   };
 
@@ -75,7 +77,7 @@ export default function MeuQrCodeScreen() {
           <Ionicons name="arrow-back" size={24} color={cores.primaria} />
         </TouchableOpacity>
         <Text style={[styles.titulo, { color: cores.primaria, fontSize: fs(18) }]}>
-          Meu QR Code
+          {t("meuQrCode.titulo")}
         </Text>
         <View style={{ width: 32 }} />
       </View>
@@ -87,7 +89,7 @@ export default function MeuQrCodeScreen() {
           <View style={styles.semCodigo}>
             <Ionicons name="alert-circle-outline" size={64} color={cores.textoMuted} />
             <Text style={[styles.semCodigoTexto, { color: cores.textoSub, fontSize: fs(15) }]}>
-              Código não disponível.{"\n"}Apenas usuários do tipo Idoso possuem QR Code.
+              {t("meuQrCode.naoDisponivel")}
             </Text>
           </View>
         ) : (
@@ -97,7 +99,7 @@ export default function MeuQrCodeScreen() {
             </View>
 
             <Text style={[styles.instrucao, { color: cores.textoSub, fontSize: fs(14) }]}>
-              Mostre este QR Code ao seu cuidador para que ele escaneie e seja vinculado à sua conta.
+              {t("meuQrCode.instrucao")}
             </Text>
 
             <View style={[styles.qrContainer, { backgroundColor: cores.fundoCard }]}>
@@ -111,13 +113,13 @@ export default function MeuQrCodeScreen() {
 
             <View style={[styles.codigoCard, { backgroundColor: cores.fundoCard, borderColor: "#9B59B640" }]}>
               <Text style={[styles.codigoLabel, { color: cores.textoMuted, fontSize: fs(11) }]}>
-                CÓDIGO DE VINCULAÇÃO
+                {t("meuQrCode.codigoLabel")}
               </Text>
               <Text style={[styles.codigoValor, { color: cores.primaria, fontSize: fs(28) }]}>
                 {codigo}
               </Text>
               <Text style={[styles.codigoSub, { color: cores.textoSub, fontSize: fs(12) }]}>
-                Compartilhe este código se o cuidador não puder escanear o QR
+                {t("meuQrCode.codigoSub")}
               </Text>
             </View>
 
@@ -129,7 +131,7 @@ export default function MeuQrCodeScreen() {
               >
                 <Ionicons name="copy-outline" size={20} color="#9B59B6" />
                 <Text style={[styles.btnAcaoTexto, { color: "#9B59B6", fontSize: fs(14) }]}>
-                  Copiar
+                  {t("meuQrCode.copiar")}
                 </Text>
               </TouchableOpacity>
 
@@ -140,7 +142,7 @@ export default function MeuQrCodeScreen() {
               >
                 <Ionicons name="share-social-outline" size={20} color={cores.primaria} />
                 <Text style={[styles.btnAcaoTexto, { color: cores.primaria, fontSize: fs(14) }]}>
-                  Compartilhar
+                  {t("meuQrCode.compartilhar")}
                 </Text>
               </TouchableOpacity>
             </View>
