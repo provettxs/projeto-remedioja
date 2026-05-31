@@ -249,7 +249,7 @@ export default function ConfiguracoesScreen() {
                     return;
                 }
                 const resultado = await LocalAuthentication.authenticateAsync({
-                    promptMessage: "Confirme sua identidade para ativar a biometria",
+                    promptMessage: t("configuracoes.alertas.biometriaPrompt"),
                     cancelLabel: t("configuracoes.alertas.cancelar"),
                 });
                 if (!resultado.success) return;
@@ -327,15 +327,15 @@ export default function ConfiguracoesScreen() {
             label: t("configuracoes.preferencias.idioma"),
             sublabel:
                 idiomaAtual === "en"
-                    ? "English"
+                    ? t("configuracoes.preferencias.idiomaEnglish")
                     : idiomaAtual === "es"
-                        ? "Español"
-                        : "Português (Brasil)",
+                        ? t("configuracoes.preferencias.idiomaEspanhol")
+                        : t("configuracoes.preferencias.idiomaPortugues"),
             tipo: "nav",
             onPress: () =>
                 Alert.alert(t("configuracoes.preferencias.idioma"), t("configuracoes.preferencias.idiomaDialogo"), [
                     {
-                        text: "Português (Brasil)",
+                        text: t("configuracoes.preferencias.idiomaPortugues"),
                         onPress: () => {
                             i18n.changeLanguage("pt");
                             setIdiomaAtual("pt");
@@ -343,7 +343,7 @@ export default function ConfiguracoesScreen() {
                         },
                     },
                     {
-                        text: "English",
+                        text: t("configuracoes.preferencias.idiomaEnglish"),
                         onPress: () => {
                             i18n.changeLanguage("en");
                             setIdiomaAtual("en");
@@ -351,7 +351,7 @@ export default function ConfiguracoesScreen() {
                         },
                     },
                     {
-                        text: "Español",
+                        text: t("configuracoes.preferencias.idiomaEspanhol"),
                         onPress: () => {
                             i18n.changeLanguage("es");
                             setIdiomaAtual("es");
@@ -400,7 +400,7 @@ export default function ConfiguracoesScreen() {
             tipo: "nav",
             onPress: () =>
                 Linking.openURL(
-                    "mailto:suporte@remedioja.com.br?subject=Suporte%20RemédioJá",
+                    `mailto:suporte@remedioja.com.br?subject=${encodeURIComponent(t("configuracoes.suporte.emailSubject"))}`,
                 ),
         },
         {
@@ -644,7 +644,7 @@ export default function ConfiguracoesScreen() {
                             onPress={() => {
                                 setModalAtivo(null);
                                 Linking.openURL(
-                                    "mailto:suporte@remedioja.com.br?subject=Suporte%20RemédioJá",
+                                    `mailto:suporte@remedioja.com.br?subject=${encodeURIComponent(t("configuracoes.suporte.emailSubject"))}`,
                                 );
                             }}
                         >

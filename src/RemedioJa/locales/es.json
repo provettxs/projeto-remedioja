@@ -194,6 +194,7 @@
     "suporte": {
       "faq": "Ayuda / FAQ",
       "faleConosco": "Contáctanos",
+      "emailSubject": "Soporte RemédioJá",
       "privacidade": "Política de Privacidad",
       "sobre": "Acerca de RemédioJá",
       "sobreSub": "Versión 1.0.0"
@@ -278,6 +279,23 @@
       "modal": {
         "selecionarPaciente": "Seleccionar paciente"
       },
+      "fallback": {
+        "medico": "Médico"
+      },
+      "relatorio": {
+        "titulo": "Informe Médico",
+        "medico": "Médico:",
+        "paciente": "Paciente:",
+        "adesao": "Adherencia al Tratamiento",
+        "diasCorretos": "Días correctos",
+        "diasComFalha": "Días con fallo",
+        "evolucao": "Evolución (últimos días)",
+        "alertas": "Alertas",
+        "historico": "Historial",
+        "sos": "Frecuencia de SOS",
+        "ultimos7Dias": "Últimos 7 días",
+        "ultimos30Dias": "Últimos 30 días"
+      },
       "adesao": {
         "titulo": "Adherencia al Tratamiento",
         "bom": "✅ Buen seguimiento",
@@ -297,7 +315,8 @@
       "sos": {
         "titulo": "Frecuencia de SOS",
         "ultimos7Dias": "Últimos 7 días",
-        "ultimos30Dias": "Últimos 30 días"
+        "ultimos30Dias": "Últimos 30 días",
+        "eventos": "eventos"
       },
       "botoes": {
         "gerarDadosTeste": "GENERAR MIS DATOS DE PRUEBA",
@@ -309,6 +328,7 @@
         "nenhumPacienteVinculado": "Aún no tienes pacientes vinculados a tu cuenta.",
         "erroAoCarregarPacientes": "Error al cargar pacientes.",
         "erroAoCarregarDashboard": "Error al cargar el panel",
+        "vincular": "🔗 Haz clic aquí para vincular",
         "nenhumDado": "No se encontraron datos.",
         "sucesso": "Éxito",
         "dadosDeTeste": "¡Datos de prueba creados para tu cuenta!",

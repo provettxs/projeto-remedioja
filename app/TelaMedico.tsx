@@ -1,12 +1,12 @@
-import React, { useEffect, useState, useRef, useCallback } from 'react';
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View, Modal, Alert, Image } from 'react-native';
-import { buscarDashboardMedico, buscarPacientesDoMedico, DashboardMedico, } from '../src/RemedioJa/services/medicoDashboardService';
 import * as Print from 'expo-print';
+import { useFocusEffect, useRouter } from 'expo-router';
 import * as Sharing from 'expo-sharing';
-import BarraNavegacaoMedico from '../src/RemedioJa/components/BarraNavegacaoMedico';
-import { useRouter, useFocusEffect } from 'expo-router';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from "react-i18next";
+import { ActivityIndicator, Image, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import BarraNavegacaoMedico from '../src/RemedioJa/components/BarraNavegacaoMedico';
+import { buscarDashboardMedico, buscarPacientesDoMedico, DashboardMedico, } from '../src/RemedioJa/services/medicoDashboardService';
 
 
 export default function TelaMedico() {
@@ -16,7 +16,7 @@ export default function TelaMedico() {
     const scrollViewRef = useRef<ScrollView>(null);
 
     const [medicoId, setMedicoId] = useState<string | number | null>(null);
-    const [nomeUsuario, setNomeUsuario] = useState<string>("Médico");
+    const [nomeUsuario, setNomeUsuario] = useState<string>(t("telaMedico.fallback.medico"));
     const [pacientes, setPacientes] = useState<{ id: string | number; nome: string }[]>([]);
     const [idosoSelecionadoId, setIdosoSelecionadoId] = useState<string | number | null>(null);
     const [dados, setDados] = useState<DashboardMedico | null>(null);
@@ -33,7 +33,7 @@ export default function TelaMedico() {
 
                 if (usuarioLogado && usuarioLogado.id) {
                     setMedicoId(usuarioLogado.id);
-                    setNomeUsuario(usuarioLogado.nome || "Médico");
+                    setNomeUsuario(usuarioLogado.nome || t("telaMedico.fallback.medico"));
                     setPerfilFoto(usuarioLogado.foto_perfil || usuarioLogado.foto || null);
                 } else {
                     setErro(t("telaMedico.alertas.usuarioNaoIdentificado"));
@@ -66,21 +66,21 @@ export default function TelaMedico() {
         const html = `
     <html>
       <body style="font-family: Arial; padding: 20px;">
-        <h1>Relatório Médico</h1>
+        <h1>${t("telaMedico.relatorio.titulo")}</h1>
 
-        <h2>Médico: ${nomeMedico}</h2>
-        <h3>Paciente: ${paciente.nome}</h3>
+        <h2>${t("telaMedico.relatorio.medico")} ${nomeMedico}</h2>
+        <h3>${t("telaMedico.relatorio.paciente")} ${paciente.nome}</h3>
 
         <hr/>
 
-        <h2>Adesão ao Tratamento</h2>
+        <h2>${t("telaMedico.relatorio.adesao")}</h2>
         <p><strong>${adesao.percentual}%</strong></p>
-        <p>Dias corretos: ${adesao.diasCorretos}</p>
-        <p>Dias com falha: ${adesao.diasFalha}</p>
+        <p>${t("telaMedico.relatorio.diasCorretos")}: ${adesao.diasCorretos}</p>
+        <p>${t("telaMedico.relatorio.diasComFalha")}: ${adesao.diasFalha}</p>
 
         <hr/>
 
-        <h2>Evolução (últimos dias)</h2>
+        <h2>${t("telaMedico.relatorio.evolucao")}</h2>
         <ul>
           ${evolucao
                 .map((e) => `<li>${e.dia} - ${e.percentual}%</li>`)
@@ -89,23 +89,23 @@ export default function TelaMedico() {
 
         <hr/>
 
-        <h2>Alertas</h2>
+        <h2>${t("telaMedico.relatorio.alertas")}</h2>
         <ul>
           ${alertas.map((a) => `<li>${a}</li>`).join('')}
         </ul>
 
         <hr/>
 
-        <h2>Histórico</h2>
+        <h2>${t("telaMedico.relatorio.historico")}</h2>
         <ul>
           ${historico.map((h) => `<li>${h.texto}</li>`).join('')}
         </ul>
 
         <hr/>
 
-        <h2>Frequência SOS</h2>
-        <p>Últimos 7 dias: ${frequenciaSOS.ultimos7Dias}</p>
-        <p>Últimos 30 dias: ${frequenciaSOS.ultimos30Dias}</p>
+        <h2>${t("telaMedico.relatorio.sos")}</h2>
+        <p>${t("telaMedico.relatorio.ultimos7Dias")}: ${frequenciaSOS.ultimos7Dias}</p>
+        <p>${t("telaMedico.relatorio.ultimos30Dias")}: ${frequenciaSOS.ultimos30Dias}</p>
 
       </body>
     </html>
@@ -190,7 +190,7 @@ export default function TelaMedico() {
                     onPress={() => router.push('/vincular')} 
                 >
                     <Text style={styles.linkButtonText}>
-                        🔗 CLIQUE AQUI PARA VINCULAR
+                        {t("telaMedico.alertas.vincular")}
                     </Text>
                 </TouchableOpacity>
             </View>
@@ -236,7 +236,7 @@ export default function TelaMedico() {
                         </View>
                         <View style={styles.textosPerfil}>
                             <Text style={styles.doctorName} numberOfLines={1}>{nomeUsuario}</Text>
-                            <Text style={styles.subtextoPerfil}>Visão Geral do Paciente</Text>
+                            <Text style={styles.subtextoPerfil}>{t("telaMedico.visaoGeral")}</Text>
                         </View>
                     </View>
 
@@ -424,10 +424,10 @@ export default function TelaMedico() {
                 <View style={styles.card}>
                     <Text style={styles.cardTitle}>🚑 {t("telaMedico.sos.titulo")}</Text>
                     <Text style={styles.infoText}>
-                        {t("telaMedico.sos.ultimos7Dias")}: {frequenciaSOS.ultimos7Dias} eventos
+                        {t("telaMedico.sos.ultimos7Dias")}: {frequenciaSOS.ultimos7Dias} {t("telaMedico.sos.eventos")}
                     </Text>
                     <Text style={styles.infoText}>
-                        {t("telaMedico.sos.ultimos30Dias")}: {frequenciaSOS.ultimos30Dias} eventos
+                        {t("telaMedico.sos.ultimos30Dias")}: {frequenciaSOS.ultimos30Dias} {t("telaMedico.sos.eventos")}
                     </Text>
                 </View>
 

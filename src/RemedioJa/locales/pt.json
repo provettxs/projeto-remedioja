@@ -197,6 +197,7 @@
     "suporte": {
       "faq": "Ajuda / FAQ",
       "faleConosco": "Fale Conosco",
+      "emailSubject": "Suporte RemédioJá",
       "privacidade": "Política de Privacidade",
       "sobre": "Sobre o RemédioJá",
       "sobreSub": "Versão 1.0.0"
@@ -318,6 +319,23 @@
     "modal": {
       "selecionarPaciente": "Selecionar paciente"
     },
+    "fallback": {
+      "medico": "Médico"
+    },
+    "relatorio": {
+      "titulo": "Relatório Médico",
+      "medico": "Médico:",
+      "paciente": "Paciente:",
+      "adesao": "Adesão ao Tratamento",
+      "diasCorretos": "Dias corretos",
+      "diasComFalha": "Dias com falha",
+      "evolucao": "Evolução (últimos dias)",
+      "alertas": "Alertas",
+      "historico": "Histórico",
+      "sos": "Frequência de SOS",
+      "ultimos7Dias": "Últimos 7 dias",
+      "ultimos30Dias": "Últimos 30 dias"
+    },
     "adesao": {
       "titulo": "Adesão do tratamento",
       "bom": "✅ Bom acompanhamento",
@@ -337,7 +355,8 @@
     "sos": {
       "titulo": "Frequência de SOS",
       "ultimos7Dias": "Últimos 7 dias",
-      "ultimos30Dias": "Últimos 30 dias"
+      "ultimos30Dias": "Últimos 30 dias",
+      "eventos": "eventos"
     },
     "botoes": {
       "gerarDadosTeste": "GERAR MEUS DADOS DE TESTE",

@@ -194,6 +194,7 @@
     "suporte": {
       "faq": "Help / FAQ",
       "faleConosco": "Contact Us",
+      "emailSubject": "RemédioJá Support",
       "privacidade": "Privacy Policy",
       "sobre": "About RemédioJá",
       "sobreSub": "Version 1.0.0"
@@ -297,6 +298,23 @@
       "modal": {
         "selecionarPaciente": "Select patient"
       },
+      "fallback": {
+        "medico": "Doctor"
+      },
+      "relatorio": {
+        "titulo": "Medical Report",
+        "medico": "Doctor:",
+        "paciente": "Patient:",
+        "adesao": "Treatment Adherence",
+        "diasCorretos": "Correct days",
+        "diasComFalha": "Days with failure",
+        "evolucao": "Evolution (latest days)",
+        "alertas": "Alerts",
+        "historico": "History",
+        "sos": "SOS Frequency",
+        "ultimos7Dias": "Last 7 days",
+        "ultimos30Dias": "Last 30 days"
+      },
       "adesao": {
         "titulo": "Treatment Adherence",
         "bom": "✅ Good follow-up",
@@ -316,7 +334,8 @@
       "sos": {
         "titulo": "SOS Frequency",
         "ultimos7Dias": "Last 7 days",
-        "ultimos30Dias": "Last 30 days"
+        "ultimos30Dias": "Last 30 days",
+        "eventos": "events"
       },
       "botoes": {
         "gerarDadosTeste": "GENERATE MY TEST DATA",
@@ -328,6 +347,7 @@
         "nenhumPacienteVinculado": "You don't have any patients linked to your account yet.",
         "erroAoCarregarPacientes": "Error loading patients.",
         "erroAoCarregarDashboard": "Error loading dashboard",
+        "vincular": "🔗 Click here to link",
         "nenhumDado": "No data found.",
         "sucesso": "Success",
         "dadosDeTeste": "Test data created for your account!",
