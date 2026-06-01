@@ -92,3 +92,29 @@ As ferramentas empregadas no projeto foram selecionadas pela facilidade de colab
 |Figma / LucidChart|Design e Diagramas|Utilizados para desenhar as telas de alto contraste e modelar o Diagrama de Casos de Uso.|
 
 <sub><em>Referências: MICROSOFT PLANNER; VS CODE; EXPO; GITHUB; WHATSAPP; FIGMA; LUCIDCHART.</em></sub>
+
+## APIs e Serviços Utilizados
+
+Para a implementação das funcionalidades do RemédioJá, foram utilizados módulos nativos do ecossistema Expo e React Native, responsáveis por fornecer acesso aos recursos do dispositivo móvel.
+
+| API/Biblioteca              | Finalidade                                                              |
+| --------------------------- | ----------------------------------------------------------------------- |
+| Expo Notifications          | Criação de lembretes e notificações para horários de medicamentos.      |
+| Expo Camera                 | Captura de imagens de receitas médicas e medicamentos.                  |
+| Expo Image Picker           | Seleção de imagens da galeria do dispositivo.                           |
+| Expo Image Manipulator      | Processamento e edição de imagens capturadas.                           |
+| Expo Local Authentication   | Autenticação biométrica por impressão digital ou reconhecimento facial. |
+| Expo Location               | Acesso à localização do dispositivo quando necessário.                  |
+| Expo SQLite                 | Armazenamento local dos dados de medicamentos e usuários.               |
+| Async Storage               | Persistência de configurações e preferências da aplicação.              |
+| Expo File System            | Gerenciamento de arquivos locais.                                       |
+| Expo Sharing                | Compartilhamento de informações e documentos.                           |
+| Expo Device                 | Obtenção de informações do dispositivo.                                 |
+| Expo Battery                | Monitoramento do estado da bateria do aparelho.                         |
+| Expo Localization / i18next | Suporte à internacionalização e múltiplos idiomas.                      |
+| Expo Haptics                | Feedback tátil para melhorar a experiência do usuário.                  |
+| Expo Web Browser            | Abertura de páginas externas no navegador do dispositivo.               |
+
+Essas bibliotecas foram selecionadas por oferecerem integração nativa com o React Native, documentação abrangente e compatibilidade com a plataforma Expo, contribuindo para a implementação das funcionalidades de acessibilidade, gerenciamento de medicamentos e experiência do usuário presentes no projeto.
+
+<sub><em>Referências: EXPO DOCUMENTATION; REACT NATIVE DOCUMENTATION; EXPO NOTIFICATIONS; EXPO CAMERA; EXPO LOCAL AUTHENTICATION; EXPO SQLITE; I18NEXT; REACT I18NEXT; ASYNC STORAGE.</em></sub>
