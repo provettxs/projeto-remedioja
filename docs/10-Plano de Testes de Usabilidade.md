@@ -44,7 +44,7 @@ Abaixo,  principais cenários para o RemedioJá:
 
 ---
 
-**Cenário 2 – Registro manual de medicamento**
+**Cenário 2 – Registro Manual de Medicamento**
 
 **Objetivo:** Avaliar a facilidade em registrar manualmente um remedio.
 
@@ -61,7 +61,7 @@ Abaixo,  principais cenários para o RemedioJá:
 
 ---
 
-**Cenário 3 – Confirmação de dose diária (Marcar como "tomado")**
+**Cenário 3 – Confirmação de Dose Diária (Marcar como "tomado")**
 
 **Objetivo:** Avaliar a eficiência e usabilidade do processo de registrar que um remédio foi ingerido.
 
@@ -76,7 +76,7 @@ Abaixo,  principais cenários para o RemedioJá:
 **Critério(s) de Sucesso(s):** O usuário encontra a funcionalidade rapidamente e conclui a confirmação da dose em menos de 1 minuto, compreendendo o feedback visual de sucesso do aplicativo.
 
 ---
-**Cenário 4 – Edição de um medicamento existente.**
+**Cenário 4 – Edição de um Medicamento Existente.**
 
 **Objetivo:** Avaliar a clareza e a facilidade em alterar os dados de um tratamento já cadastrado.
 
@@ -93,7 +93,7 @@ Abaixo,  principais cenários para o RemedioJá:
 
 ---
 
-**Cenário 5 – Exclusão ou suspensão de um medicamento**
+**Cenário 5 – Exclusão ou Suspensão de um Medicamento**
 
 **Objetivo:** Avaliar a facilidade de interromper os alertas removendo ou arquivando um remédio que não é mais necessário.
 
