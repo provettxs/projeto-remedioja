@@ -13,7 +13,7 @@ RemédioJá
 
 ## Conjunto de Slides (Estrutura)
 
-[Slide 1](docs\img\slides\01.png)
+<img src="docs\img\slides\01.png">
 [Slide 2](docs\img\slides\02.png)
 [Slide 3](docs\img\slides\03.png)
 [Slide 4](docs\img\slides\04.png)
