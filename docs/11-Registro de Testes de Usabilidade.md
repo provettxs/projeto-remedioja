@@ -68,9 +68,9 @@ O registro de testes de usabilidade é um documento ou planilha onde são coleta
 
 | Usuário | Tempo Total (seg) | Quantidade de Toques | Tarefa foi concluída? (Sim/Não) | Erros Cometidos | Feedback do Usuário |
 | :--- | :---: | :---: | :---: | :--- | :--- |
-| **Usuário 1** | 165s | 14 | Sim |Não encontrou o botão de editar de imediato. Clicou várias vezes no nome do remédio esperando abrir o formulário antes de notar o menu de opções. |"O botão de editar fica muito escondido naqueles três pontinhos. Eu demorei bastante para achar."  |
+| **Usuário 1** | 115s | 14 | Sim |Não encontrou o botão de editar de imediato. Clicou várias vezes no nome do remédio esperando abrir o formulário antes de notar o menu de opções. |"O botão de editar fica muito escondido naqueles três pontinhos. Eu demorei bastante para achar."  |
 | **Usuário 2** |42s | 5 | Sim | Nenhum.| "Foi tranquilo, já estou acostumado com menus assim." |
-| **Usuário 3** | 178s| 18 | Sim |Tentou excluir o remédio para cadastrar um novo do zero com a dose certa, até perceber o botão "Editar" na tela de detalhes. | "Quase apaguei o remédio todo porque não via a opção de mudar só a dosagem. Podia ser mais claro." |
+| **Usuário 3** | 143s| 18 | Sim |Tentou excluir o remédio para cadastrar um novo do zero com a dose certa, até perceber o botão "Editar" na tela de detalhes. | "Quase apaguei o remédio todo porque não via a opção de mudar só a dosagem. Podia ser mais claro." |
 | **Usuário 4** | 38s| 4 | Sim |Nenhum. | "Achei bem rápido e prático." |
 | **Usuário 5** | 45s| 5 | Sim | Nenhum.| "Não tive problemas, salvou certinho." |
 
@@ -88,7 +88,6 @@ O registro de testes de usabilidade é um documento ou planilha onde são coleta
 | **Usuário 5** |22s | 3 | Sim |Nenhum. | "Fácil de achar e funcionou como eu esperava." |
 
 ---
-
 
 ###  Cenário 7: Consulta de Vínculos e Pacientes (Perfil Cuidador)
 **Contexto:** O cuidador acessa o aplicativo para verificar quais idosos estão conectados à sua conta de monitoramento.
@@ -124,16 +123,22 @@ O registro de testes de usabilidade é um documento ou planilha onde são coleta
     *   **Cenário 1 (Login):** 100%
     *   **Cenário 2 (Cadastro de Remédio):** 100%
     *   **Cenário 3 (Tela de Alarme):** 100%
-    *   **Cenário 4 (Lista de Pacientes):** 80% *(1 desvio planejado por perfil de Idoso)*
-    *   **Cenário 5 (Dashboard):** 80% *(1 abandono real por barreira de acessibilidade visual)*
+    *   **Cenário 4 (Botão tomado):** 100%
+    *   **Cenário 5 (Edição de Remedio):** 100%
+    *   **Cenário 6 (Exclusão de Remedio):** 100%
+    *   **Cenário 7 (Lista de Pacientes):** 80% *(1 desvio planejado por perfil de Idoso)*
+    *   **Cenário 8 (Dashboard):** 80% *(1 abandono real por barreira de acessibilidade visual)*
 *   **Tempo Médio para Completar cada Cenário:**
     *   **Cenário 1:** 51.8 segundos
     *   **Cenário 2:** 91.4 segundos
     *   **Cenário 3:** 8.8 segundos
-    *   **Cenário 4:** 24.0 segundos *(Considerando apenas usuários qualificados)*
-    *   **Cenário 5:** 20.7 segundos *(Considerando apenas usuários qualificados)*
+    *   **Cenário 4:** 29,4 segundos
+    *   **Cenário 5:** 76,6 segundos
+    *   **Cenário 6:** 46,6 segundos
+    *   **Cenário 7:** 24.0 segundos *(Considerando apenas usuários qualificados)*
+    *   **Cenário 8:** 20.7 segundos *(Considerando apenas usuários qualificados)*
 *   **Número Médio de Erros Cometidos por Tarefa:** 1.2 erros por usuário (concentrados nos participantes de perfil técnico básico).
-*   **Taxa de Abandono Geral:** 8% (2 tarefas não concluídas de um total de 25 interações).
+*   **Taxa de Abandono Geral:** 5% (2 tarefas não concluídas de um total de 40 interações).
 
 ---
 
