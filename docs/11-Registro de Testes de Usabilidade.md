@@ -5,9 +5,9 @@ O registro de testes de usabilidade é um documento ou planilha onde são coleta
 ## Perfil dos usuários que participaram do teste
 - Usuário 1: 45 anos, nível básico incompleto, conhecimento básico tecnologia
 - Usuário 2: 18 anos, nível superior incompleto, conhecimento avançado tecnologia
-- Usuário 1: 70 anos, nível básico incompleto, conhecimento básico tecnologia
-- Usuário 2: 25 anos, nível superior completo, conhecimento avançado tecnologia
-- Usuário 2: 28 anos, nível superior completo, conhecimento avançado tecnologia
+- Usuário 3: 70 anos, nível básico incompleto, conhecimento básico tecnologia
+- Usuário 4: 25 anos, nível superior completo, conhecimento avançado tecnologia
+- Usuário 5: 28 anos, nível superior completo, conhecimento avançado tecnologia
 
 ##  Tabelas de Registro dos Testes de Usabilidade
 
@@ -63,29 +63,29 @@ O registro de testes de usabilidade é um documento ou planilha onde são coleta
 
 ---
 
-###  Cenário 5: 
-**Contexto:** 
+###  Cenário 5: Edição de um Medicamento Existente
+**Contexto:** O usuário foi a uma consulta médica de retorno e o médico alterou a dosagem de um remédio que ele já toma. Ele precisa atualizar essa informação no aplicativo.
 
 | Usuário | Tempo Total (seg) | Quantidade de Toques | Tarefa foi concluída? (Sim/Não) | Erros Cometidos | Feedback do Usuário |
 | :--- | :---: | :---: | :---: | :--- | :--- |
-| **Usuário 1** | | 1 | Sim | |  |
-| **Usuário 2** | | 1 | Sim | |  |
-| **Usuário 3** | | 1 | Sim | |  |
-| **Usuário 4** | | 1 | Sim | |  |
-| **Usuário 5** | | 1 | Sim | |  |
+| **Usuário 1** | 165s | 14 | Sim |Não encontrou o botão de editar de imediato. Clicou várias vezes no nome do remédio esperando abrir o formulário antes de notar o menu de opções. |"O botão de editar fica muito escondido naqueles três pontinhos. Eu demorei bastante para achar."  |
+| **Usuário 2** |42s | 5 | Sim | Nenhum.| "Foi tranquilo, já estou acostumado com menus assim." |
+| **Usuário 3** | 178s| 18 | Sim |Tentou excluir o remédio para cadastrar um novo do zero com a dose certa, até perceber o botão "Editar" na tela de detalhes. | "Quase apaguei o remédio todo porque não via a opção de mudar só a dosagem. Podia ser mais claro." |
+| **Usuário 4** | 38s| 4 | Sim |Nenhum. | "Achei bem rápido e prático." |
+| **Usuário 5** | 45s| 5 | Sim | Nenhum.| "Não tive problemas, salvou certinho." |
 
 ---
 
-###  Cenário 6: 
-**Contexto:** 
+###  Cenário 6: Exclusão ou Suspensão de um Medicamento
+**Contexto:** O tratamento com um determinado antibiótico chegou ao fim (ou o médico mandou suspender o uso). O usuário precisa retirar esse remédio do aplicativo para parar de receber notificações.
 
 | Usuário | Tempo Total (seg) | Quantidade de Toques | Tarefa foi concluída? (Sim/Não) | Erros Cometidos | Feedback do Usuário |
 | :--- | :---: | :---: | :---: | :--- | :--- |
-| **Usuário 1** | | 1 | Sim | |  |
-| **Usuário 2** | | 1 | Sim | |  |
-| **Usuário 3** | | 1 | Sim | |  |
-| **Usuário 4** | | 1 | Sim | |  |
-| **Usuário 5** | | 1 | Sim | |  |
+| **Usuário 1** | 65s | 9 | Sim | Procurou um botão de "arquivar" nas configurações gerais do aplicativo antes de abrir o medicamento específico para tentar excluir. | "Fiquei com receio de clicar em excluir e apagar todo o histórico de quando eu tomei. Fiquei caçando um botão de 'desativar'." |
+| **Usuário 2** | 28s| 3 | Sim |Nenhum. | "Rápido e prático, a mensagem de confirmação ajuda a não apagar sem querer." |
+| **Usuário 3** | 93s| 12 | Sim | Entrou na tela de edição e tentou alterar a 'data final' para o dia anterior em vez de usar a função específica de exclusão/suspensão. | "Achei que se eu mudasse a data do fim do tratamento ele pararia de tocar sozinho. Demorei um pouco para achar o botão da lixeira." |
+| **Usuário 4** | 25s| 3 | Sim | Nenhum.| "Super direto ao ponto, sumiu da lista na hora." |
+| **Usuário 5** |22s | 3 | Sim |Nenhum. | "Fácil de achar e funcionou como eu esperava." |
 
 ---
 
