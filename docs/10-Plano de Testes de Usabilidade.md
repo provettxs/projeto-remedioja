@@ -26,9 +26,25 @@ O plano de testes visa:
 
 ## Definição de cenários de teste
 
-Abaixo, cinco cenários principais para o RemedioJá:
+Abaixo,  principais cenários para o RemedioJá:
 
-**Cenário 1 – Registro manual de medicamento**
+**Cenário 1 – Autenticação e Entrada no Sistema**
+
+**Objetivo:** Avaliar a clareza, a facilidade e a eficiência do processo de login no aplicativo.
+
+**Contexto:** O usuário realiza o login para acessar as funcionalidades do aplicativo.
+
+**Tarefa(s):** 
+- Abrir o aplicativo e localizar a área de login.
+- Preencher os campos obrigatórios com suas credenciais (e-mail e senha).
+- Clicar no botão de "Entrar no APP".
+- Confirmar se o acesso foi concedido e se a tela principal foi carregada.
+
+**Critério(s) de Sucesso(s):** O usuário consegue concluir o login de forma intuitiva em até 1 minuto, sem pedir ajuda, e compreende o que deve ser feito caso erre a senha.
+
+---
+
+**Cenário 2 – Registro manual de medicamento**
 
 **Objetivo:** Avaliar a facilidade em registrar manualmente um remedio.
 
@@ -45,7 +61,7 @@ Abaixo, cinco cenários principais para o RemedioJá:
 
 ---
 
-**Cenário 2 – Confirmação de dose diária (Marcar como "tomado")**
+**Cenário 3 – Confirmação de dose diária (Marcar como "tomado")**
 
 **Objetivo:** Avaliar a eficiência e usabilidade do processo de registrar que um remédio foi ingerido.
 
@@ -60,7 +76,7 @@ Abaixo, cinco cenários principais para o RemedioJá:
 **Critério(s) de Sucesso(s):** O usuário encontra a funcionalidade rapidamente e conclui a confirmação da dose em menos de 1 minuto, compreendendo o feedback visual de sucesso do aplicativo.
 
 ---
-**Cenário 3 – Edição de um medicamento existente.**
+**Cenário 4 – Edição de um medicamento existente.**
 
 **Objetivo:** Avaliar a clareza e a facilidade em alterar os dados de um tratamento já cadastrado.
 
@@ -77,7 +93,7 @@ Abaixo, cinco cenários principais para o RemedioJá:
 
 ---
 
-**Cenário 4 – Exclusão ou suspensão de um medicamento**
+**Cenário 5 – Exclusão ou suspensão de um medicamento**
 
 **Objetivo:** Avaliar a facilidade de interromper os alertas removendo ou arquivando um remédio que não é mais necessário.
 
@@ -94,7 +110,7 @@ Abaixo, cinco cenários principais para o RemedioJá:
 
 ---
 
-**Cenário 5 – Verificação do Dashboard de Adesão (Histórico do Paciente)**
+**Cenário 6 – Verificação do Dashboard de Adesão (Histórico do Paciente)**
 
 **Objetivo:** Avaliar a facilidade e a rapidez com que o médico consegue acessar e interpretar os dados de tratamento de um de seus pacientes.
 
