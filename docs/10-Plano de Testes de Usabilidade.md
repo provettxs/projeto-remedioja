@@ -28,7 +28,7 @@ O plano de testes visa:
 
 Abaixo,  principais cenários para o RemedioJá:
 
-**Cenário 1 – Autenticação e Entrada no Sistema**
+**Cenário 1 – Autenticação e Entrada no Sistema.**
 
 **Objetivo:** Avaliar a clareza, a facilidade e a eficiência do processo de login no aplicativo.
 
@@ -44,7 +44,7 @@ Abaixo,  principais cenários para o RemedioJá:
 
 ---
 
-**Cenário 2 – Registro Manual de Medicamento**
+**Cenário 2 – Registro Manual de Medicamento.**
 
 **Objetivo:** Avaliar a facilidade em registrar manualmente um remedio.
 
@@ -61,7 +61,22 @@ Abaixo,  principais cenários para o RemedioJá:
 
 ---
 
-**Cenário 3 – Confirmação de Dose Diária (Marcar como "tomado")**
+**Cenário 3 – Resposta ao Alarme de Medicamento.**
+
+**Objetivo:** Avaliar a percepção do alerta e a facilidade de interação do usuário com a tela de alarme/urgência para confirmar a ingestão do remédio.
+
+**Contexto:** O aplicativo dispara o alarme sonoro e vibratório e o usuario precisa confirmar que tomou a dose na tela de urgência.
+
+**Tarefa(s):** 
+- Reconhecer o disparo do alarme (som e vibração) vindo do aplicativo.
+- Visualizar e compreender as informações destacadas na tela de urgência (nome do medicamento e dosagem).
+- Interagir com a tela para confirmar que a dose foi tomada (ex: clicar no botão grande de "Confirmar")
+
+**Critério(s) de Sucesso(s):** O usuário percebe o alarme, compreende qual remédio deve tomar e consegue confirmar a ingestão em até 1 minuto de forma autônoma, sem demonstrar confusão com a interface.
+
+---
+
+**Cenário 4 – Confirmação de Dose Diária (Marcar como "tomado").**
 
 **Objetivo:** Avaliar a eficiência e usabilidade do processo de registrar que um remédio foi ingerido.
 
@@ -76,7 +91,7 @@ Abaixo,  principais cenários para o RemedioJá:
 **Critério(s) de Sucesso(s):** O usuário encontra a funcionalidade rapidamente e conclui a confirmação da dose em menos de 1 minuto, compreendendo o feedback visual de sucesso do aplicativo.
 
 ---
-**Cenário 4 – Edição de um Medicamento Existente.**
+**Cenário 5 – Edição de um Medicamento Existente.**
 
 **Objetivo:** Avaliar a clareza e a facilidade em alterar os dados de um tratamento já cadastrado.
 
@@ -93,7 +108,7 @@ Abaixo,  principais cenários para o RemedioJá:
 
 ---
 
-**Cenário 5 – Exclusão ou Suspensão de um Medicamento**
+**Cenário 6 – Exclusão ou Suspensão de um Medicamento.**
 
 **Objetivo:** Avaliar a facilidade de interromper os alertas removendo ou arquivando um remédio que não é mais necessário.
 
@@ -110,7 +125,7 @@ Abaixo,  principais cenários para o RemedioJá:
 
 ---
 
-**Cenário 6 – Verificação do Dashboard de Adesão (Histórico do Paciente)**
+**Cenário 7 – Verificação do Dashboard de Adesão (Histórico do Paciente).**
 
 **Objetivo:** Avaliar a facilidade e a rapidez com que o médico consegue acessar e interpretar os dados de tratamento de um de seus pacientes.
 
