@@ -146,7 +146,7 @@ O registro de testes de usabilidade é um documento ou planilha onde são coleta
 
 1.  **Tratamento de Automações Mobile (Cenário 1):** Usuários idosos frequentemente caem em armadilhas de teclado nativo de smartphones, como primeiras letras convertidas em maiúsculas automaticamente em campos de senha sensíveis ao caso (`secureTextEntry`) ou o corretor inserindo espaços extras.
 2.  **Urgência vs Acessibilidade (Cenário 3):** A resposta ao alarme foi o maior sucesso do ecossistema. O uso de um botão com dimensões expandidas e cores de alto contraste eliminou completamente a taxa de erro, mesmo para usuários com restrições visuais acentuadas.
-3.  **Complexidade de Gráficos (Cenário 5):** Telas com dados estatísticos compactados e legendas de tamanho reduzido geram cansaço visual e exclusão cognitiva para usuários da terceira idade.
+3.  **Complexidade de Gráficos (Cenário 7):** Telas com dados estatísticos compactados e legendas de tamanho reduzido geram cansaço visual e exclusão cognitiva para usuários da terceira idade.
 
 ---
 
