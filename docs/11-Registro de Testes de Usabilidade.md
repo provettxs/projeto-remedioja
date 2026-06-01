@@ -50,7 +50,7 @@ O registro de testes de usabilidade é um documento ou planilha onde são coleta
 
 ---
 
-###  Cenário 4: Consulta de Vínculos e Pacientes (Perfil Cuidador)
+###  Cenário 7: Consulta de Vínculos e Pacientes (Perfil Cuidador)
 **Contexto:** O cuidador acessa o aplicativo para verificar quais idosos estão conectados à sua conta de monitoramento.
 
 | Usuário | Tempo Total (seg) | Quantidade de Toques | Tarefa foi concluída? (Sim/Não) | Erros Cometidos | Feedback do Usuário |
@@ -63,7 +63,7 @@ O registro de testes de usabilidade é um documento ou planilha onde são coleta
 
 ---
 
-###  Cenário 5: Verificação do Dashboard de Adesão (Histórico do Paciente)
+###  Cenário 8: Verificação do Dashboard de Adesão (Histórico do Paciente)
 **Contexto:** O cuidador abre o histórico gráfico para conferir a porcentagem de medicamentos tomados corretamente na semana.
 
 | Usuário | Tempo Total (seg) | Quantidade de Toques | Tarefa foi concluída? (Sim/Não) | Erros Cometidos | Feedback do Usuário |
