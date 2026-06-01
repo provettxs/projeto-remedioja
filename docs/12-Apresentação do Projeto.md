@@ -13,16 +13,16 @@ RemédioJá
 
 ## Conjunto de Slides (Estrutura)
 
-<img src="./img/slides/01.png">
-<img src="./img/slides/02.png">
-<img src="./img/slides/03.png">
-<img src="./img/slides/04.png">
-<img src="./img/slides/05.png">
-<img src="./img/slides/06.png">
-<img src="./img/slides/07.png">
-<img src="./img/slides/08.png">
-<img src="./img/slides/09.png">
-<img src="./img/slides/10.png">
-<img src="./img/slides/11.png">
-<img src="./img/slides/12.png">
-<img src="./img/slides/13.png">
+<img src="./img/slides/01.png" alt="Slide 1">
+<img src="./img/slides/02.png" alt="Slide 2">
+<img src="./img/slides/03.png" alt="Slide 3">
+<img src="./img/slides/04.png" alt="Slide 4">
+<img src="./img/slides/05.png" alt="Slide 5">
+<img src="./img/slides/06.png" alt="Slide 6">
+<img src="./img/slides/07.png" alt="Slide 7">
+<img src="./img/slides/08.png" alt="Slide 8">
+<img src="./img/slides/09.png" alt="Slide 9">
+<img src="./img/slides/10.png" alt="Slide 10">
+<img src="./img/slides/11.png" alt="Slide 11">
+<img src="./img/slides/12.png" alt="Slide 12">
+<img src="./img/slides/13.png" alt="Slide 13">
