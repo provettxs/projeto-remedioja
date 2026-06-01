@@ -26,9 +26,25 @@ O plano de testes visa:
 
 ## Definição de cenários de teste
 
-Abaixo, cinco cenários principais para o RemedioJá:
+Abaixo,  principais cenários para o RemedioJá:
 
-**Cenário 1 – Registro manual de medicamento**
+**Cenário 1 – Autenticação e Entrada no Sistema.**
+
+**Objetivo:** Avaliar a clareza, a facilidade e a eficiência do processo de login no aplicativo.
+
+**Contexto:** O usuário realiza o login para acessar as funcionalidades do aplicativo.
+
+**Tarefa(s):** 
+- Abrir o aplicativo e localizar a área de login.
+- Preencher os campos obrigatórios com suas credenciais (e-mail e senha).
+- Clicar no botão de "Entrar no APP".
+- Confirmar se o acesso foi concedido e se a tela principal foi carregada.
+
+**Critério(s) de Sucesso(s):** O usuário consegue concluir o login de forma intuitiva em até 1 minuto, sem pedir ajuda, e compreende o que deve ser feito caso erre a senha.
+
+---
+
+**Cenário 2 – Registro Manual de Medicamento.**
 
 **Objetivo:** Avaliar a facilidade em registrar manualmente um remedio.
 
@@ -45,7 +61,22 @@ Abaixo, cinco cenários principais para o RemedioJá:
 
 ---
 
-**Cenário 2 – Confirmação de dose diária (Marcar como "tomado")**
+**Cenário 3 – Resposta ao Alarme de Medicamento.**
+
+**Objetivo:** Avaliar a percepção do alerta e a facilidade de interação do usuário com a tela de alarme/urgência para confirmar a ingestão do remédio.
+
+**Contexto:** O aplicativo dispara o alarme sonoro e vibratório e o usuario precisa confirmar que tomou a dose na tela de urgência.
+
+**Tarefa(s):** 
+- Reconhecer o disparo do alarme (som e vibração) vindo do aplicativo.
+- Visualizar e compreender as informações destacadas na tela de urgência (nome do medicamento e dosagem).
+- Interagir com a tela para confirmar que a dose foi tomada (ex: clicar no botão grande de "Confirmar")
+
+**Critério(s) de Sucesso(s):** O usuário percebe o alarme, compreende qual remédio deve tomar e consegue confirmar a ingestão em até 1 minuto de forma autônoma, sem demonstrar confusão com a interface.
+
+---
+
+**Cenário 4 – Confirmação de Dose Diária (Marcar como "tomado").**
 
 **Objetivo:** Avaliar a eficiência e usabilidade do processo de registrar que um remédio foi ingerido.
 
@@ -54,13 +85,13 @@ Abaixo, cinco cenários principais para o RemedioJá:
 **Tarefa(s):** 
 - Acessar a tela principal (dashboard) ou a lista de atividades do dia.
 - Localizar o lembrete do medicamento agendado para o horário atual.
-- Clicar na opção para confirmar a ingestão (ex: botão "Tomado" ou um check).
+- Clicar na opção para confirmar a ingestão (botão "Marcar como tomado")
 - Verificar se o status do medicamento foi atualizado visualmente na tela.
 
 **Critério(s) de Sucesso(s):** O usuário encontra a funcionalidade rapidamente e conclui a confirmação da dose em menos de 1 minuto, compreendendo o feedback visual de sucesso do aplicativo.
 
 ---
-**Cenário 3 – Edição de um medicamento existente.**
+**Cenário 5 – Edição de um Medicamento Existente.**
 
 **Objetivo:** Avaliar a clareza e a facilidade em alterar os dados de um tratamento já cadastrado.
 
@@ -77,7 +108,7 @@ Abaixo, cinco cenários principais para o RemedioJá:
 
 ---
 
-**Cenário 4 – Exclusão ou suspensão de um medicamento**
+**Cenário 6 – Exclusão ou Suspensão de um Medicamento.**
 
 **Objetivo:** Avaliar a facilidade de interromper os alertas removendo ou arquivando um remédio que não é mais necessário.
 
@@ -86,7 +117,7 @@ Abaixo, cinco cenários principais para o RemedioJá:
 **Tarefa(s):** 
 - Acessar a lista de medicamentos ativos.
 - Localizar o medicamento que teve o tratamento finalizado.
-- Encontrar a opção de "Excluir", "Arquivar" ou "Suspender".
+- Encontrar a opção de "Excluir".
 - Confirmar a ação na mensagem de aviso do sistema (se houver).
 - Verificar se o medicamento não aparece mais na lista de lembretes ativos.
 
@@ -94,7 +125,23 @@ Abaixo, cinco cenários principais para o RemedioJá:
 
 ---
 
-**Cenário 5 – Monitoramento da adesão do paciente pelo médico**
+**Cenário 7 – Consulta de Vínculos e Pacientes (Medico/Cuidador).**
+
+**Objetivo:** Avaliar a clareza e a facilidade de navegação para um Nedico/cuidador localizar e visualizar a lista de idosos sob o seu monitoramento.
+
+**Contexto:** O medico/cuidador acessa o aplicativo para verificar quais idosos estão conectados à sua conta de monitoramento.
+
+**Tarefa(s):** 
+- Acessar o aplicativo utilizando uma conta já logada com o perfil de Medico/cuidador.
+- Identificar e acessar a seção destinada a "Pacientes", no menu principal.
+- Visualizar a lista de perfis conectados.
+- Selecionar o perfil de um idoso específico para confirmar se a navegação leva corretamente às informações ou ao histórico daquela pessoa.
+
+**Critério(s) de Sucesso(s):** O usuário encontra a lista de idosos vinculados rapidamente, em até 1 minuto, sem hesitação prolongada ou erros de clique, compreendendo perfeitamente quem são as pessoas sob os seus cuidados.
+
+---
+
+**Cenário 8 – Verificação do Dashboard de Adesão (Histórico do Paciente).**
 
 **Objetivo:** Avaliar a facilidade e a rapidez com que o médico consegue acessar e interpretar os dados de tratamento de um de seus pacientes.
 

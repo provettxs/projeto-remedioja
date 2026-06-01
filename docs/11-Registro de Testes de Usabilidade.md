@@ -5,9 +5,9 @@ O registro de testes de usabilidade é um documento ou planilha onde são coleta
 ## Perfil dos usuários que participaram do teste
 - Usuário 1: 45 anos, nível básico incompleto, conhecimento básico tecnologia
 - Usuário 2: 18 anos, nível superior incompleto, conhecimento avançado tecnologia
-- Usuário 1: 70 anos, nível básico incompleto, conhecimento básico tecnologia
-- Usuário 2: 25 anos, nível superior completo, conhecimento avançado tecnologia
-- Usuário 2: 28 anos, nível superior completo, conhecimento avançado tecnologia
+- Usuário 3: 70 anos, nível básico incompleto, conhecimento básico tecnologia
+- Usuário 4: 25 anos, nível superior completo, conhecimento avançado tecnologia
+- Usuário 5: 28 anos, nível superior completo, conhecimento avançado tecnologia
 
 ##  Tabelas de Registro dos Testes de Usabilidade
 
@@ -50,7 +50,46 @@ O registro de testes de usabilidade é um documento ou planilha onde são coleta
 
 ---
 
-###  Cenário 4: Consulta de Vínculos e Pacientes (Perfil Cuidador)
+###  Cenário 4: Confirmação de Dose Diária (Marcar como "tomado")
+**Contexto:** O usuário acabou de tomar o seu medicamento do horário atual e precisa registrar no aplicativo que a dose foi ingerida corretamente.
+
+| Usuário | Tempo Total (seg) | Quantidade de Toques | Tarefa foi concluída? (Sim/Não) | Erros Cometidos | Feedback do Usuário |
+| :--- | :---: | :---: | :---: | :--- | :--- |
+| **Usuário 1** | 55s | 3 | Sim |Demorou a perceber que o status tinha mudado para 'tomado' devido a um feedback visual sutil. | "Eu cliquei, mas fiquei na dúvida se tinha ido mesmo até notar que o ícone mudou." |
+| **Usuário 2** | 12s | 2 | Sim | Nenhum.|"Fácil e rápido. O botão de confirmar é grande e visível."  |
+| **Usuário 3** | 45s | 4 | Sim | Clicou no nome do remédio para tentar confirmar antes de encontrar o botão específico.| "Achei que clicando no nome já confirmava, mas vi o botão de 'tomado' logo depois." |
+| **Usuário 4** | 15s | 2 | Sim | Nenhum. | "Bem prático, gostei que o card ficou verdinho depois que eu cliquei." |
+| **Usuário 5** | 20s | 2 | Sim |Nenhum.| "Simples e direto, sem enrolação." |
+
+---
+
+###  Cenário 5: Edição de um Medicamento Existente
+**Contexto:** O usuário foi a uma consulta médica de retorno e o médico alterou a dosagem de um remédio que ele já toma. Ele precisa atualizar essa informação no aplicativo.
+
+| Usuário | Tempo Total (seg) | Quantidade de Toques | Tarefa foi concluída? (Sim/Não) | Erros Cometidos | Feedback do Usuário |
+| :--- | :---: | :---: | :---: | :--- | :--- |
+| **Usuário 1** | 115s | 14 | Sim |Não encontrou o botão de editar de imediato. Clicou várias vezes no nome do remédio esperando abrir o formulário antes de notar o menu de opções. |"O botão de editar fica muito escondido naqueles três pontinhos. Eu demorei bastante para achar."  |
+| **Usuário 2** |42s | 5 | Sim | Nenhum.| "Foi tranquilo, já estou acostumado com menus assim." |
+| **Usuário 3** | 143s| 18 | Sim |Tentou excluir o remédio para cadastrar um novo do zero com a dose certa, até perceber o botão "Editar" na tela de detalhes. | "Quase apaguei o remédio todo porque não via a opção de mudar só a dosagem. Podia ser mais claro." |
+| **Usuário 4** | 38s| 4 | Sim |Nenhum. | "Achei bem rápido e prático." |
+| **Usuário 5** | 45s| 5 | Sim | Nenhum.| "Não tive problemas, salvou certinho." |
+
+---
+
+###  Cenário 6: Exclusão ou Suspensão de um Medicamento
+**Contexto:** O tratamento com um determinado antibiótico chegou ao fim (ou o médico mandou suspender o uso). O usuário precisa retirar esse remédio do aplicativo para parar de receber notificações.
+
+| Usuário | Tempo Total (seg) | Quantidade de Toques | Tarefa foi concluída? (Sim/Não) | Erros Cometidos | Feedback do Usuário |
+| :--- | :---: | :---: | :---: | :--- | :--- |
+| **Usuário 1** | 65s | 9 | Sim | Procurou um botão de "arquivar" nas configurações gerais do aplicativo antes de abrir o medicamento específico para tentar excluir. | "Fiquei com receio de clicar em excluir e apagar todo o histórico de quando eu tomei. Fiquei caçando um botão de 'desativar'." |
+| **Usuário 2** | 28s| 3 | Sim |Nenhum. | "Rápido e prático, a mensagem de confirmação ajuda a não apagar sem querer." |
+| **Usuário 3** | 93s| 12 | Sim | Entrou na tela de edição e tentou alterar a 'data final' para o dia anterior em vez de usar a função específica de exclusão/suspensão. | "Achei que se eu mudasse a data do fim do tratamento ele pararia de tocar sozinho. Demorei um pouco para achar o botão da lixeira." |
+| **Usuário 4** | 25s| 3 | Sim | Nenhum.| "Super direto ao ponto, sumiu da lista na hora." |
+| **Usuário 5** |22s | 3 | Sim |Nenhum. | "Fácil de achar e funcionou como eu esperava." |
+
+---
+
+###  Cenário 7: Consulta de Vínculos e Pacientes (Perfil Cuidador)
 **Contexto:** O cuidador acessa o aplicativo para verificar quais idosos estão conectados à sua conta de monitoramento.
 
 | Usuário | Tempo Total (seg) | Quantidade de Toques | Tarefa foi concluída? (Sim/Não) | Erros Cometidos | Feedback do Usuário |
@@ -63,7 +102,7 @@ O registro de testes de usabilidade é um documento ou planilha onde são coleta
 
 ---
 
-###  Cenário 5: Verificação do Dashboard de Adesão (Histórico do Paciente)
+###  Cenário 8: Verificação do Dashboard de Adesão (Histórico do Paciente)
 **Contexto:** O cuidador abre o histórico gráfico para conferir a porcentagem de medicamentos tomados corretamente na semana.
 
 | Usuário | Tempo Total (seg) | Quantidade de Toques | Tarefa foi concluída? (Sim/Não) | Erros Cometidos | Feedback do Usuário |
@@ -84,16 +123,22 @@ O registro de testes de usabilidade é um documento ou planilha onde são coleta
     *   **Cenário 1 (Login):** 100%
     *   **Cenário 2 (Cadastro de Remédio):** 100%
     *   **Cenário 3 (Tela de Alarme):** 100%
-    *   **Cenário 4 (Lista de Pacientes):** 80% *(1 desvio planejado por perfil de Idoso)*
-    *   **Cenário 5 (Dashboard):** 80% *(1 abandono real por barreira de acessibilidade visual)*
+    *   **Cenário 4 (Botão tomado):** 100%
+    *   **Cenário 5 (Edição de Remedio):** 100%
+    *   **Cenário 6 (Exclusão de Remedio):** 100%
+    *   **Cenário 7 (Lista de Pacientes):** 80% *(1 desvio planejado por perfil de Idoso)*
+    *   **Cenário 8 (Dashboard):** 80% *(1 abandono real por barreira de acessibilidade visual)*
 *   **Tempo Médio para Completar cada Cenário:**
     *   **Cenário 1:** 51.8 segundos
     *   **Cenário 2:** 91.4 segundos
     *   **Cenário 3:** 8.8 segundos
-    *   **Cenário 4:** 24.0 segundos *(Considerando apenas usuários qualificados)*
-    *   **Cenário 5:** 20.7 segundos *(Considerando apenas usuários qualificados)*
+    *   **Cenário 4:** 29,4 segundos
+    *   **Cenário 5:** 76,6 segundos
+    *   **Cenário 6:** 46,6 segundos
+    *   **Cenário 7:** 24.0 segundos *(Considerando apenas usuários qualificados)*
+    *   **Cenário 8:** 20.7 segundos *(Considerando apenas usuários qualificados)*
 *   **Número Médio de Erros Cometidos por Tarefa:** 1.2 erros por usuário (concentrados nos participantes de perfil técnico básico).
-*   **Taxa de Abandono Geral:** 8% (2 tarefas não concluídas de um total de 25 interações).
+*   **Taxa de Abandono Geral:** 5% (2 tarefas não concluídas de um total de 40 interações).
 
 ---
 
@@ -101,7 +146,7 @@ O registro de testes de usabilidade é um documento ou planilha onde são coleta
 
 1.  **Tratamento de Automações Mobile (Cenário 1):** Usuários idosos frequentemente caem em armadilhas de teclado nativo de smartphones, como primeiras letras convertidas em maiúsculas automaticamente em campos de senha sensíveis ao caso (`secureTextEntry`) ou o corretor inserindo espaços extras.
 2.  **Urgência vs Acessibilidade (Cenário 3):** A resposta ao alarme foi o maior sucesso do ecossistema. O uso de um botão com dimensões expandidas e cores de alto contraste eliminou completamente a taxa de erro, mesmo para usuários com restrições visuais acentuadas.
-3.  **Complexidade de Gráficos (Cenário 5):** Telas com dados estatísticos compactados e legendas de tamanho reduzido geram cansaço visual e exclusão cognitiva para usuários da terceira idade.
+3.  **Complexidade de Gráficos (Cenário 7):** Telas com dados estatísticos compactados e legendas de tamanho reduzido geram cansaço visual e exclusão cognitiva para usuários da terceira idade.
 
 ---
 

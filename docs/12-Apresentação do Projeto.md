@@ -1,27 +1,28 @@
 # Apresentação
 
-<span style="color:red">Pré-requisitos: Todos os demais artefatos</span>
-
-Conjunto de slides em um arquivo PowerPoint ou PDF com a apresentação do projeto contemplando todos os itens trabalhados nos demais artefatos.
-
 ## Título do Projeto
 
-Nome e marca do projeto
+RemédioJá – Aplicativo para Controle de Horários e Uso Correto de Medicamentos.
 
 ## Identidade Visual (Marca, Design)
 
-O grupo deve ter o cuidado em utilizar figuras, imagens, e cores dentro do contexto da solução proposta, de forma a manter a temática do problema.
-
-> **Links Úteis**:
-> - [10 dicas de design para slides](https://rockcontent.com/blog/design-para-slides/)
-> - [7 dicas de design para criar apresentações de PowerPoint incríveis e eficientes](https://www.shutterstock.com/pt/blog/7-dicas-de-design-para-criar-apresentacoes-de-powerpoint-incriveis-e-eficientes)
-> - [Especialista do TED dá 10 dicas para criar slides eficazes e bonitos](https://soap.com.br/blog/especialista-do-ted-da-10-dicas-para-criar-slides-eficazes-e-bonitos)
+  - Azul (#004080): Utilizado para a marca, títulos e botões secundários, transmitindo confiança e calma.
+  - Verde Claro (#28A745): Cor exclusiva para o botão "MARCAR COMO TOMADO", indicando sucesso e segurança.
+  - Amarelo (#FFEB3B): Utilizado para estados de atenção, como bateria baixa ou estoque acabando.
+  - Vermelho (#FF3B30): Reservado estritamente para o botão "PEDIR AJUDA (EMERGÊNCIA)".
 
 ## Conjunto de Slides (Estrutura)
 
-O grupo deve distribuir de forma coerente o conteúdo a ser apresentado, dentro do tempo determinado. Importante ressaltar a importância da descrição clara de todo o andamento do projeto, insumos gerados e requisitos atendidos.
- 
-> **Links Úteis**:
-> - [A regra 10-20-30 para apresentações de sucesso](https://revistapegn.globo.com/Noticias/noticia/2014/07/regra-10-20-30-para-apresentacoes-de-sucesso.html)
-> - [Top Tips for Effective Presentations](https://www.skillsyouneed.com/present/presentation-tips.html)
-> - [How to make a great presentation](https://www.ted.com/playlists/574/how_to_make_a_great_presentation)
+<img src="./img/slides/01.png" alt="Slide 1">
+<img src="./img/slides/02.png" alt="Slide 2">
+<img src="./img/slides/03.png" alt="Slide 3">
+<img src="./img/slides/04.png" alt="Slide 4">
+<img src="./img/slides/05.png" alt="Slide 5">
+<img src="./img/slides/06.png" alt="Slide 6">
+<img src="./img/slides/07.png" alt="Slide 7">
+<img src="./img/slides/08.png" alt="Slide 8">
+<img src="./img/slides/09.png" alt="Slide 9">
+<img src="./img/slides/10.png" alt="Slide 10">
+<img src="./img/slides/11.png" alt="Slide 11">
+<img src="./img/slides/12.png" alt="Slide 12">
+<img src="./img/slides/13.png" alt="Slide 13">
