@@ -2,7 +2,7 @@
 
 ## Título do Projeto
 
-RemédioJá
+RemédioJá – Aplicativo para Controle de Horários e Uso Correto de Medicamentos.
 
 ## Identidade Visual (Marca, Design)
 
