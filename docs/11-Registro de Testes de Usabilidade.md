@@ -50,6 +50,46 @@ O registro de testes de usabilidade é um documento ou planilha onde são coleta
 
 ---
 
+###  Cenário 4: Confirmação de Dose Diária (Marcar como "tomado")
+**Contexto:** O usuário acabou de tomar o seu medicamento do horário atual e precisa registrar no aplicativo que a dose foi ingerida corretamente.
+
+| Usuário | Tempo Total (seg) | Quantidade de Toques | Tarefa foi concluída? (Sim/Não) | Erros Cometidos | Feedback do Usuário |
+| :--- | :---: | :---: | :---: | :--- | :--- |
+| **Usuário 1** | 55s | 3 | Sim |Demorou a perceber que o status tinha mudado para 'tomado' devido a um feedback visual sutil. | "Eu cliquei, mas fiquei na dúvida se tinha ido mesmo até notar que o ícone mudou." |
+| **Usuário 2** | 12s | 2 | Sim | Nenhum.|"Fácil e rápido. O botão de confirmar é grande e visível."  |
+| **Usuário 3** | 45s | 4 | Sim | Clicou no nome do remédio para tentar confirmar antes de encontrar o botão específico.| "Achei que clicando no nome já confirmava, mas vi o botão de 'tomado' logo depois." |
+| **Usuário 4** | 15s | 2 | Sim | Nenhum. | "Bem prático, gostei que o card ficou verdinho depois que eu cliquei." |
+| **Usuário 5** | 20s | 2 | Sim |Nenhum.| "Simples e direto, sem enrolação." |
+
+---
+
+###  Cenário 5: 
+**Contexto:** 
+
+| Usuário | Tempo Total (seg) | Quantidade de Toques | Tarefa foi concluída? (Sim/Não) | Erros Cometidos | Feedback do Usuário |
+| :--- | :---: | :---: | :---: | :--- | :--- |
+| **Usuário 1** | | 1 | Sim | |  |
+| **Usuário 2** | | 1 | Sim | |  |
+| **Usuário 3** | | 1 | Sim | |  |
+| **Usuário 4** | | 1 | Sim | |  |
+| **Usuário 5** | | 1 | Sim | |  |
+
+---
+
+###  Cenário 6: 
+**Contexto:** 
+
+| Usuário | Tempo Total (seg) | Quantidade de Toques | Tarefa foi concluída? (Sim/Não) | Erros Cometidos | Feedback do Usuário |
+| :--- | :---: | :---: | :---: | :--- | :--- |
+| **Usuário 1** | | 1 | Sim | |  |
+| **Usuário 2** | | 1 | Sim | |  |
+| **Usuário 3** | | 1 | Sim | |  |
+| **Usuário 4** | | 1 | Sim | |  |
+| **Usuário 5** | | 1 | Sim | |  |
+
+---
+
+
 ###  Cenário 7: Consulta de Vínculos e Pacientes (Perfil Cuidador)
 **Contexto:** O cuidador acessa o aplicativo para verificar quais idosos estão conectados à sua conta de monitoramento.
 
