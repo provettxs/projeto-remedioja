@@ -125,7 +125,23 @@ Abaixo,  principais cenários para o RemedioJá:
 
 ---
 
-**Cenário 7 – Verificação do Dashboard de Adesão (Histórico do Paciente).**
+**Cenário 7 – Consulta de Vínculos e Pacientes (Medico/Cuidador).**
+
+**Objetivo:** Avaliar a clareza e a facilidade de navegação para um Nedico/cuidador localizar e visualizar a lista de idosos sob o seu monitoramento.
+
+**Contexto:** O medico/cuidador acessa o aplicativo para verificar quais idosos estão conectados à sua conta de monitoramento.
+
+**Tarefa(s):** 
+- Acessar o aplicativo utilizando uma conta já logada com o perfil de Medico/cuidador.
+- Identificar e acessar a seção destinada a "Pacientes", no menu principal.
+- Visualizar a lista de perfis conectados.
+- Selecionar o perfil de um idoso específico para confirmar se a navegação leva corretamente às informações ou ao histórico daquela pessoa.
+
+**Critério(s) de Sucesso(s):** O usuário encontra a lista de idosos vinculados rapidamente, em até 1 minuto, sem hesitação prolongada ou erros de clique, compreendendo perfeitamente quem são as pessoas sob os seus cuidados.
+
+---
+
+**Cenário 8 – Verificação do Dashboard de Adesão (Histórico do Paciente).**
 
 **Objetivo:** Avaliar a facilidade e a rapidez com que o médico consegue acessar e interpretar os dados de tratamento de um de seus pacientes.
 
