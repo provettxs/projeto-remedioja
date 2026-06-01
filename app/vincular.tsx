@@ -2,29 +2,32 @@ import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getApp } from "@react-native-firebase/app";
 import {
-    addDoc,
-    collection,
-    getFirestore,
-    serverTimestamp,
+  addDoc,
+  collection,
+  getDocs,
+  getFirestore,
+  query,
+  serverTimestamp,
+  where,
 } from "@react-native-firebase/firestore";
 import {
-    BarcodeScanningResult,
-    CameraView,
-    useCameraPermissions,
+  BarcodeScanningResult,
+  CameraView,
+  useCameraPermissions,
 } from "expo-camera";
 import { Stack, useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-    ActivityIndicator,
-    Alert,
-    KeyboardAvoidingView,
-    Platform,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTema } from "../src/RemedioJa/contexts/TemaContext";
@@ -81,7 +84,6 @@ export default function VincularScreen() {
           setPerfilLogado(tipoNormalizado);
           setUsuarioAtual(usuario);
 
-          
           if (tipoNormalizado === "cuidador") {
             setTipoSelecionado("cuidador");
           }
@@ -114,23 +116,59 @@ export default function VincularScreen() {
           throw new Error("Usuário atual não carregado na sessão.");
         }
 
+        console.log(
+          `[Firestore] Buscando proprietário do código ${limpo} na nuvem...`,
+        );
+        const dbFirestore = getFirestore(getApp());
+        const usuariosRef = collection(dbFirestore, "usuarios");
+        const q = query(usuariosRef, where("qr_code", "==", limpo));
+        const querySnapshot = await getDocs(q);
+
+        if (querySnapshot.empty) {
+          Alert.alert(
+            t("common.erro"),
+            "Código de idoso não encontrado na nuvem. Verifique se o código está correto.",
+            [
+              {
+                text: "OK",
+                onPress: () => {
+                  setProcessando(false);
+                  setScanAtivo(true);
+                },
+              },
+            ],
+          );
+          return;
+        }
+
+        const idosoDoc = querySnapshot.docs[0];
+        const idosoDadosNuvem = idosoDoc.data();
+        const idosoIdReal = Number(idosoDoc.id);
+        const idosoNomeReal = idosoDadosNuvem.nome || "Paciente Cadastrado";
+
+        console.log(
+          `[Firestore] Idoso encontrado: ${idosoNomeReal} (ID: ${idosoIdReal})`,
+        );
+
         let resultado: any;
 
         if (perfilLogado === "cuidador") {
           console.log(
-            `[Vincular] Cuidador (ID: ${usuarioAtual.id}) vinculando código de Paciente: ${limpo}`,
+            `[Vincular] Cuidador (ID: ${usuarioAtual.id}) vinculando ID de Paciente: ${idosoIdReal}`,
           );
+
+          // Se o seu UserService ainda reclamar de tipo string, use String(idosoIdReal) para o TS compilar sem erro.
           resultado = await UserService.vincularCuidador(
-            limpo,
+            String(idosoIdReal),
             usuarioAtual.id,
           );
         } else {
           if (tipoSelecionado === "cuidador") {
             console.log(
-              `[Vincular] Idoso (ID: ${usuarioAtual.id}) vinculando código de Cuidador: ${limpo}`,
+              `[Vincular] Idoso (ID: ${usuarioAtual.id}) vinculando ID de Cuidador: ${idosoIdReal}`,
             );
             resultado = await UserService.vincularCuidador(
-              limpo,
+              String(idosoIdReal),
               usuarioAtual.id,
             );
           } else {
@@ -152,63 +190,78 @@ export default function VincularScreen() {
           );
         }
 
-        // SINCRONIZAÇÃO EM TEMPO REAL COM O FIRESTORE 
-          if (resultado.ok) {
-              try {
-                  const db = getFirestore(getApp());
+        // Localize esse bloco dentro do 'processarCodigo' na sua tela vincular.tsx:
+        if (resultado.ok) {
+          try {
+            // 🔥 CORREÇÃO: Garanta que os IDs sejam salvos como NUMBER, e não String
+            const cuidadorId =
+              perfilLogado === "cuidador" ? Number(usuarioAtual.id) : null;
+            const medicoId =
+              perfilLogado === "medico" ? Number(usuarioAtual.id) : null;
+            const idosoId =
+              perfilLogado === "cuidador"
+                ? Number(idosoIdReal)
+                : Number(usuarioAtual.id);
+            const idosoNome =
+              perfilLogado === "cuidador"
+                ? idosoNomeReal
+                : usuarioAtual.nome || "Paciente Cadastrado";
 
-                  
-                  const cuidadorId = perfilLogado === "cuidador" ? String(usuarioAtual.id) : null;
-                  const medicoId = perfilLogado === "medico" ? String(usuarioAtual.id) : null;
-                  const idosoId = perfilLogado === "idoso" ? String(usuarioAtual.id) : String(resultado.idoso_id);
+            console.log(
+              "[Firestore] Sincronizando tabela de vínculo na nuvem...",
+            );
 
-                  console.log("[Firestore] Sincronizando tabela de vínculo na nuvem...");
+            await addDoc(collection(dbFirestore, "vinculos"), {
+              token_vinculo: limpo,
+              perfil_solicitante: perfilLogado,
+              tipo_vinculado: tipoSelecionado || "idoso",
+              cuidador_id: cuidadorId, // Agora vai como número!
+              medico_id: medicoId, // Agora vai como número!
+              status: "ATIVO",
+              idoso_id: idosoId, // Agora vai como número!
+              idoso_nome: idosoNome.trim(), // Remove espaços extras
+              criado_em: serverTimestamp(),
+            });
 
-                  await addDoc(collection(db, "vinculos"), {
-                      token_vinculo: limpo,
-                      perfil_solicitante: perfilLogado,
-                      tipo_vinculado: tipoSelecionado || "idoso",
-                      cuidador_id: cuidadorId,
-                      medico_id: medicoId,
-                      status: "ATIVO",
-                      idoso_id: idosoId, 
-                      criado_em: serverTimestamp(),
-                  });
-
-                  console.log("[Firestore] Sucesso! Coleção 'vinculos' criada/atualizada na nuvem.");
-              } catch (firebaseError) {
-                  console.error("[Firestore] Erro ao espelhar vínculo na nuvem:", firebaseError);
-              }
+            console.log(
+              "[Firestore] Sucesso! Coleção 'vinculos' atualizada com IDs numéricos.",
+            );
+          } catch (firebaseError) {
+            console.error(
+              "[Firestore] Erro ao espelhar vínculo:",
+              firebaseError,
+            );
           }
+        }
 
-        Alert.alert(resultado.ok ? t("common.sucesso") : t("common.erro"), resultado.mensagem, [
-          {
-            text: "OK",
-            onPress: () => {
-              if (resultado.ok) {
-                router.back();
-              } else {
-                setProcessando(false);
-                setScanAtivo(true);
-              }
-            },
-          },
-        ]);
-      } catch (error) {
-        console.error("Erro crítico ao processar vínculo no SQLite:", error);
         Alert.alert(
-          t("common.erro"),
-          t("vincular.alertas.erroExecucao"),
+          resultado.ok ? t("common.sucesso") : t("common.erro"),
+          resultado.mensagem,
           [
             {
-              text: t("common.ok"),
+              text: "OK",
               onPress: () => {
-                setProcessando(false);
-                setScanAtivo(true);
+                if (resultado.ok) {
+                  router.back();
+                } else {
+                  setProcessando(false);
+                  setScanAtivo(true);
+                }
               },
             },
           ],
         );
+      } catch (error) {
+        console.error("Erro crítico ao processar vínculo no SQLite:", error);
+        Alert.alert(t("common.erro"), t("vincular.alertas.erroExecucao"), [
+          {
+            text: t("common.ok"),
+            onPress: () => {
+              setProcessando(false);
+              setScanAtivo(true);
+            },
+          },
+        ]);
       }
       return;
     }
@@ -225,19 +278,15 @@ export default function VincularScreen() {
         dados = JSON.parse(raw);
       } catch {
         if (!raw.startsWith("REMEDIOJA:")) {
-          Alert.alert(
-            t("common.erro"),
-            t("vincular.alertas.codigoInvalido"),
-            [
-              {
-                text: t("common.ok"),
-                onPress: () => {
-                  setProcessando(false);
-                  setScanAtivo(true);
-                },
+          Alert.alert(t("common.erro"), t("vincular.alertas.codigoInvalido"), [
+            {
+              text: t("common.ok"),
+              onPress: () => {
+                setProcessando(false);
+                setScanAtivo(true);
               },
-            ],
-          );
+            },
+          ]);
           return;
         }
 
@@ -248,7 +297,10 @@ export default function VincularScreen() {
           Alert.alert(
             t("common.erro"),
             t("vincular.alertas.tipoIncorreto", {
-              tipo: tipoNoCodigo === "cuidador" ? t("vincular.rotulo.cuidador") : t("vincular.rotulo.medico"),
+              tipo:
+                tipoNoCodigo === "cuidador"
+                  ? t("vincular.rotulo.cuidador")
+                  : t("vincular.rotulo.medico"),
             }),
             [
               {
@@ -293,9 +345,11 @@ export default function VincularScreen() {
         try {
           const db = getFirestore(getApp());
           await addDoc(collection(db, "vinculos"), {
-            token_vinculo: dados.codigo || dados.id || limpo,
-            cuidador_id: perfilLogado === "cuidador" ? usuarioAtual.id : null,
-            idoso_id: perfilLogado === "idoso" ? usuarioAtual.id : null,
+            token_vinculo: codigoVinculo,
+            // Alterado para evitar erro de tipo comparando string estrita com null
+            cuidador_id:
+              perfilLogado === "cuidador" ? String(usuarioAtual.id) : null,
+            idoso_id: perfilLogado === "idoso" ? String(usuarioAtual.id) : null,
             criado_em: serverTimestamp(),
           });
         } catch (e) {
@@ -334,19 +388,15 @@ export default function VincularScreen() {
       );
     } catch (error) {
       console.error("Erro no fluxo legado:", error);
-      Alert.alert(
-        t("common.erro"),
-        t("vincular.alertas.erroExecucao"),
-        [
-          {
-            text: "OK",
-            onPress: () => {
-              setProcessando(false);
-              setScanAtivo(true);
-            },
+      Alert.alert(t("common.erro"), t("vincular.alertas.erroExecucao"), [
+        {
+          text: "OK",
+          onPress: () => {
+            setProcessando(false);
+            setScanAtivo(true);
           },
-        ],
-      );
+        },
+      ]);
     }
   };
 
@@ -383,8 +433,8 @@ export default function VincularScreen() {
   if (
     !tipoSelecionado &&
     perfilLogado !== "idoso" &&
-      perfilLogado !== "cuidador" &&
-      perfilLogado !== "medico"
+    perfilLogado !== "cuidador" &&
+    perfilLogado !== "medico"
   ) {
     return (
       <View
@@ -431,7 +481,9 @@ export default function VincularScreen() {
             borderRadius: 12,
           }}
         >
-          <Text style={{ color: "#FFF", fontWeight: "bold" }}>{t("vincular.voltar")}</Text>
+          <Text style={{ color: "#FFF", fontWeight: "bold" }}>
+            {t("vincular.voltar")}
+          </Text>
         </TouchableOpacity>
       </View>
     );
@@ -494,7 +546,7 @@ export default function VincularScreen() {
               { color: cores.texto, fontSize: fs(20) },
             ]}
           >
-            {t("vincular.perguntaTipo")} 
+            {t("vincular.perguntaTipo")}
           </Text>
           <Text
             style={[
@@ -577,7 +629,7 @@ export default function VincularScreen() {
     );
   }
 
-  //2: Escolher o Método de Entrada 
+  //2: Escolher o Método de Entrada
   if (!modoEntrada) {
     return (
       <SafeAreaView
@@ -728,7 +780,7 @@ export default function VincularScreen() {
     );
   }
 
-  // 3a: Escaneamento via Câmera (QR) 
+  // 3a: Escaneamento via Câmera (QR)
   if (modoEntrada === "qr") {
     if (!permission?.granted) {
       return (
@@ -833,7 +885,7 @@ export default function VincularScreen() {
     );
   }
 
-  // 3b: Entrada de Texto Manual 
+  // 3b: Entrada de Texto Manual
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: cores.fundo }]}>
       <Stack.Screen options={{ headerShown: false }} />

@@ -6,20 +6,19 @@ import * as Sharing from "expo-sharing";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-    Alert,
-    Modal,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  Alert,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import BarraNavegacao from "../../src/RemedioJa/components/BarraNavegacao";
 import Calendario from "../../src/RemedioJa/components/Calendario";
 import HeaderPerfil from "../../src/RemedioJa/components/HeaderPerfil";
 import { useTema } from "../../src/RemedioJa/contexts/TemaContext";
-import { UserService } from "../../src/RemedioJa/database/databaseService";
 import { MedicamentoService } from "../../src/RemedioJa/database/medicamento_db";
 import { FirebaseSyncService } from "../../src/RemedioJa/services/FirebaseSyncService";
 
@@ -36,6 +35,7 @@ const TelaIdoso = () => {
   const [remedios, setRemedios] = useState<any[]>([]);
   const [perfilFoto, setPerfilFoto] = useState<string | null>(null);
   const [nomePlano, setNomePlano] = useState<string>("Gratuito");
+  const [idosoTelefone, setIdosoTelefone] = useState<string>("");
 
   // --- BUSCA DE DADOS NO BANCO ---
   // --- BUSCA DE DADOS NO BANCO ---
@@ -53,7 +53,7 @@ const TelaIdoso = () => {
             usuarioLogado.foto_perfil || usuarioLogado.foto || null,
           );
           setNomePlano(usuarioLogado.plano || "Gratuito");
-
+          setIdosoTelefone(usuarioLogado.telefone || "");
           // 3. Busca a lista de remédios usando o ID real do usuário
           console.log(
             `[TelaIdoso] Buscando remédios no banco para o Idoso ID: ${usuarioLogado.id}`,
@@ -114,33 +114,43 @@ const TelaIdoso = () => {
         });
       }
     } catch (error) {
-      Alert.alert(t("telaIdoso.alertas.erro"), t("telaIdoso.alertas.erroAoSalvar"));
+      Alert.alert(
+        t("telaIdoso.alertas.erro"),
+        t("telaIdoso.alertas.erroAoSalvar"),
+      );
     }
   };
 
   // --- FUNÇÃO PARA EXCLUIR ---
   const excluirRemedio = (id: number) => {
-    Alert.alert(t("telaIdoso.dialogs.excluirTitulo"), t("telaIdoso.dialogs.excluirMsg"), [
-      { text: t("telaIdoso.botoes.cancelar"), style: "cancel" },
-      {
-        text: t("telaIdoso.botoes.excluir"),
-        style: "destructive",
-        onPress: async () => {
-          try {
-            await MedicamentoService.delete(id);
-            setRemedios((prev) => prev.filter((r) => r.id !== id));
-          } catch (e) {
-            Alert.alert(t("telaIdoso.alertas.erro"), t("telaIdoso.alertas.erroAoExcluir"));
-          }
+    Alert.alert(
+      t("telaIdoso.dialogs.excluirTitulo"),
+      t("telaIdoso.dialogs.excluirMsg"),
+      [
+        { text: t("telaIdoso.botoes.cancelar"), style: "cancel" },
+        {
+          text: t("telaIdoso.botoes.excluir"),
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await MedicamentoService.delete(id);
+              setRemedios((prev) => prev.filter((r) => r.id !== id));
+            } catch (e) {
+              Alert.alert(
+                t("telaIdoso.alertas.erro"),
+                t("telaIdoso.alertas.erroAoExcluir"),
+              );
+            }
+          },
         },
-      },
-    ]);
+      ],
+    );
   };
 
   // --- FUNÇÃO PARA EDITAR ---
   const editarRemedio = (id: number) => {
     router.push({
-      pathname: "./novo-remedio",
+      pathname: "../novo-remedio",
       params: { id: id, modo: "editar" },
     });
   };
@@ -179,7 +189,10 @@ const TelaIdoso = () => {
         t("telaIdoso.limites.limiteAtingidoTitulo"),
         t("telaIdoso.limites.gratuito"),
         [
-          { text: t("telaIdoso.botoes.verPlanos"), onPress: () => router.push("../TelaPlanos") },
+          {
+            text: t("telaIdoso.botoes.verPlanos"),
+            onPress: () => router.push("../TelaPlanos"),
+          },
           { text: t("telaIdoso.botoes.agora"), style: "cancel" },
         ],
       );
@@ -192,7 +205,10 @@ const TelaIdoso = () => {
         t("telaIdoso.limites.limiteAtingidoTitulo"),
         t("telaIdoso.limites.base"),
         [
-          { text: t("telaIdoso.botoes.verPlanos"), onPress: () => router.push("../TelaPlanos") },
+          {
+            text: t("telaIdoso.botoes.verPlanos"),
+            onPress: () => router.push("../TelaPlanos"),
+          },
           { text: t("telaIdoso.botoes.agora"), style: "cancel" },
         ],
       );
@@ -205,7 +221,10 @@ const TelaIdoso = () => {
         t("telaIdoso.limites.limiteAtingidoTitulo"),
         t("telaIdoso.limites.premium"),
         [
-          { text: t("telaIdoso.botoes.verPlanos"), onPress: () => router.push("../TelaPlanos") },
+          {
+            text: t("telaIdoso.botoes.verPlanos"),
+            onPress: () => router.push("../TelaPlanos"),
+          },
           { text: t("telaIdoso.botoes.agora"), style: "cancel" },
         ],
       );
@@ -222,7 +241,10 @@ const TelaIdoso = () => {
         t("telaIdoso.sos.recursoBloquedoTitulo"),
         t("telaIdoso.sos.recursoBloquedo"),
         [
-          { text: t("telaIdoso.botoes.verPlanos"), onPress: () => router.push("../TelaPlanos") },
+          {
+            text: t("telaIdoso.botoes.verPlanos"),
+            onPress: () => router.push("../TelaPlanos"),
+          },
           { text: t("telaIdoso.botoes.cancelar"), style: "cancel" },
         ],
       );
@@ -239,13 +261,20 @@ const TelaIdoso = () => {
           onPress: async () => {
             if (!idosoId) return;
             try {
-              await UserService.acionarSOS(idosoId);
+              await FirebaseSyncService.acionarSOS(
+                idosoId,
+                nomeIdoso,
+                idosoTelefone,
+              );
               Alert.alert(
                 t("telaIdoso.sos.sosEnviado"),
                 t("telaIdoso.sos.notificados"),
               );
             } catch {
-              Alert.alert(t("telaIdoso.alertas.erro"), t("telaIdoso.alertas.erroAoEnviarSOS"));
+              Alert.alert(
+                t("telaIdoso.alertas.erro"),
+                t("telaIdoso.alertas.erroAoEnviarSOS"),
+              );
             }
           },
         },
@@ -266,7 +295,9 @@ const TelaIdoso = () => {
         >
           <View style={styles.modalContent}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitulo}>{t("telaIdoso.modal.comoAdicionar")}</Text>
+              <Text style={styles.modalTitulo}>
+                {t("telaIdoso.modal.comoAdicionar")}
+              </Text>
               <TouchableOpacity onPress={() => setModalVisivel(false)}>
                 <Ionicons name="close-circle" size={30} color="#999" />
               </TouchableOpacity>
@@ -284,7 +315,9 @@ const TelaIdoso = () => {
                 >
                   <Ionicons name="create" size={30} color="white" />
                 </View>
-                <Text style={styles.opcaoTexto}>{t("telaIdoso.modal.digitar")}</Text>
+                <Text style={styles.opcaoTexto}>
+                  {t("telaIdoso.modal.digitar")}
+                </Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.opcaoBotao}
@@ -298,7 +331,9 @@ const TelaIdoso = () => {
                 >
                   <Ionicons name="camera" size={30} color="white" />
                 </View>
-                <Text style={styles.opcaoTexto}>{t("telaIdoso.modal.tirarFoto")}</Text>
+                <Text style={styles.opcaoTexto}>
+                  {t("telaIdoso.modal.tirarFoto")}
+                </Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -311,7 +346,9 @@ const TelaIdoso = () => {
         <Text style={styles.tituloPlano}>📋 {t("telaIdoso.planoDeHoje")}</Text>
 
         {remedios.length === 0 ? (
-          <Text style={styles.textoVazio}>{t("telaIdoso.alertas.nenhumRemedio")}</Text>
+          <Text style={styles.textoVazio}>
+            {t("telaIdoso.alertas.nenhumRemedio")}
+          </Text>
         ) : (
           remedios.map((item) => {
             const isTomado = item.tomado === 1 || item.tomado === true;
@@ -376,7 +413,9 @@ const TelaIdoso = () => {
                     color="white"
                   />
                   <Text style={styles.textoBrancoBotao}>
-                    {isTomado ? t("telaIdoso.botoes.tomado") : t("telaIdoso.botoes.marcarTomado")}
+                    {isTomado
+                      ? t("telaIdoso.botoes.tomado")
+                      : t("telaIdoso.botoes.marcarTomado")}
                   </Text>
                 </TouchableOpacity>
 
@@ -386,7 +425,9 @@ const TelaIdoso = () => {
                     style={styles.botaoEditarExcluir}
                   >
                     <Ionicons name="create" size={18} color="#0081c9" />
-                    <Text style={styles.textoBotaoSecundario}>{t("telaIdoso.botoes.editar")}</Text>
+                    <Text style={styles.textoBotaoSecundario}>
+                      {t("telaIdoso.botoes.editar")}
+                    </Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity
@@ -394,7 +435,9 @@ const TelaIdoso = () => {
                     style={styles.botaoEditarExcluir}
                   >
                     <Ionicons name="trash" size={18} color="#FF3B30" />
-                    <Text style={styles.textoBotaoSecundario}>{t("telaIdoso.botoes.excluir")}</Text>
+                    <Text style={styles.textoBotaoSecundario}>
+                      {t("telaIdoso.botoes.excluir")}
+                    </Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -409,7 +452,9 @@ const TelaIdoso = () => {
           onPress={handleAdicionarRemedio}
         >
           <Ionicons name="add-circle" size={24} color="white" />
-          <Text style={styles.btnTexto}>{t("telaIdoso.botoes.adicionarRemedio")}</Text>
+          <Text style={styles.btnTexto}>
+            {t("telaIdoso.botoes.adicionarRemedio")}
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -421,7 +466,9 @@ const TelaIdoso = () => {
           activeOpacity={0.8}
         >
           <Ionicons name="warning" size={24} color="white" />
-          <Text style={styles.btnTexto}>{t("telaIdoso.botoes.pedirAjuda")}</Text>
+          <Text style={styles.btnTexto}>
+            {t("telaIdoso.botoes.pedirAjuda")}
+          </Text>
         </TouchableOpacity>
       </View>
       <BarraNavegacao />

@@ -2,22 +2,22 @@ import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getApp } from "@react-native-firebase/app";
 import {
-    collection,
-    getFirestore,
-    onSnapshot,
-    query,
-    where,
+  collection,
+  getFirestore,
+  onSnapshot,
+  query,
+  where,
 } from "@react-native-firebase/firestore";
 import { useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-    ActivityIndicator,
-    FlatList,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  FlatList,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { enviarNotificacaoNativa } from "../src/RemedioJa/services/notificacaoNativa";
@@ -70,7 +70,7 @@ export default function ListaPacientesCuidadorScreen() {
     const vinculosRef = collection(db, "vinculos");
     const qVinculos = query(
       vinculosRef,
-      where("cuidador_id", "==", cuidadorId),
+      where("cuidador_id", "==", String(cuidadorId)),
     );
 
     // Array para armazenar as funções de limpeza (unsubscribe) dos remédios de cada paciente
@@ -80,14 +80,22 @@ export default function ListaPacientesCuidadorScreen() {
       qVinculos,
       (snapshot) => {
         const listaPacientes: Paciente[] = [];
+        const idsAdicionados = new Set<number>(); // 🔥 Conjunto para rastrear IDs únicos
 
         snapshot.forEach((doc) => {
           const dados = doc.data();
           if (dados.idoso_id) {
-            listaPacientes.push({
-              id: Number(dados.idoso_id), // Sincronia com o SQLite (Ex: ID 2)
-              nome: dados.idoso_nome || t("cuidador.pacientes.semNome"),
-            });
+            const idIdoso = Number(dados.idoso_id);
+
+            // Só adiciona na lista se esse ID de idoso já não tiver entrado
+            if (!idsAdicionados.has(idIdoso)) {
+              idsAdicionados.add(idIdoso);
+
+              listaPacientes.push({
+                id: idIdoso,
+                nome: dados.idoso_nome || t("cuidador.pacientes.semNome"),
+              });
+            }
           }
         });
 
@@ -236,7 +244,7 @@ export default function ListaPacientesCuidadorScreen() {
           <View style={styles.listaWrapper}>
             <FlatList
               data={pacientes}
-              keyExtractor={(item) => String(item.id)}
+              keyExtractor={(item, index) => `${item.id}-${index}`}
               renderItem={renderPaciente}
               contentContainerStyle={styles.lista}
               showsVerticalScrollIndicator={false}

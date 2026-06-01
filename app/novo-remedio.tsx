@@ -5,17 +5,17 @@ import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-    Alert,
-    Image,
-    KeyboardAvoidingView,
-    Platform,
-    SafeAreaView,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Alert,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { MedicamentoService } from "../src/RemedioJa/database/medicamento_db";
 import { sincronizarAlertas } from "../src/RemedioJa/services/monitorRemedios";
@@ -118,7 +118,10 @@ export default function NewRemedyScreen() {
 
       // 2. Feedback profissional
       Alert.alert(t("common.sucesso"), t("novoRemedio.alertas.sucesso"), [
-        { text: t("common.ok"), onPress: () => router.replace("/tabs/TelaIdoso") },
+        {
+          text: t("common.ok"),
+          onPress: () => router.replace("/tabs/TelaIdoso"),
+        },
       ]);
     } catch (e) {
       setErro(t("novoRemedio.alertas.erroSalvar"));
@@ -141,7 +144,9 @@ export default function NewRemedyScreen() {
     <SafeAreaView style={styles.container}>
       <Stack.Screen
         options={{
-          title: params.nome ? t("novoRemedio.confirmarTitulo") : t("novoRemedio.novoTitulo"),
+          title: params.nome
+            ? t("novoRemedio.confirmarTitulo")
+            : t("novoRemedio.novoTitulo"),
           headerShown: true,
           headerTintColor: Colors.primary,
         }}
@@ -165,14 +170,16 @@ export default function NewRemedyScreen() {
           )}
 
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>{t("novoRemedio.subtitulo")}</Text>
+            <Text style={styles.cardTitle}>
+              {t("Verifique e confirme os dados")}
+            </Text>
 
             {erro ? <Text style={styles.errorText}>{erro}</Text> : null}
 
             {/* Nome do Remédio */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>
-                {t("novoRemedio.campos.nome")}{" "}
+                {t("Nome do Rémedio")}{" "}
                 <Text style={{ color: Colors.error }}>*</Text>
               </Text>
               <View
@@ -185,7 +192,7 @@ export default function NewRemedyScreen() {
                   style={styles.input}
                   value={nome}
                   onChangeText={setNome}
-                  placeholder={t("novoRemedio.placeholders.nome")}
+                  placeholder={t("Ex: Dipirona, Carga de Insulina, etc.")}
                 />
                 {nome.length > 2 && (
                   <Ionicons
@@ -199,23 +206,23 @@ export default function NewRemedyScreen() {
 
             {/* Dosagem */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>{t("novoRemedio.campos.dosagem")}</Text>
+              <Text style={styles.label}>{t("Dosagem (opcional)")} </Text>
               <TextInput
                 style={[styles.input, styles.simpleInput]}
                 value={dosagem}
                 onChangeText={setDosagem}
-                placeholder={t("novoRemedio.placeholders.dosagem")}
+                placeholder={t("Ex: 20mg, 1 comprimido, etc.")}
               />
             </View>
 
             {/* Duração (em dias) */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>{t("novoRemedio.campos.duracao")}</Text>
+              <Text style={styles.label}>{t("Duração (em dias)")}</Text>
               <TextInput
                 style={[styles.input, styles.simpleInput]}
                 value={duracaoDias}
                 onChangeText={setDuracaoDias}
-                placeholder={t("novoRemedio.placeholders.duracao")}
+                placeholder={t("Duração (em dias)")}
                 keyboardType="numeric"
               />
             </View>
@@ -223,7 +230,7 @@ export default function NewRemedyScreen() {
             {/* Horário */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>
-                {t("novoRemedio.campos.horario")} {" "}
+                {t("A que horas deseja tomar a primeira dose?")}{" "}
                 <Text style={{ color: Colors.error }}>*</Text>
               </Text>
 
@@ -237,7 +244,9 @@ export default function NewRemedyScreen() {
                   color={Colors.primary}
                 />
                 <Text style={styles.timeButtonText}>{horario}</Text>
-                <Text style={styles.timeButtonSub}>{t("novoRemedio.toqueAlterar")}</Text>
+                <Text style={styles.timeButtonSub}>
+                  {t("novoRemedio.toqueAlterar")}
+                </Text>
               </TouchableOpacity>
 
               {showPicker && (
@@ -253,7 +262,9 @@ export default function NewRemedyScreen() {
 
             {/* Frequência */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>{t("novoRemedio.campos.frequencia")}</Text>
+              <Text style={styles.label}>
+                {t("Repitir a cada quantas horas?")}{" "}
+              </Text>
               <View style={styles.frequenciaContainer}>
                 {opcoesFrequencia.map((item) => (
                   <TouchableOpacity
@@ -279,12 +290,14 @@ export default function NewRemedyScreen() {
 
             {/* Observações */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>{t("novoRemedio.campos.observacoes")}</Text>
+              <Text style={styles.label}>{t("Observações(opcional)")}</Text>
               <TextInput
                 style={[styles.input, styles.simpleInput, { height: 80 }]}
                 value={observacoes}
                 onChangeText={setObservacoes}
-                placeholder={t("novoRemedio.placeholders.observacoes")}
+                placeholder={t(
+                  "Ex: Tomar junto com alimentos, evitar dirigir após tomar, etc.",
+                )}
                 multiline
               />
             </View>
@@ -294,7 +307,7 @@ export default function NewRemedyScreen() {
               onPress={handleSalvarRemedio}
             >
               <Ionicons name="save" size={24} color="#FFF" />
-              <Text style={styles.saveButtonText}>{t("novoRemedio.botaoSalvar")}</Text>
+              <Text style={styles.saveButtonText}>{t("Salvar Remédio")}</Text>
             </TouchableOpacity>
           </View>
         </ScrollView>

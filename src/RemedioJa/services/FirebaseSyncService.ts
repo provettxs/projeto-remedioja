@@ -2,8 +2,12 @@ import { getApp } from "@react-native-firebase/app";
 import {
   addDoc,
   collection,
+  getCountFromServer,
   getFirestore,
+  query,
   serverTimestamp,
+  Timestamp,
+  where,
 } from "@react-native-firebase/firestore";
 
 export interface DadosDose {
@@ -14,7 +18,7 @@ export interface DadosDose {
 }
 
 // Inicializa o Firestore no padrão modular do Firebase
-const db = getFirestore(getApp());
+export const db = getFirestore(getApp());
 
 export const FirebaseSyncService = {
   /**
@@ -69,6 +73,87 @@ export const FirebaseSyncService = {
         "[Firebase] Erro ao sincronizar com o Firestore de forma modular:",
         error,
       );
+    }
+  },
+
+  async acionarSOS(
+    idosoId: string | number,
+    nomeIdoso: string,
+    idosoTelefone: string | null,
+  ) {
+    try {
+      console.log(
+        `[FirebaseSyncService] Disparando SOS para o Idoso ID: ${idosoId}`,
+      );
+
+      // Monta o payload exatamente como o Firestore precisa receber
+      const payloadSOS = {
+        idoso_id: idosoId,
+        idoso_nome: nomeIdoso,
+        idoso_telefone: idosoTelefone || "Telefone não cadastrado", // 👈 O salvador da pátria!
+        mensagem: `🚨 SOS acionado por ${nomeIdoso}! Verifique imediatamente.`,
+        criado_em: serverTimestamp(), // Mantém a consistência de data do Firebase
+        latitude: -22.1234, // Substitua futuramente por coordenadas reais se necessário
+        longitude: -46.1234, // Substitua futuramente por coordenadas reais se necessário
+      };
+
+      // Grava modularmente na coleção 'alertas_sos'
+      await addDoc(collection(db, "alertas_sos"), {
+        ...payloadSOS,
+        // Caso queira garantir que o "criado_em" vá como string de fallback para o seu indexador anterior:
+        // criado_em: new Date().toISOString()
+      });
+
+      console.log(
+        "[Firebase] Alerta de emergência SOS gravado com sucesso no Firestore!",
+      );
+    } catch (error) {
+      console.error(
+        "[Firebase] Erro crítico ao criar documento de SOS no Firestore:",
+        error,
+      );
+      throw error; // Repassa o erro para a tela exibir o Alert.alert de falha
+    }
+  },
+
+  async obterContagemEventosSOS(idosoId: string | number) {
+    try {
+      const agora = new Date();
+
+      // Calcular as datas retroativas
+      const data7DiasAtras = new Date();
+      data7DiasAtras.setDate(agora.getDate() - 7);
+
+      const data30DiasAtras = new Date();
+      data30DiasAtras.setDate(agora.getDate() - 30);
+
+      const referenciaColecao = collection(db, "alertas_sos");
+
+      // 1. Query para os últimos 7 dias
+      const query7Dias = query(
+        referenciaColecao,
+        where("idoso_id", "==", idosoId),
+        where("criado_em", ">=", Timestamp.fromDate(data7DiasAtras)),
+      );
+      const snapshot7Dias = await getCountFromServer(query7Dias);
+      const total7Dias = snapshot7Dias.data().count;
+
+      // 2. Query para os últimos 30 dias
+      const query30Dias = query(
+        referenciaColecao,
+        where("idoso_id", "==", idosoId),
+        where("criado_em", ">=", Timestamp.fromDate(data30DiasAtras)),
+      );
+      const snapshot30Dias = await getCountFromServer(query30Dias);
+      const total30Dias = snapshot30Dias.data().count;
+
+      return {
+        ultimos7Dias: total7Dias,
+        ultimos30Dias: total30Dias,
+      };
+    } catch (error) {
+      console.error("[Firebase] Erro ao contabilizar eventos SOS:", error);
+      return { ultimos7Dias: 0, ultimos30Dias: 0 }; // Fallback em caso de erro
     }
   },
 };
