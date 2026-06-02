@@ -244,18 +244,23 @@ export async function buscarDashboardMedico(
     notifSnapshot.forEach((d) => listaNotif.push(d.data().mensagem));
 
     const qSos = query(
-        collection(db, "eventos_sos"),
-        where("idoso_id", "==", String(idosoId)),
-        orderBy("data_hora", "desc"),
+        collection(db, "alertas_sos"), // <- Nome da coleção corrigido
+        where("idoso_id", "==", Number(idosoId)), // <- Convertido para Number conforme o banco
+        orderBy("criado_em", "desc"), // <- Nome do campo de data corrigido
         limit(3)
     );
     const sosSnapshot = await getDocs(qSos);
     const listaSos: string[] = [];
     sosSnapshot.forEach((d) => {
         const dataSos = d.data();
-        const dataHoraStr = dataSos.data_hora instanceof Timestamp
-            ? dataSos.data_hora.toDate().toISOString()
-            : dataSos.data_hora;
+
+        // Verifica o campo 'criado_em' ao invés de 'data_hora'
+        const dataHoraStr = dataSos.criado_em instanceof Timestamp
+            ? dataSos.criado_em.toDate().toISOString()
+            : dataSos.criado_em;
+
+        // Já que você tem um campo "mensagem" no banco, podemos usá-lo ou manter seu texto padrão
+        // Vou manter o formato do seu código original, mas buscando a data certa:
         listaSos.push(`Evento SOS registrado em ${formatarDataHoraBR(dataHoraStr)}`);
     });
 
@@ -279,9 +284,9 @@ export async function buscarDashboardMedico(
 
     // 6. FREQUÊNCIA DE SOS (Últimos 7 e 30 dias)
     const qSosContagem = query(
-        collection(db, "eventos_sos"),
-        where("idoso_id", "==", String(idosoId)),
-        where("data_hora", ">=", Timestamp.fromDate(trintaDiasAtras))
+        collection(db, "alertas_sos"), // <- Nome da coleção corrigido
+        where("idoso_id", "==", Number(idosoId)), // <- Convertido para Number
+        where("criado_em", ">=", Timestamp.fromDate(trintaDiasAtras)) // <- Nome do campo corrigido
     );
     const sosContagemSnapshot = await getDocs(qSosContagem);
 
@@ -290,7 +295,7 @@ export async function buscarDashboardMedico(
 
     sosContagemSnapshot.forEach((d) => {
         const data = d.data();
-        const dataHora: Timestamp = data.data_hora;
+        const dataHora: Timestamp = data.criado_em; // <- Nome do campo corrigido
         if (dataHora) {
             const dataObj = dataHora.toDate();
             sos30Dias++;
