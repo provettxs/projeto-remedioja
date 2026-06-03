@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Image, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import BarraNavegacaoMedico from '../src/RemedioJa/components/BarraNavegacaoMedico';
 import { buscarDashboardMedico, buscarPacientesDoMedico, DashboardMedico, } from '../src/RemedioJa/services/medicoDashboardService';
+import { Ionicons } from "@expo/vector-icons";
 
 
 export default function TelaMedico() {
@@ -178,6 +179,10 @@ export default function TelaMedico() {
         );
     }
 
+    const abrirCameraVinculo = () => {
+        router.push("/vincular");
+    };
+
     if (erro && !dados) {
         return (
             <View style={styles.emptyContainer}>
@@ -186,12 +191,11 @@ export default function TelaMedico() {
                 </Text>
 
                 <TouchableOpacity
-                    style={styles.linkButton}
-                    onPress={() => router.push('/vincular')} 
+                    style={styles.fab}
+                    activeOpacity={0.85}
+                    onPress={abrirCameraVinculo}
                 >
-                    <Text style={styles.linkButtonText}>
-                        {t("telaMedico.alertas.vincular")}
-                    </Text>
+                    <Ionicons name="qr-code" size={28} color="#FFFFFF" />                
                 </TouchableOpacity>
             </View>
         );
@@ -757,5 +761,21 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         textAlign: 'center',
         fontSize: 16,
+    },
+    fab: {
+        position: "absolute",
+        right: 28,
+        bottom: 42,
+        backgroundColor: "#7B61FF",
+        width: 60,
+        height: 60,
+        borderRadius: 30,
+        justifyContent: "center",
+        alignItems: "center",
+        elevation: 5,
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 3 },
+        shadowOpacity: 0.3,
+        shadowRadius: 4,
     },
 });
