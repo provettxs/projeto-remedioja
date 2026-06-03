@@ -70,7 +70,7 @@ export default function ListaPacientesCuidadorScreen() {
     const vinculosRef = collection(db, "vinculos");
     const qVinculos = query(
       vinculosRef,
-      where("cuidador_id", "==", String(cuidadorId)),
+      where("cuidador_id", "==", Number(cuidadorId)),
     );
 
     // Array para armazenar as funções de limpeza (unsubscribe) dos remédios de cada paciente

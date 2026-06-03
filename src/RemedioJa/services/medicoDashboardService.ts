@@ -1,4 +1,4 @@
-import { getApp } from "@react-native-firebase/app";
+Ôªøimport { getApp } from "@react-native-firebase/app";
 import {
     getFirestore,
     collection,
@@ -55,15 +55,24 @@ export type DashboardMedico = {
     frequenciaSOS: FrequenciaSOS;
 };
 
-// Traduz o status baseado nos textos salvos pelo seu FirebaseSyncService
+// üî• NOVA FUN√á√ÉO: Garante que a data seja lida no fuso hor√°rio do Brasil (Local) e n√£o quebre o gr√°fico
+function formatarDataChaveLocal(d: Date) {
+    const ano = d.getFullYear();
+    const mes = String(d.getMonth() + 1).padStart(2, "0");
+    const dia = String(d.getDate()).padStart(2, "0");
+    return `${ano}-${mes}-${dia}`;
+}
+
+// üî• CORRE√á√ÉO: Limpa espa√ßos em branco e letras mai√∫sculas para evitar bugs
 function traduzirStatus(statusBanco: string): "ok" | "alerta" | "erro" {
-    if (statusBanco === "No hor·rio") return "ok";
-    if (statusBanco === "Atrasado") return "alerta";
-    return "erro"; // Caso adicione 'Pulado' ou 'N„o tomado' futuramente
+    const statusLimpo = (statusBanco || "").trim().toLowerCase();
+    if (statusLimpo === "no hor√°rio") return "ok";
+    if (statusLimpo === "atrasado") return "alerta";
+    return "erro";
 }
 
 function formatarDataBR(dataStr: string) {
-    const d = new Date(dataStr + "T12:00:00"); // ForÁa o meio-dia para evitar problemas de fuso hor·rio
+    const d = new Date(dataStr + "T12:00:00");
     if (isNaN(d.getTime())) return dataStr;
     return d.toLocaleDateString("pt-BR", {
         day: "2-digit",
@@ -83,13 +92,11 @@ function formatarDataHoraBR(data: string) {
     });
 }
 
-
- // Busca os pacientes vinculados ao cuidador diretamente da coleÁ„o 'vinculos'
 export async function buscarPacientesDoMedico(medicoId: string | number): Promise<PacienteOption[]> {
     try {
         const q = query(
             collection(db, "vinculos"),
-            where("medico_id", "==", String(medicoId)),
+            where("medico_id", "==", Number(medicoId)),
             where("status", "==", "ATIVO")
         );
 
@@ -101,14 +108,13 @@ export async function buscarPacientesDoMedico(medicoId: string | number): Promis
 
             if (data.idoso_id) {
                 let nomePaciente = data.idoso_nome;
-                
+
                 if (!nomePaciente) {
                     const pacienteDoc = await getDoc(doc(db, "usuarios", String(data.idoso_id)));
 
                     if (pacienteDoc.exists() && pacienteDoc.data()?.nome) {
                         nomePaciente = pacienteDoc.data().nome;
                     } else {
-                        
                         nomePaciente = `Paciente (ID: ${data.idoso_id})`;
                     }
                 }
@@ -120,7 +126,6 @@ export async function buscarPacientesDoMedico(medicoId: string | number): Promis
             }
         }
 
-       
         return pacientes.sort((a, b) => a.nome.localeCompare(b.nome));
     } catch (error) {
         console.error("Erro ao buscar pacientes do cuidador no Firestore:", error);
@@ -133,15 +138,12 @@ export async function buscarDashboardMedico(
     idosoId: string | number
 ): Promise<DashboardMedico> {
 
-    // 1. Buscar dados b·sicos do MÈdico e do Paciente na coleÁ„o 'usuarios'
     const medicoDoc = await getDoc(doc(db, "usuarios", String(medicoId)));
     const nomeMedico = medicoDoc.exists() ? medicoDoc.data()?.nome : "Cuidador";
 
     const pacienteDoc = await getDoc(doc(db, "usuarios", String(idosoId)));
-    
     const nomePaciente = pacienteDoc.data()?.nome || "Paciente";
 
-    // 2. Preparar as datas de corte (⁄ltimos 30 dias e ⁄ltimos 7 dias)
     const hoje = new Date();
     const trintaDiasAtras = new Date();
     trintaDiasAtras.setDate(hoje.getDate() - 29);
@@ -151,7 +153,6 @@ export async function buscarDashboardMedico(
     seteDiasAtras.setDate(hoje.getDate() - 6);
     seteDiasAtras.setHours(0, 0, 0, 0);
 
-    // 3. Buscar histÛrico de medicamentos dos ˙ltimos 30 dias 
     const qMedicamentos = query(
         collection(db, "historico_medicamentos"),
         where("idoso_id", "==", String(idosoId)),
@@ -164,35 +165,34 @@ export async function buscarDashboardMedico(
     let tomados30Dias = 0;
     let total30Dias = 0;
 
-    // Objeto auxiliar para agrupar as doses por dia da semana no formato YYYY-MM-DD
     const agrupamentoDias: { [key: string]: { tomados: number; total: number } } = {};
 
-    // Inicializa o mapa com os ˙ltimos 7 dias zerados para garantir que o gr·fico n„o fique quebrado
+    // üî• CORRE√á√ÉO: Usando a fun√ß√£o de data local 
     for (let i = 6; i >= 0; i--) {
         const d = new Date();
         d.setDate(hoje.getDate() - i);
-        const dataChave = d.toISOString().split("T")[0];
+        const dataChave = formatarDataChaveLocal(d);
         agrupamentoDias[dataChave] = { tomados: 0, total: 0 };
     }
 
-    // Processa todos os documentos retornados na memÛria
     medsSnapshot.forEach((docSnap) => {
         const data = docSnap.data();
-        const status = data.status;
+
+        // üî• CORRE√á√ÉO: Limpando a string para evitar falhas de valida√ß√£o
+        const statusLimpo = (data.status || "").trim().toLowerCase();
         const criadoEm: Timestamp = data.criado_em;
 
         if (!criadoEm) return;
 
         const dataObj = criadoEm.toDate();
-        const dataChave = dataObj.toISOString().split("T")[0];
+        // üî• CORRE√á√ÉO: Extraindo a chave da data respeitando o fuso hor√°rio local
+        const dataChave = formatarDataChaveLocal(dataObj);
 
-        const foiTomado = status === "No hor·rio" || status === "Atrasado";
+        const foiTomado = statusLimpo === "no hor√°rio" || statusLimpo === "atrasado";
 
-        // Contagem global dos 30 dias
         total30Dias++;
         if (foiTomado) tomados30Dias++;
 
-        // Agrupamento por dia (usado tanto para dias corretos/falhas quanto para os 7 dias de evoluÁ„o)
         if (!agrupamentoDias[dataChave]) {
             agrupamentoDias[dataChave] = { tomados: 0, total: 0 };
         }
@@ -202,7 +202,6 @@ export async function buscarDashboardMedico(
         }
     });
 
-    // C·lculo de percentual e dias corretos/falhas
     const percentual = total30Dias > 0 ? Math.round((tomados30Dias / total30Dias) * 100) : 0;
 
     let diasCorretos = 0;
@@ -211,18 +210,16 @@ export async function buscarDashboardMedico(
     Object.keys(agrupamentoDias).forEach((diaChave) => {
         const diaInfo = agrupamentoDias[diaChave];
         if (diaInfo.total > 0) {
-            // Se tomou todas as doses planejadas daquele dia, conta como dia correto
             if (diaInfo.tomados === diaInfo.total) diasCorretos++;
             else diasFalha++;
         }
     });
 
-    // Montagem da EvoluÁ„o dos ˙ltimos 7 dias (lido direto do nosso objeto agrupado)
     const evolucao: EvolucaoItem[] = [];
     for (let i = 6; i >= 0; i--) {
         const d = new Date();
         d.setDate(hoje.getDate() - i);
-        const dataChave = d.toISOString().split("T")[0];
+        const dataChave = formatarDataChaveLocal(d);
         const info = agrupamentoDias[dataChave] || { tomados: 0, total: 0 };
 
         const pctDia = info.total > 0 ? Math.round((info.tomados / info.total) * 100) : 0;
@@ -232,7 +229,6 @@ export async function buscarDashboardMedico(
         });
     }
 
-    // 4. ALERTAS RECENTES (NotificaÁıes gerais + Eventos SOS)
     const qNotif = query(
         collection(db, "notificacoes"),
         where("idoso_id", "==", String(idosoId)),
@@ -244,17 +240,15 @@ export async function buscarDashboardMedico(
     notifSnapshot.forEach((d) => listaNotif.push(d.data().mensagem));
 
     const qSos = query(
-        collection(db, "alertas_sos"), 
-        where("idoso_id", "==", Number(idosoId)), 
-        orderBy("criado_em", "desc"), 
+        collection(db, "alertas_sos"),
+        where("idoso_id", "==", Number(idosoId)),
+        orderBy("criado_em", "desc"),
         limit(3)
     );
     const sosSnapshot = await getDocs(qSos);
     const listaSos: string[] = [];
     sosSnapshot.forEach((d) => {
         const dataSos = d.data();
-
-       
         const dataHoraStr = dataSos.criado_em instanceof Timestamp
             ? dataSos.criado_em.toDate().toISOString()
             : dataSos.criado_em;
@@ -264,14 +258,15 @@ export async function buscarDashboardMedico(
 
     const alertas = [...listaNotif, ...listaSos].slice(0, 5);
 
-    // 5. HIST”RICO RECENTE 
     const docsHistorico = medsSnapshot.docs.slice(0, 10);
     const historico: HistoricoItem[] = docsHistorico.map((docSnap) => {
         const data = docSnap.data();
         const criadoEm: Timestamp = data.criado_em;
         const dataRefStr = criadoEm ? criadoEm.toDate().toISOString() : new Date().toISOString();
 
-        let detalhe = data.status === "No hor·rio" ? "Tomou corretamente" : "Dose com atraso";
+        // üî• CORRE√á√ÉO: Verificando o texto de forma limpa tamb√©m no hist√≥rico
+        const statusLimpo = (data.status || "").trim().toLowerCase();
+        let detalhe = statusLimpo === "no hor√°rio" ? "Tomou corretamente" : "Dose com atraso";
 
         return {
             id: docSnap.id,
@@ -280,11 +275,10 @@ export async function buscarDashboardMedico(
         };
     });
 
-    // 6. FREQU NCIA DE SOS (⁄ltimos 7 e 30 dias)
     const qSosContagem = query(
-        collection(db, "alertas_sos"), 
-        where("idoso_id", "==", Number(idosoId)), 
-        where("criado_em", ">=", Timestamp.fromDate(trintaDiasAtras)) 
+        collection(db, "alertas_sos"),
+        where("idoso_id", "==", Number(idosoId)),
+        where("criado_em", ">=", Timestamp.fromDate(trintaDiasAtras))
     );
     const sosContagemSnapshot = await getDocs(qSosContagem);
 
@@ -293,7 +287,7 @@ export async function buscarDashboardMedico(
 
     sosContagemSnapshot.forEach((d) => {
         const data = d.data();
-        const dataHora: Timestamp = data.criado_em; 
+        const dataHora: Timestamp = data.criado_em;
         if (dataHora) {
             const dataObj = dataHora.toDate();
             sos30Dias++;
