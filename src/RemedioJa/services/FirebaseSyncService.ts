@@ -9,6 +9,7 @@ import {
   Timestamp,
   where,
 } from "@react-native-firebase/firestore";
+import * as Location from "expo-location";
 
 export interface DadosDose {
   idosoId: string | number; // ID do idoso para associar o registro
@@ -86,6 +87,37 @@ export const FirebaseSyncService = {
         `[FirebaseSyncService] Disparando SOS para o Idoso ID: ${idosoId}`,
       );
 
+      let latitudeReal = -22.1234;
+      let longitudeReal = -46.1234;
+
+      try {
+        // 1. Solicita a permissão de localização ao usuário
+        const { status } = await Location.requestForegroundPermissionsAsync();
+
+        if (status === "granted") {
+          // 2. Obtém a posição atual com precisão equilibrada para carregar rápido
+          const localizacao = await Location.getCurrentPositionAsync({
+            accuracy: Location.Accuracy.Balanced,
+          });
+
+          latitudeReal = localizacao.coords.latitude;
+          longitudeReal = localizacao.coords.longitude;
+          console.log(
+            `[GPS] Localização obtida com sucesso: ${latitudeReal}, ${longitudeReal}`,
+          );
+        } else {
+          console.warn(
+            "[GPS] Permissão de localização negada pelo usuário. Usando fallback.",
+          );
+        }
+      } catch (geoError) {
+        console.error(
+          "[GPS] Falha ao tentar capturar coordenadas nativas:",
+          geoError,
+        );
+        // O fluxo continua usando os valores padrão para garantir que o SOS seja enviado de qualquer forma
+      }
+
       // Monta o payload exatamente como o Firestore precisa receber
       const payloadSOS = {
         idoso_id: idosoId,
@@ -93,8 +125,8 @@ export const FirebaseSyncService = {
         idoso_telefone: idosoTelefone || "Telefone não cadastrado", // 👈 O salvador da pátria!
         mensagem: `🚨 SOS acionado por ${nomeIdoso}! Verifique imediatamente.`,
         criado_em: serverTimestamp(), // Mantém a consistência de data do Firebase
-        latitude: -22.1234, // Substitua futuramente por coordenadas reais se necessário
-        longitude: -46.1234, // Substitua futuramente por coordenadas reais se necessário
+        latitude: latitudeReal,
+        longitude: longitudeReal,
       };
 
       // Grava modularmente na coleção 'alertas_sos'

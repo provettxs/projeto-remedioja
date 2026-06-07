@@ -250,6 +250,8 @@ export default function DadosPaciente() {
                 dadosAlerta,
               );
 
+              const urlMapa = `https://www.google.com/maps/search/?api=1&query=${dadosAlerta.latitude},${dadosAlerta.longitude}`;
+
               Alert.alert(
                 "🚨 EMERGÊNCIA DETECTADA!",
                 `O paciente ${paciente || dadosAlerta.idoso_nome || "Leandro"} acionou o botão de pânico!`,
@@ -270,6 +272,28 @@ export default function DadosPaciente() {
                       }
                     },
                     style: "destructive",
+                  },
+                  {
+                    text: "📍 Ver no Mapa / Rota",
+                    style: "default",
+                    onPress: async () => {
+                      if (dadosAlerta.latitude && dadosAlerta.longitude) {
+                        const suportado = await Linking.canOpenURL(urlMapa);
+                        if (suportado) {
+                          await Linking.openURL(urlMapa);
+                        } else {
+                          Alert.alert(
+                            "Erro",
+                            "Não foi possível abrir o Google Maps.",
+                          );
+                        }
+                      } else {
+                        Alert.alert(
+                          "Atenção",
+                          "Coordenadas de localização indisponíveis para este alerta.",
+                        );
+                      }
+                    },
                   },
                   { text: "Dispensar", style: "cancel" },
                 ],
@@ -415,26 +439,77 @@ export default function DadosPaciente() {
           </View>
 
           {/* Histórico Recente */}
+          {/* Histórico Recente Completo */}
           <View style={styles.card}>
-            <Text style={styles.cardTitulo}>Historico recente</Text>
+            <Text style={styles.cardTitulo}>Histórico recente</Text>
             {dados.historico.length > 0 ? (
               dados.historico.map((h) => (
-                <Text
+                <TouchableOpacity
                   key={h.id}
-                  style={[
-                    styles.textoHistorico,
-                    h.status === "ok"
-                      ? { color: "#22C55E" }
-                      : h.status === "alerta"
-                        ? { color: "#F59E0B" }
-                        : { color: "#EF4444" },
-                  ]}
+                  activeOpacity={0.6}
+                  style={styles.containerItemHistorico}
+                  onPress={() => {
+                    // Define o ícone/título baseado no status vindo do Firestore
+                    const statusLower = h.status?.toLowerCase();
+                    const tituloModal =
+                      statusLower === "ok" || statusLower === "no horário"
+                        ? "✅ No Horário"
+                        : statusLower === "atrasado" || statusLower === "alerta"
+                          ? "⚠️ Medicamento Atrasado"
+                          : "❌ Não Tomou / Falha";
+
+                    // Formata a mensagem detalhada puxando os campos exatos do documento
+                    const detalhesMedicamento = `
+💊 Medicamento: ${h.medicamento_nome || "Não informado"}
+⚖️ Dosagem: ${h.dosagem || "Não informada"}
+
+⏰ Horário Planejado: ${h.horario_planejado || "--:--"}
+⏱️ Horário Real: ${h.horario_real || "--:--"}
+
+📝 Detalhes:
+${h.mensagem || h.texto || "Sem observações adicionais."}
+`.trim();
+
+                    Alert.alert(tituloModal, detalhesMedicamento, [
+                      { text: "Fechar", style: "cancel" },
+                    ]);
+                  }}
                 >
-                  {h.texto}
-                </Text>
+                  <Text
+                    style={[
+                      styles.textoHistorico,
+                      h.status?.toLowerCase() === "ok" ||
+                      h.status?.toLowerCase() === "no horário"
+                        ? { color: "#22C55E" }
+                        : h.status?.toLowerCase() === "atrasado" ||
+                            h.status?.toLowerCase() === "alerta"
+                          ? { color: "#F59E0B" }
+                          : { color: "#EF4444" },
+                    ]}
+                  >
+                    {/* Exibe o nome do remédio e o status logo na lista primária */}
+                    {h.medicamento_nome
+                      ? `${h.medicamento_nome} - ${h.status}`
+                      : h.texto}
+                  </Text>
+
+                  <Ionicons
+                    name="chevron-forward-outline"
+                    size={14}
+                    color={
+                      h.status?.toLowerCase() === "ok" ||
+                      h.status?.toLowerCase() === "no horário"
+                        ? "#22C55E"
+                        : h.status?.toLowerCase() === "atrasado" ||
+                            h.status?.toLowerCase() === "alerta"
+                          ? "#F59E0B"
+                          : "#EF4444"
+                    }
+                  />
+                </TouchableOpacity>
               ))
             ) : (
-              <Text style={styles.textoVazio}>Sem historico.</Text>
+              <Text style={styles.textoVazio}>Sem histórico.</Text>
             )}
           </View>
         </ScrollView>
@@ -496,6 +571,16 @@ const styles = StyleSheet.create({
   botaoLixeira: {
     padding: 4,
     marginLeft: 8,
+  },
+
+  // Adicione este estilo junto com os outros no final do arquivo
+  containerItemHistorico: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: "#F3F4F6", // Linha bem sutil divisória entre os históricos
   },
 
   textoHistorico: { fontSize: 13, marginBottom: 6 },
