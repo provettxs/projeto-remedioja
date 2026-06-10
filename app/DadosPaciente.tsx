@@ -2,6 +2,7 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useEffect, useState, useRef} from "react";
 import { useTranslation } from "react-i18next";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   ActivityIndicator,
   Alert,
@@ -33,6 +34,8 @@ export default function DadosPaciente() {
   const [dados, setDados] = useState<DashboardMedico | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
+  const [nomePaciente, setNomePaciente] = useState<string>("");
+  const pacienteIdRef = useRef<number | null>(null);
 
   // 🗑️ FUNÇÃO PARAR APAGAR UM ALERTA INDIVIDUAL NO FIRESTORE
   const apagarAlertaIndividual = async (textoAlerta: string) => {
@@ -44,7 +47,8 @@ export default function DadosPaciente() {
       if (!match) return;
 
       const [_, diaStr, mesStr, horaStr, minStr] = match;
-      const pId = Number(pacienteId);
+      const pId = pacienteIdRef.current;
+      if (!pId) return;
 
       // Define a janela exata do minuto em que o SOS ocorreu
       const agora = new Date();
@@ -113,19 +117,42 @@ export default function DadosPaciente() {
     }
   };
 
-  useEffect(() => {
-    const pId = Number(pacienteId);
-    const cId = Number(cuidadorId);
+    useEffect(() => {
+        let unsubscribe: () => void = () => { };
 
-    if (!pId || !cId) {
-      setErro(t("dadosPaciente.alertas.dadosInsuficientes"));
-      setCarregando(false);
-      return;
-    }
+        const inicializarDados = async () => {
+            try {
+                setCarregando(true);
+                setErro("");
 
-    const inicializarDados = async () => {
-      try {
-        setCarregando(true);
+                let pId = Number(pacienteId);
+                let cId = Number(cuidadorId);
+                let pNome = paciente as string;
+
+                if (pId && cId) {
+                    await AsyncStorage.setItem("@RemedioJa:pacienteId", String(pId));
+                    await AsyncStorage.setItem("@RemedioJa:cuidadorId", String(cId));
+                    if (pNome) await AsyncStorage.setItem("@RemedioJa:pacienteNome", pNome);
+                } else {
+                    const storagePId = await AsyncStorage.getItem("@RemedioJa:pacienteId");
+                    const storageCId = await AsyncStorage.getItem("@RemedioJa:cuidadorId");
+                    const storagePNome = await AsyncStorage.getItem("@RemedioJa:pacienteNome");
+
+                    pId = storagePId ? Number(storagePId) : 0;
+                    cId = storageCId ? Number(storageCId) : 0;
+                    pNome = storagePNome || "";
+                }
+
+                if (!pId || !cId) {
+                    setErro(t("dadosPaciente.alertas.dadosInsuficientes"));
+                    setCarregando(false);
+                    return;
+                }
+
+                setNomePaciente(pNome);
+                pacienteIdRef.current = pId;
+
+
         const dadosDashboard = await buscarDashboardMedico(cId, pId);
 
         const agora = new Date();
@@ -202,6 +229,124 @@ export default function DadosPaciente() {
             },
           },
         });
+
+         console.log(
+         `[FirebaseSync] Escutando emergências nativas para o idoso ID: ${pId}`,
+           );
+
+            const momentoAberturaTela = Date.now();
+
+            const q = firestore()
+                    .collection("alertas_sos")
+                    .where("idoso_id", "==", pId)
+                    .orderBy("criado_em", "desc")
+                    .limit(1);
+
+            unsubscribe = q.onSnapshot(
+            (snapshot: FirebaseFirestoreTypes.QuerySnapshot) => {
+             if (!snapshot || snapshot.empty) return;
+             snapshot
+            .docChanges()
+            .forEach((change: FirebaseFirestoreTypes.DocumentChange) => {
+               if (change.type === "added") {
+                                    const dadosAlerta = change.doc.data();
+
+                                    let timestampAlerta = 0;
+                                    if (dadosAlerta.criado_em?.seconds) {
+                                        timestampAlerta = dadosAlerta.criado_em.seconds * 1000;
+                                    } else if (dadosAlerta.criado_em) {
+                                        timestampAlerta = new Date(dadosAlerta.criado_em).getTime();
+                                    }
+
+                                    if (timestampAlerta < momentoAberturaTela - 5000) {
+                                        return;
+                                    }
+
+                                    console.log(
+                                        "🔥 NOVO ALERTA DE EMERGÊNCIA EM TEMPO REAL:",
+                                        dadosAlerta,
+                                    );
+
+                                    const urlMapa = `https://www.google.com/maps/search/?api=1&query=${dadosAlerta.latitude},${dadosAlerta.longitude}`;
+
+                                    Alert.alert(
+                                        "🚨 EMERGÊNCIA DETECTADA!",
+                                        `O paciente ${paciente || dadosAlerta.idoso_nome || "Leandro"} acionou o botão de pânico!`,
+                                        [
+                                            {
+                                                text: "Ligar para o Paciente",
+                                                onPress: () => {
+                                                    if (
+                                                        dadosAlerta.idoso_telefone &&
+                                                        dadosAlerta.idoso_telefone !== "Telefone não cadastrado"
+                                                    ) {
+                                                        Linking.openURL(`tel:${dadosAlerta.idoso_telefone}`);
+                                                    } else {
+                                                        Alert.alert(
+                                                            "Atenção",
+                                                            "Telefone do paciente não cadastrado no alerta.",
+                                                        );
+                                                    }
+                                                },
+                                                style: "destructive",
+                                            },
+                                            {
+                                                text: "📍 Ver no Mapa / Rota",
+                                                style: "default",
+                                                onPress: async () => {
+                                                    if (dadosAlerta.latitude && dadosAlerta.longitude) {
+                                                        const suportado = await Linking.canOpenURL(urlMapa);
+                                                        if (suportado) {
+                                                            await Linking.openURL(urlMapa);
+                                                        } else {
+                                                            Alert.alert(
+                                                                "Erro",
+                                                                "Não foi possível abrir o Google Maps.",
+                                                            );
+                                                        }
+                                                    } else {
+                                                        Alert.alert(
+                                                            "Atenção",
+                                                            "Coordenadas de localização indisponíveis para este alerta.",
+                                                        );
+                                                    }
+                                                },
+                                            },
+                                            { text: "Dispensar", style: "cancel" },
+                                        ],
+                                        { cancelable: false },
+                                    );
+
+                                    setDados((prev) => {
+                                        if (!prev) return prev;
+                                        const agoraData = new Date();
+                                        const hora = agoraData.getHours().toString().padStart(2, "0");
+                                        const min = agoraData.getMinutes().toString().padStart(2, "0");
+                                        const dia = agoraData.getDate().toString().padStart(2, "0");
+                                        const mes = (agoraData.getMonth() + 1)
+                                            .toString()
+                                            .padStart(2, "0");
+
+                                        return {
+                                            ...prev,
+                                            alertas: [
+                                                `🚨 SOS: ${dia}/${mes} às ${hora}:${min}`,
+                                                ...prev.alertas,
+                                            ],
+                                            frequenciaSOS: {
+                                                ultimos7Dias: prev.frequenciaSOS.ultimos7Dias + 1,
+                                                ultimos30Dias: prev.frequenciaSOS.ultimos30Dias + 1,
+                                            },
+                                        };
+                                    });
+                                }
+                            });
+                    },
+                    (error: Error) => {
+                        console.error("[FirebaseSync] Erro no listener nativo de SOS:", error);
+                    },
+                );
+
       } catch (err) {
         console.error(
           "[Firestore] Erro crítico ao buscar histórico no login:",
@@ -215,124 +360,6 @@ export default function DadosPaciente() {
 
     inicializarDados();
 
-    console.log(
-      `[FirebaseSync] Escutando emergências nativas para o idoso ID: ${pId}`,
-    );
-
-    const momentoAberturaTela = Date.now();
-
-    const q = firestore()
-      .collection("alertas_sos")
-      .where("idoso_id", "==", pId)
-      .orderBy("criado_em", "desc")
-      .limit(1);
-
-    const unsubscribe = q.onSnapshot(
-      (snapshot: FirebaseFirestoreTypes.QuerySnapshot) => {
-        if (!snapshot || snapshot.empty) return;
-
-        snapshot
-          .docChanges()
-          .forEach((change: FirebaseFirestoreTypes.DocumentChange) => {
-            if (change.type === "added") {
-              const dadosAlerta = change.doc.data();
-
-              let timestampAlerta = 0;
-              if (dadosAlerta.criado_em?.seconds) {
-                timestampAlerta = dadosAlerta.criado_em.seconds * 1000;
-              } else if (dadosAlerta.criado_em) {
-                timestampAlerta = new Date(dadosAlerta.criado_em).getTime();
-              }
-
-              if (timestampAlerta < momentoAberturaTela - 5000) {
-                return;
-              }
-
-              console.log(
-                "🔥 NOVO ALERTA DE EMERGÊNCIA EM TEMPO REAL:",
-                dadosAlerta,
-              );
-
-              const urlMapa = `https://www.google.com/maps/search/?api=1&query=${dadosAlerta.latitude},${dadosAlerta.longitude}`;
-
-              Alert.alert(
-                "🚨 EMERGÊNCIA DETECTADA!",
-                `O paciente ${paciente || dadosAlerta.idoso_nome || "Leandro"} acionou o botão de pânico!`,
-                [
-                  {
-                    text: "Ligar para o Paciente",
-                    onPress: () => {
-                      if (
-                        dadosAlerta.idoso_telefone &&
-                        dadosAlerta.idoso_telefone !== "Telefone não cadastrado"
-                      ) {
-                        Linking.openURL(`tel:${dadosAlerta.idoso_telefone}`);
-                      } else {
-                        Alert.alert(
-                          "Atenção",
-                          "Telefone do paciente não cadastrado no alerta.",
-                        );
-                      }
-                    },
-                    style: "destructive",
-                  },
-                  {
-                    text: "📍 Ver no Mapa / Rota",
-                    style: "default",
-                    onPress: async () => {
-                      if (dadosAlerta.latitude && dadosAlerta.longitude) {
-                        const suportado = await Linking.canOpenURL(urlMapa);
-                        if (suportado) {
-                          await Linking.openURL(urlMapa);
-                        } else {
-                          Alert.alert(
-                            "Erro",
-                            "Não foi possível abrir o Google Maps.",
-                          );
-                        }
-                      } else {
-                        Alert.alert(
-                          "Atenção",
-                          "Coordenadas de localização indisponíveis para este alerta.",
-                        );
-                      }
-                    },
-                  },
-                  { text: "Dispensar", style: "cancel" },
-                ],
-                { cancelable: false },
-              );
-
-              setDados((prev) => {
-                if (!prev) return prev;
-                const agoraData = new Date();
-                const hora = agoraData.getHours().toString().padStart(2, "0");
-                const min = agoraData.getMinutes().toString().padStart(2, "0");
-                const dia = agoraData.getDate().toString().padStart(2, "0");
-                const mes = (agoraData.getMonth() + 1)
-                  .toString()
-                  .padStart(2, "0");
-
-                return {
-                  ...prev,
-                  alertas: [
-                    `🚨 SOS: ${dia}/${mes} às ${hora}:${min}`,
-                    ...prev.alertas,
-                  ],
-                  frequenciaSOS: {
-                    ultimos7Dias: prev.frequenciaSOS.ultimos7Dias + 1,
-                    ultimos30Dias: prev.frequenciaSOS.ultimos30Dias + 1,
-                  },
-                };
-              });
-            }
-          });
-      },
-      (error: Error) => {
-        console.error("[FirebaseSync] Erro no listener nativo de SOS:", error);
-      },
-    );
-
     return () => unsubscribe();
   }, [pacienteId, cuidadorId, t, paciente]);
 
@@ -342,12 +369,12 @@ export default function DadosPaciente() {
         <View style={styles.headerTop}>
           <TouchableOpacity
             style={styles.botaoVoltar}
-            onPress={() => router.back()}
+            onPress={() => router.replace("/TelaCuidador")}
             activeOpacity={0.7}
           >
             <Ionicons name="arrow-back" size={28} color="#0F0F0F" />
           </TouchableOpacity>
-          <Text style={styles.titulo}>{paciente}</Text>
+          <Text style={styles.titulo}>{nomePaciente}</Text>
         </View>
       </View>
 
