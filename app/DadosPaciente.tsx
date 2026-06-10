@@ -1,6 +1,6 @@
 ﻿import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef} from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
@@ -21,11 +21,14 @@ import {
 import firestore, {
   FirebaseFirestoreTypes,
 } from "@react-native-firebase/firestore";
+import BarraNavegacaoCuidador from "../src/RemedioJa/components/BarraNavegacaoCuidador";
 
 export default function DadosPaciente() {
   const { t } = useTranslation();
-  const router = useRouter();
+    const router = useRouter();
+    const scrollViewRef = useRef<ScrollView>(null);
   const { pacienteId, paciente, cuidadorId } = useLocalSearchParams();
+
 
   const [dados, setDados] = useState<DashboardMedico | null>(null);
   const [carregando, setCarregando] = useState(true);
@@ -513,7 +516,12 @@ ${h.mensagem || h.texto || "Sem observações adicionais."}
             )}
           </View>
         </ScrollView>
-      ) : null}
+          ) : null}
+          <BarraNavegacaoCuidador
+              onInicioPress={() => {
+                  scrollViewRef.current?.scrollTo({ y: 0, animated: true });
+              }}
+          />
     </SafeAreaView>
   );
 }

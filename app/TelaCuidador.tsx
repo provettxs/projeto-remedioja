@@ -22,6 +22,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { enviarNotificacaoNativa } from "../src/RemedioJa/services/notificacaoNativa";
 
+
 type Paciente = {
   id: number;
   nome: string;
@@ -202,7 +203,8 @@ export default function ListaPacientesCuidadorScreen() {
           <Text style={styles.nome}>{item.nome}</Text>
           <Text style={styles.subtexto}>Toque para ver o dashboard</Text>
         </View>
-        <Ionicons name="chevron-forward" size={22} color="#9CA3AF" />
+              <Ionicons name="chevron-forward" size={22} color="#9CA3AF" />
+
       </View>
     </TouchableOpacity>
   );
@@ -258,8 +260,10 @@ export default function ListaPacientesCuidadorScreen() {
           onPress={abrirCameraVinculo}
         >
           <Ionicons name="qr-code" size={28} color="#FFFFFF" />
-        </TouchableOpacity>
-      </View>
+              </TouchableOpacity>
+              
+          </View>
+          
     </SafeAreaView>
   );
 }
@@ -327,7 +331,7 @@ const styles = StyleSheet.create({
   fab: {
     position: "absolute",
     right: 22,
-    bottom: 22,
+    bottom: 90,
     backgroundColor: "#7B61FF",
     width: 60,
     height: 60,
