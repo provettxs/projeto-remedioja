@@ -56,6 +56,34 @@ EXPO LOCATION. **expo-location**: Access the device's location. 2026. Disponíve
 
 EXPO FILE SYSTEM. **expo-file-system**: Provides access to the local file system on the device. 2026. Disponível em: <https://docs.expo.dev/versions/latest/sdk/filesystem/>.
 
+EXPO CRYPTO. **expo-crypto**: Provides cryptographic primitives. 2026. Disponível em: <https://docs.expo.dev/versions/latest/sdk/crypto/>.
+
+EXPO PRINT. **expo-print**: Provides an API for printing documents. 2026. Disponível em: <https://docs.expo.dev/versions/latest/sdk/print/>.
+
+EXPO SHARING. **expo-sharing**: Provides a way to share files and other data. 2026. Disponível em: <https://docs.expo.dev/versions/latest/sdk/sharing/>.
+
+EXPO CAMERA. **expo-camera**: A React Native camera component. 2026. Disponível em: <https://docs.expo.dev/versions/latest/sdk/camera/>.
+
+EXPO IMAGE PICKER. **expo-image-picker**: Provides access to the system's UI for selecting images and videos. 2026. Disponível em: <https://docs.expo.dev/versions/latest/sdk/imagepicker/>.
+
+EXPO IMAGE MANIPULATOR. **expo-image-manipulator**: Provides functions to manipulate images. 2026. Disponível em: <https://docs.expo.dev/versions/latest/sdk/imagemanipulator/>.
+
+EXPO BATTERY. **expo-battery**: Provides battery information for the device. 2026. Disponível em: <https://docs.expo.dev/versions/latest/sdk/battery/>.
+
+EXPO DEVICE. **expo-device**: Provides information about the physical device. 2026. Disponível em: <https://docs.expo.dev/versions/latest/sdk/device/>.
+
+EXPO HAPTICS. **expo-haptics**: Provides access to the haptics (vibration) engine on the device. 2026. Disponível em: <https://docs.expo.dev/versions/latest/sdk/haptics/>.
+
+EXPO WEB BROWSER. **expo-web-browser**: Provides access to the system's web browser. 2026. Disponível em: <https://docs.expo.dev/versions/latest/sdk/webbrowser/>.
+
+EXPO SECURE STORE. **expo-secure-store**: Provides a way to encrypt and securely store key–value pairs locally. 2026. Disponível em: <https://docs.expo.dev/versions/latest/sdk/securestore/>.
+
+EXPO SPLASH SCREEN. **expo-splash-screen**: Provides control over the native splash screen. 2026. Disponível em: <https://docs.expo.dev/versions/latest/sdk/splash-screen/>.
+
+FIREBASE. **Firebase**: A comprehensive app development platform. 2026. Disponível em: <https://firebase.google.com/>.
+
+SENDGRID. **SendGrid Email API**: Service for sending transactional emails. 2026. Disponível em: <https://sendgrid.com/>.
+
 REACT NATIVE PAPER. **React Native Paper**: Material Design for React Native. 2026. Disponível em: <https://callstack.github.io/react-native-paper/>.
 
 REACT NATIVE GESTURE HANDLER. **React Native Gesture Handler**: Provides native-driven gesture management. 2026. Disponível em: <https://docs.swmansion.com/react-native-gesture-handler/>.
@@ -63,3 +91,7 @@ REACT NATIVE GESTURE HANDLER. **React Native Gesture Handler**: Provides native-
 REACT NATIVE REANIMATED. **React Native Reanimated**: A comprehensive animation library for React Native. 2026. Disponível em: <https://docs.swmansion.com/react-native-reanimated/>.
 
 REACT NATIVE ASYNC STORAGE. **Async Storage**: An asynchronous, persistent, key-value storage system for React Native. 2026. Disponível em: <https://react-native-async-storage.github.io/async-storage/>.
+
+REACT NATIVE COMMUNITY DATETIMEPICKER. **@react-native-community/datetimepicker**: Date and time picker for React Native. 2026. Disponível em: <https://github.com/react-native-datetimepicker/datetimepicker>.
+
+REACT NATIVE QRCODE SVG. **react-native-qrcode-svg**: A QR code generator for React Native based on react-native-svg. 2026. Disponível em: <https://github.com/awesomejerry/react-native-qrcode-svg>.
