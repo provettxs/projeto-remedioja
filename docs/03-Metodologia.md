@@ -95,7 +95,7 @@ As ferramentas empregadas no projeto foram selecionadas pela facilidade de colab
 
 ## APIs e Serviços Utilizados
 
-Para a implementação das funcionalidades do RemédioJá, foram utilizados módulos nativos do ecossistema Expo e React Native, responsáveis por fornecer acesso aos recursos do dispositivo móvel.
+Para a implementação das funcionalidades do RemédioJá, foram utilizados módulos nativos do ecossistema Expo e React Native, responsáveis por fornecer acesso aos recursos do dispositivo móvel, além de serviços externos para autenticação, envio de e-mails e armazenamento em nuvem.
 
 | API/Biblioteca              | Finalidade                                                              |
 | --------------------------- | ----------------------------------------------------------------------- |
@@ -114,7 +114,16 @@ Para a implementação das funcionalidades do RemédioJá, foram utilizados mód
 | Expo Localization / i18next | Suporte à internacionalização e múltiplos idiomas.                      |
 | Expo Haptics                | Feedback tátil para melhorar a experiência do usuário.                  |
 | Expo Web Browser            | Abertura de páginas externas no navegador do dispositivo.               |
+| Expo Crypto                 | Geração de hashes criptográficos para segurança de senhas.              |
+| Expo Print                  | Geração de documentos PDF (relatórios de adesão).                       |
+| Expo Secure Store           | Armazenamento seguro de dados sensíveis (chaves, tokens).               |
+| Expo Splash Screen          | Controle da tela de abertura nativa do aplicativo.                      |
+| Expo AV                     | Reprodução de sons e vídeos para feedback auditivo.                     |
+| React Native DateTimePicker | Seleção de data e hora em formulários de medicamentos.                  |
+| React Native QRCode SVG     | Geração de QR Code para vinculação de idoso e cuidador.                 |
+| Firebase                    | Plataforma de desenvolvimento em nuvem (autenticação, banco de dados).  |
+| SendGrid                    | Serviço de envio de e-mails transacionais (verificação de conta).       |
 
 Essas bibliotecas foram selecionadas por oferecerem integração nativa com o React Native, documentação abrangente e compatibilidade com a plataforma Expo, contribuindo para a implementação das funcionalidades de acessibilidade, gerenciamento de medicamentos e experiência do usuário presentes no projeto.
 
-<sub><em>Referências: EXPO DOCUMENTATION; REACT NATIVE DOCUMENTATION; EXPO NOTIFICATIONS; EXPO CAMERA; EXPO LOCAL AUTHENTICATION; EXPO SQLITE; I18NEXT; REACT I18NEXT; ASYNC STORAGE.</em></sub>
+<sub><em>Referências: EXPO DOCUMENTATION; REACT NATIVE DOCUMENTATION; EXPO NOTIFICATIONS; EXPO CAMERA; EXPO LOCAL AUTHENTICATION; EXPO SQLITE; I18NEXT; REACT I18NEXT; ASYNC STORAGE; EXPO CRYPTO; EXPO PRINT; EXPO SECURE STORE; EXPO SPLASH SCREEN; EXPO AV; REACT NATIVE DATETIMEPICKER; REACT NATIVE QRCODE SVG; FIREBASE; SENDGRID.</em></sub>
