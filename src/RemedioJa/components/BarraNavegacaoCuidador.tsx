@@ -9,7 +9,7 @@ const TABS = [
         label: "Início",
         icon: "home" as const,
         iconActive: "home" as const,
-        route: "/DadosPaciente", 
+        route: "/TelaCuidador", 
     },
     {
         label: "Config.",

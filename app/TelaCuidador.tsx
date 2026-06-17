@@ -9,18 +9,20 @@ import {
   where,
 } from "@react-native-firebase/firestore";
 import { useRouter } from "expo-router";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState,useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   FlatList,
   StyleSheet,
+  ScrollView,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { enviarNotificacaoNativa } from "../src/RemedioJa/services/notificacaoNativa";
+import BarraNavegacaoCuidador from "../src/RemedioJa/components/BarraNavegacaoCuidador";
 
 
 type Paciente = {
@@ -35,6 +37,7 @@ export default function ListaPacientesCuidadorScreen() {
   const [pacientes, setPacientes] = useState<Paciente[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
+  const scrollViewRef = useRef<ScrollView>(null);
 
   // 1. Recupera o ID do cuidador logado localmente
   useEffect(() => {
@@ -210,16 +213,9 @@ export default function ListaPacientesCuidadorScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
+      <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       <View style={styles.header}>
         <View style={styles.headerTop}>
-          <TouchableOpacity
-            style={styles.btnVoltar}
-            onPress={() => router.push("./cuidador")}
-            activeOpacity={0.7}
-          >
-            <Ionicons name="arrow-back" size={24} color="#0F0F0F" />
-          </TouchableOpacity>
           <Text style={styles.titulo}>Meus Pacientes</Text>
         </View>
       </View>
@@ -263,8 +259,11 @@ export default function ListaPacientesCuidadorScreen() {
               </TouchableOpacity>
               
           </View>
-          
-    </SafeAreaView>
+          <BarraNavegacaoCuidador
+            
+          />
+      </SafeAreaView>
+
   );
 }
 
