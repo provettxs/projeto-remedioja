@@ -203,6 +203,7 @@
       "sobreSub": "Versão 1.0.0"
     },
     "sair": "Sair da Conta",
+    "excluirConta": "Excluir Conta e Dados",
     "alertas": {
       "sairTitulo": "Sair",
       "sairMsg": "Deseja encerrar sua sessão?",
@@ -214,7 +215,14 @@
       "permNegadaMsg": "Ative as notificações nas configurações do celular para receber alertas.",
       "pagamentoMsg": "Gerenciar pagamento (em breve)",
       "biometriaPrompt": "Confirme sua identidade para ativar a biometria",
-      "sobreMsg": "Versão 1.0.0\n© 2026 PUC Minas\nTodos os direitos reservados."
+      "sobreMsg": "Versão 1.0.0\n© 2026 PUC Minas\nTodos os direitos reservados.",
+      "excluirTitulo": "Excluir Conta",
+      "excluirMsg": "Tem certeza de que deseja excluir todos os seus dados de cuidador? Esta ação é irreversível.",
+      "confirmarTitulo": "Confirmar Exclusão",
+      "confirmarMsg": "Último aviso: Todos os seus históricos, vínculos e alertas serão apagados permanentemente.",
+      "deletarTudo": "Apagar Tudo",
+      "sucesso": "Sucesso",
+      "excluidoSucesso": "Sua conta e dados foram removidos."
     },
     "modais": {
       "faqTitulo": "Ajuda / FAQ",

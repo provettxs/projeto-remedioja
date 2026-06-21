@@ -17,6 +17,17 @@ export async function getDatabase(): Promise<any> {
   db = await SQLite.openDatabaseAsync("remedioja_v6.db");
 
   try {
+    await db.execAsync("ALTER TABLE usuario ADD COLUMN id_remoto TEXT UNIQUE");
+    console.log(
+      "[Migration] Coluna 'id_remoto' adicionada com sucesso à tabela usuario.",
+    );
+  } catch (err) {
+    console.log(
+      "[Migration] Coluna 'id_remoto' já existe ou não pôde ser adicionada.",
+    );
+  }
+
+  try {
     await db.execAsync(
       "ALTER TABLE agendamento ADD COLUMN tomado INTEGER NOT NULL DEFAULT 0 CHECK(tomado IN (0, 1))",
     );
@@ -36,6 +47,7 @@ export async function getDatabase(): Promise<any> {
   await db.execAsync(
     `CREATE TABLE IF NOT EXISTS usuario (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_remoto   TEXT    UNIQUE,
     nome        TEXT    NOT NULL,
     telefone    TEXT    NOT NULL,
     foto_perfil TEXT,

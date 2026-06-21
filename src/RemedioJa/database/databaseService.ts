@@ -2,10 +2,8 @@ import { getApp } from "@react-native-firebase/app";
 import {
   addDoc,
   collection,
-  doc,
   getFirestore,
   serverTimestamp,
-  setDoc,
 } from "@react-native-firebase/firestore";
 import * as Crypto from "expo-crypto";
 import { getDatabase } from "./database";
@@ -14,6 +12,7 @@ const SENDGRID_API_KEY = process.env.EXPO_PUBLIC_SENDGRID_API_KEY || "";
 
 export interface Usuario {
   id: number;
+  id_remoto?: string | null;
   nome: string;
   email: string;
   telefone: string;
@@ -75,29 +74,28 @@ export const UserService = {
     });
 
     // ESPELHAR O USUÁRIO NO FIREBASE
+    // ESPELHAR O USUÁRIO NO FIREBASE
     try {
       const firestoreDb = getFirestore(getApp());
 
       const dadosFirestore: any = {
         nome: nome,
+        email: email.toLowerCase().trim(),
         tipo: tipo,
+        id_remoto: String(userId), // O ID do SQLite ("1") vira apenas um campo de consulta interno
         criado_em: serverTimestamp(),
       };
 
-      // 🔥 PASSO 3: Agora conseguimos ler a variável perfeitamente aqui fora
+      // Se for idoso, adiciona o QR Code gerado ao payload
       if (tipo === "IDOSO" && qrCodeGerado) {
         dadosFirestore.qr_code = qrCodeGerado;
       }
 
-      // Usamos setDoc para forçar que o ID no Firestore seja o mesmo gerado no SQLite
-      // 🔥 Otimização: Passando o objeto 'dadosFirestore' completo para herdar o qr_code se houver
-      await setDoc(
-        doc(firestoreDb, "usuarios", String(userId)),
-        dadosFirestore,
-      );
+      // 🚀 CORREÇÃO: Alterado de setDoc/doc para addDoc para gerar IDs únicos automáticos
+      await addDoc(collection(firestoreDb, "usuarios"), dadosFirestore);
 
       console.log(
-        `[Firebase] Usuário ${nome} (ID: ${userId}) espelhado com sucesso na nuvem!`,
+        `[Firebase] Usuário ${nome} (ID Local: ${userId}) espelhado com sucesso sem sobrescrever!`,
       );
     } catch (firebaseError) {
       console.error(
@@ -164,10 +162,12 @@ export const UserService = {
     return row?.qr_code ?? null;
   },
 
-  // --- VÍNCULO REESTRUTURADO COM HIERARQUIA COMPLETA DE CHAVES ---
+  // --- VÍNCULO REESTRUTURADO COM TRATAMENTO DE CONFLITO DE UNIQUE CONSTRAINT ---
   async vincularCuidador(
     idosoIdExterno: string | number,
     profissionalId: number,
+    nomeReal?: string,
+    emailReal?: string,
   ): Promise<{
     ok: boolean;
     mensagem: string;
@@ -175,57 +175,67 @@ export const UserService = {
     idoso_nome?: string;
   }> {
     const db = await getDatabase();
-    const idosoId = Number(idosoIdExterno);
+    const idosoIdReal = Number(idosoIdExterno);
+
+    // Definição de placeholders dinâmicos para evitar colisões na constraint UNIQUE do email
+    const emailFinal = emailReal || `id_${idosoIdReal}@remedioja.tmp`;
+    const nomeFinal = nomeReal || "Paciente Sincronizado";
 
     console.log(
-      `[SQLite Local] Vinculando Idoso ID: ${idosoId} ao Profissional ID: ${profissionalId}`,
+      `[SQLite Local] Vinculando Cuidador. Idoso ID: ${idosoIdReal} ao Profissional ID: ${profissionalId}`,
     );
 
     try {
-      // 1. Garante que o IDOSO existe na tabela pai 'usuario'
-      await db.runAsync(
-        "INSERT OR IGNORE INTO usuario (id, nome, email, senha, telefone, tipo) VALUES (?, 'Paciente Sincronizado', '', '', '', 'IDOSO')",
-        [idosoId],
-      );
+      await db.withTransactionAsync(async () => {
+        // 1. Inserimos ou atualizamos o Idoso na tabela PAI (usuario) persistindo o nome/email corretos vindos da nuvem
+        await db.runAsync(
+          `INSERT INTO usuario (id, nome, email, senha, telefone, tipo) 
+           VALUES (?, ?, ?, '', '', 'IDOSO')
+           ON CONFLICT(id) DO UPDATE SET nome = excluded.nome, email = excluded.email, tipo='IDOSO'`,
+          [idosoIdReal, nomeFinal, emailFinal],
+        );
 
-      // 2. 🔥 NOVO: Garante que o IDOSO também exista na tabela filha 'idoso' (Evita a falha de FK no vínculo)
-      await db.runAsync(
-        "INSERT OR IGNORE INTO idoso (id, qr_code) VALUES (?, ?)",
-        [idosoId, `RJ-TEMP-${idosoId}`],
-      );
+        // 2. Garante a consistência na tabela FILHA (idoso)
+        await db.runAsync(
+          `INSERT INTO idoso (id, qr_code) 
+           VALUES (?, ?)
+           ON CONFLICT(id) DO NOTHING`,
+          [idosoIdReal, `RJ-TEMP-${idosoIdReal}`],
+        );
 
-      // 3. Garante que o CUIDADOR existe na tabela pai 'usuario'
-      await db.runAsync(
-        "INSERT OR IGNORE INTO usuario (id, nome, email, senha, telefone, tipo) VALUES (?, 'Usuário Atual', '', '', '', 'CUIDADOR')",
-        [profissionalId],
-      );
+        // 3. Garante o Profissional na tabela PAI (usuario)
+        await db.runAsync(
+          `INSERT INTO usuario (id, nome, email, senha, telefone, tipo) 
+           VALUES (?, 'Usuário Atual', ?, '', '', 'CUIDADOR')
+           ON CONFLICT(id) DO NOTHING`,
+          [profissionalId, `cuidador_${profissionalId}@remedioja.tmp`],
+        );
 
-      // 4. Garante que o CUIDADOR existe na tabela filha 'cuidador'
-      await db.runAsync(
-        "INSERT OR IGNORE INTO cuidador (id, tipo_cuidador) VALUES (?, 'PROFISSIONAL')",
-        [profissionalId],
-      );
+        // 4. Garante o Profissional na tabela FILHA (cuidador)
+        await db.runAsync(
+          `INSERT INTO cuidador (id, tipo_cuidador) 
+           VALUES (?, 'PROFISSIONAL')
+           ON CONFLICT(id) DO NOTHING`,
+          [profissionalId],
+        );
 
-      // 5. Agora sim, insere ou atualiza o vínculo com segurança absoluta
-      await db.runAsync(
-        `INSERT OR IGNORE INTO vinculo_cuidador (idoso_id, cuidador_id, status)
-         VALUES (?, ?, 'ATIVO')`,
-        [idosoId, profissionalId],
-      );
-
-      await db.runAsync(
-        `UPDATE vinculo_cuidador SET status = 'ATIVO'
-         WHERE idoso_id = ? AND cuidador_id = ?`,
-        [idosoId, profissionalId],
-      );
+        // 5. Cria o relacionamento final sem violar restrições
+        await db.runAsync(
+          `INSERT INTO vinculo_cuidador (idoso_id, cuidador_id, status)
+           VALUES (?, ?, 'ATIVO')
+           ON CONFLICT(idoso_id, cuidador_id) DO UPDATE SET status = 'ATIVO'`,
+          [idosoIdReal, profissionalId],
+        );
+      });
 
       return {
         ok: true,
-        mensagem: "Vínculo sincronizado com sucesso no dispositivo!",
-        idoso_id: idosoId,
+        mensagem: "Vínculo de cuidador sincronizado com sucesso!",
+        idoso_id: idosoIdReal,
+        idoso_nome: nomeFinal,
       };
     } catch (error) {
-      console.error("Erro ao vincular no SQLite local:", error);
+      console.error("Erro de restrição no SQLite local (Cuidador):", error);
       return { ok: false, mensagem: "Erro ao salvar o vínculo localmente." };
     }
   },
@@ -233,25 +243,99 @@ export const UserService = {
   async vincularMedico(
     idosoIdExterno: string | number,
     profissionalId: number,
+    nomeReal?: string,
+    emailReal?: string,
   ): Promise<{
     ok: boolean;
     mensagem: string;
     idoso_id?: number;
     idoso_nome?: string;
   }> {
-    return this.vincularCuidador(idosoIdExterno, profissionalId);
+    const db = await getDatabase();
+    const idosoIdReal = Number(idosoIdExterno);
+
+    const emailFinal = emailReal || `id_${idosoIdReal}@remedioja.tmp`;
+    const nomeFinal = nomeReal || "Paciente Sincronizado";
+
+    console.log(
+      `[SQLite Local] Vinculando Médico. Idoso ID: ${idosoIdReal} ao Profissional ID: ${profissionalId}`,
+    );
+
+    try {
+      await db.withTransactionAsync(async () => {
+        // 1. Garante o Idoso na tabela pai (usuario)
+        await db.runAsync(
+          `INSERT INTO usuario (id, nome, email, senha, telefone, tipo) 
+           VALUES (?, ?, ?, '', '', 'IDOSO')
+           ON CONFLICT(id) DO UPDATE SET nome = excluded.nome, email = excluded.email, tipo='IDOSO'`,
+          [idosoIdReal, nomeFinal, emailFinal],
+        );
+
+        // 2. Garante a tabela filha (idoso)
+        await db.runAsync(
+          `INSERT INTO idoso (id, qr_code) 
+           VALUES (?, ?)
+           ON CONFLICT(id) DO NOTHING`,
+          [idosoIdReal, `RJ-TEMP-${idosoIdReal}`],
+        );
+
+        // 3. Garante o Médico na tabela PAI (usuario)
+        await db.runAsync(
+          `INSERT INTO usuario (id, nome, email, senha, telefone, tipo) 
+           VALUES (?, 'Médico Cadastrado', ?, '', '', 'MEDICO')
+           ON CONFLICT(id) DO NOTHING`,
+          [profissionalId, `medico_${profissionalId}@remedioja.tmp`],
+        );
+
+        // 4. Garante o Médico na tabela FILHA (medico)
+        await db.runAsync(
+          `INSERT INTO medico (id, crm) 
+           VALUES (?, '000000-MG')
+           ON CONFLICT(id) DO NOTHING`,
+          [profissionalId],
+        );
+
+        // 5. Cria a relação na tabela de junção do médico
+        await db.runAsync(
+          `INSERT INTO vinculo_medico (idoso_id, medico_id, status)
+           VALUES (?, ?, 'ATIVO')
+           ON CONFLICT(idoso_id, medico_id) DO UPDATE SET status = 'ATIVO'`,
+          [idosoIdReal, profissionalId],
+        );
+      });
+
+      return {
+        ok: true,
+        mensagem: "Vínculo de médico sincronizado com sucesso!",
+        idoso_id: idosoIdReal,
+        idoso_nome: nomeFinal,
+      };
+    } catch (error) {
+      console.error("Erro de restrição no SQLite local (Médico):", error);
+      return {
+        ok: false,
+        mensagem: "Erro ao salvar o vínculo do médico localmente.",
+      };
+    }
   },
 
   async vincularIdoso(
     idosoIdExterno: string | number,
     profissionalId: number,
+    nomeReal?: string,
+    emailReal?: string,
   ): Promise<{
     ok: boolean;
     mensagem: string;
     idoso_id?: number;
     idoso_nome?: string;
   }> {
-    return this.vincularCuidador(idosoIdExterno, profissionalId);
+    return this.vincularCuidador(
+      idosoIdExterno,
+      profissionalId,
+      nomeReal,
+      emailReal,
+    );
   },
 
   async getPacientesVinculados(cuidadorId: number): Promise<Usuario[]> {

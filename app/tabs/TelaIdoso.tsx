@@ -20,6 +20,7 @@ import Calendario from "../../src/RemedioJa/components/Calendario";
 import HeaderPerfil from "../../src/RemedioJa/components/HeaderPerfil";
 import { useTema } from "../../src/RemedioJa/contexts/TemaContext";
 import { MedicamentoService } from "../../src/RemedioJa/database/medicamento_db";
+import { criarNotificacao } from "../../src/RemedioJa/database/notificacao_db";
 import { FirebaseSyncService } from "../../src/RemedioJa/services/FirebaseSyncService";
 
 const TelaIdoso = () => {
@@ -112,6 +113,17 @@ const TelaIdoso = () => {
           dosagem: `${remedio.dosagem} ${remedio.unidade || "UN"}`,
           horarioPlanejado: remedio.horario,
         });
+
+        if (idosoId) {
+          await criarNotificacao({
+            usuario_id: idosoId,
+            tipo: "ALERTA_DOSE",
+            mensagem: `${t("telaIdoso.botoes.tomado")}: ${remedio.nome} às ${remedio.horario}`,
+          });
+          console.log(
+            `[Notificação Local] Histórico registrado para o remédio: ${remedio.nome}`,
+          );
+        }
       }
     } catch (error) {
       Alert.alert(
