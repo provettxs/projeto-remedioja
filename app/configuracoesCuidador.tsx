@@ -5,20 +5,23 @@ import { Stack, useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-    Alert,
-    Image,
-    Linking,
-    Modal,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    Switch,
-    Text,
-    TouchableOpacity,
-    View,
+  Alert,
+  Image,
+  Linking,
+  Modal,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import BarraNavegacaoCuidador from '../src/RemedioJa/components/BarraNavegacaoCuidador';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
+import BarraNavegacaoCuidador from "../src/RemedioJa/components/BarraNavegacaoCuidador";
 import { TamanhoFonte, useTema } from "../src/RemedioJa/contexts/TemaContext";
 import { useUsuarioId } from "../src/RemedioJa/hooks/useUsuarioId";
 import { sincronizarAlertas } from "../src/RemedioJa/services/monitorRemedios";
@@ -26,85 +29,115 @@ import { solicitarPermissaoNotificacao } from "../src/RemedioJa/services/notific
 
 // --- TIPOS ---
 type OpcaoItem = {
-    id: string;
-    icone: string;
-    corIcone?: string;
-    label: string;
-    sublabel?: string;
-    tipo: "nav" | "toggle" | "info";
-    valor?: boolean;
-    onToggle?: (v: boolean) => void;
-    onPress?: () => void;
-    badge?: string;
-    corBadge?: string;
+  id: string;
+  icone: string;
+  corIcone?: string;
+  label: string;
+  sublabel?: string;
+  tipo: "nav" | "toggle" | "info";
+  valor?: boolean;
+  onToggle?: (v: boolean) => void;
+  onPress?: () => void;
+  badge?: string;
+  corBadge?: string;
 };
 
 // --- COMPONENTES ---
-function SecaoTitulo({ titulo, cores, escalaFonte }: { titulo: string; cores: any; escalaFonte: number }) {
-    const fs = (base: number) => base * escalaFonte;
-    return (
-        <Text style={[styles.secaoTitulo, { color: cores.textoMuted, fontSize: fs(11) }]}>
-            {titulo.toUpperCase()}
-        </Text>
-    );
+function SecaoTitulo({
+  titulo,
+  cores,
+  escalaFonte,
+}: {
+  titulo: string;
+  cores: any;
+  escalaFonte: number;
+}) {
+  const fs = (base: number) => base * escalaFonte;
+  return (
+    <Text
+      style={[
+        styles.secaoTitulo,
+        { color: cores.textoMuted, fontSize: fs(11) },
+      ]}
+    >
+      {titulo.toUpperCase()}
+    </Text>
+  );
 }
 
-function OpcaoRow({ item, cores, escalaFonte }: { item: OpcaoItem; cores: any; escalaFonte: number }) {
-    const fs = (base: number) => base * escalaFonte;
-    return (
-        <TouchableOpacity
-            style={styles.opcaoRow}
-            onPress={item.tipo !== "toggle" ? item.onPress : undefined}
-            activeOpacity={item.tipo === "toggle" ? 1 : 0.7}
+function OpcaoRow({
+  item,
+  cores,
+  escalaFonte,
+}: {
+  item: OpcaoItem;
+  cores: any;
+  escalaFonte: number;
+}) {
+  const fs = (base: number) => base * escalaFonte;
+  return (
+    <TouchableOpacity
+      style={styles.opcaoRow}
+      onPress={item.tipo !== "toggle" ? item.onPress : undefined}
+      activeOpacity={item.tipo === "toggle" ? 1 : 0.7}
+    >
+      <View
+        style={[
+          styles.opcaoIconeBg,
+          {
+            backgroundColor: item.corIcone
+              ? item.corIcone + "20"
+              : cores.separador,
+          },
+        ]}
+      >
+        <Ionicons
+          name={item.icone as any}
+          size={20}
+          color={item.corIcone ?? cores.textoSub}
+        />
+      </View>
+      <View style={styles.opcaoInfo}>
+        <Text
+          style={[styles.opcaoLabel, { color: cores.texto, fontSize: fs(15) }]}
         >
-            <View
-                style={[
-                    styles.opcaoIconeBg,
-                    {
-                        backgroundColor: item.corIcone
-                            ? item.corIcone + "20"
-                            : cores.separador,
-                    },
-                ]}
-            >
-                <Ionicons
-                    name={item.icone as any}
-                    size={20}
-                    color={item.corIcone ?? cores.textoSub}
-                />
-            </View>
-            <View style={styles.opcaoInfo}>
-                <Text style={[styles.opcaoLabel, { color: cores.texto, fontSize: fs(15) }]}>
-                    {item.label}
-                </Text>
-                {item.sublabel ? (
-                    <Text style={[styles.opcaoSublabel, { color: cores.textoMuted, fontSize: fs(12) }]}>
-                        {item.sublabel}
-                    </Text>
-                ) : null}
-            </View>
-            {item.badge && (
-                <View
-                    style={[
-                        styles.opcaoBadge,
-                        { backgroundColor: item.corBadge ?? "#0081c9" },
-                    ]}
-                >
-                    <Text style={[styles.opcaoBadgeTexto, { fontSize: fs(11) }]}>{item.badge}</Text>
-                </View>
-            )}
-            {item.tipo === "toggle" ? (
-                <Switch
-                    value={item.valor}
-                    onValueChange={item.onToggle}
-                    trackColor={{ false: cores.borda, true: "#004080" }}
-                    thumbColor="white"
-                />
-            ) : item.tipo === "nav" ? (
-                <Ionicons name="chevron-forward" size={18} color={cores.textoMuted} />
-            ) : null}
-        </TouchableOpacity>
-    );
+          {item.label}
+        </Text>
+        {item.sublabel ? (
+          <Text
+            style={[
+              styles.opcaoSublabel,
+              { color: cores.textoMuted, fontSize: fs(12) },
+            ]}
+          >
+            {item.sublabel}
+          </Text>
+        ) : null}
+      </View>
+      {item.badge && (
+        <View
+          style={[
+            styles.opcaoBadge,
+            { backgroundColor: item.corBadge ?? "#0081c9" },
+          ]}
+        >
+          <Text style={[styles.opcaoBadgeTexto, { fontSize: fs(11) }]}>
+            {item.badge}
+          </Text>
+        </View>
+      )}
+      {item.tipo === "toggle" ? (
+        <Switch
+          value={item.valor}
+          onValueChange={item.onToggle}
+          trackColor={{ false: cores.borda, true: "#004080" }}
+          thumbColor="white"
+        />
+      ) : item.tipo === "nav" ? (
+        <Ionicons name="chevron-forward" size={18} color={cores.textoMuted} />
+      ) : null}
+    </TouchableOpacity>
+  );
 }
 
 // --- TELA ---
@@ -115,864 +148,1161 @@ type ModalTipo = "faq" | "privacidade" | "fonte" | null;
 const IDIOMA_KEY = "@config_idioma";
 
 export default function ConfiguracoesScreen() {
-    const router = useRouter();
-    const { i18n, t } = useTranslation();
-    const FAQ_ITENS = [
-        {
-            q: t("configuracoes.faq.itens.0.q"),
-            r: t("configuracoes.faq.itens.0.r"),
-        },
-        {
-            q: t("configuracoes.faq.itens.1.q"),
-            r: t("configuracoes.faq.itens.1.r"),
-        },
-        {
-            q: t("configuracoes.faq.itens.2.q"),
-            r: t("configuracoes.faq.itens.2.r"),
-        },
-        {
-            q: t("configuracoes.faq.itens.3.q"),
-            r: t("configuracoes.faq.itens.3.r"),
-        },
-        {
-            q: t("configuracoes.faq.itens.4.q"),
-            r: t("configuracoes.faq.itens.4.r"),
-        },
-        {
-            q: t("configuracoes.faq.itens.5.q"),
-            r: t("configuracoes.faq.itens.5.r"),
-        },
-        {
-            q: t("configuracoes.faq.itens.6.q"),
-            r: t("configuracoes.faq.itens.6.r"),
-        },
-    ];
-    const POLITICA_PRIVACIDADE = t("configuracoes.privacidade.texto");
-    const usuarioId = useUsuarioId();
-    const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const { i18n, t } = useTranslation();
+  const FAQ_ITENS = [
+    {
+      q: t("configuracoes.faq.itens.0.q"),
+      r: t("configuracoes.faq.itens.0.r"),
+    },
+    {
+      q: t("configuracoes.faq.itens.1.q"),
+      r: t("configuracoes.faq.itens.1.r"),
+    },
+    {
+      q: t("configuracoes.faq.itens.2.q"),
+      r: t("configuracoes.faq.itens.2.r"),
+    },
+    {
+      q: t("configuracoes.faq.itens.3.q"),
+      r: t("configuracoes.faq.itens.3.r"),
+    },
+    {
+      q: t("configuracoes.faq.itens.4.q"),
+      r: t("configuracoes.faq.itens.4.r"),
+    },
+    {
+      q: t("configuracoes.faq.itens.5.q"),
+      r: t("configuracoes.faq.itens.5.r"),
+    },
+    {
+      q: t("configuracoes.faq.itens.6.q"),
+      r: t("configuracoes.faq.itens.6.r"),
+    },
+  ];
+  const POLITICA_PRIVACIDADE = t("configuracoes.privacidade.texto");
+  const usuarioId = useUsuarioId();
+  const insets = useSafeAreaInsets();
 
-    const {
-        cores,
-        escuro,
-        alternarTema,
-        tamanhoFonte,
-        escalaFonte,
-        setTamanhoFonte,
-    } = useTema();
+  const {
+    cores,
+    escuro,
+    alternarTema,
+    tamanhoFonte,
+    escalaFonte,
+    setTamanhoFonte,
+  } = useTema();
 
-    const OPCOES_FONTE: { label: string; valor: TamanhoFonte; exemplo: number }[] = [
-        { label: t("configuracoes.preferencias.fontes.pequeno"), valor: "pequeno", exemplo: 13 },
-        { label: t("configuracoes.preferencias.fontes.normal"), valor: "normal", exemplo: 15 },
-        { label: t("configuracoes.preferencias.fontes.grande"), valor: "grande", exemplo: 18 },
-        { label: t("configuracoes.preferencias.fontes.muitoGrande"), valor: "muito_grande", exemplo: 22 },
-    ];
-    const [perfilNome, setPerfilNome] = useState(t("common.carregando"));
-    const [perfilEmail, setPerfilEmail] = useState("");
-    const [perfilFoto, setPerfilFoto] = useState<string | null>(null);
-    const [planoAtual, setPlanoAtual] = useState("Gratuito");
-    const [idiomaAtual, setIdiomaAtual] = useState(i18n.language ?? "pt");
-    const [toggles, setToggles] = useState({
-        biometria: false,
-        alertaDose: true,
-        alertaEstoque: true,
-        alertaSOS: true,
+  const OPCOES_FONTE: {
+    label: string;
+    valor: TamanhoFonte;
+    exemplo: number;
+  }[] = [
+    {
+      label: t("configuracoes.preferencias.fontes.pequeno"),
+      valor: "pequeno",
+      exemplo: 13,
+    },
+    {
+      label: t("configuracoes.preferencias.fontes.normal"),
+      valor: "normal",
+      exemplo: 15,
+    },
+    {
+      label: t("configuracoes.preferencias.fontes.grande"),
+      valor: "grande",
+      exemplo: 18,
+    },
+    {
+      label: t("configuracoes.preferencias.fontes.muitoGrande"),
+      valor: "muito_grande",
+      exemplo: 22,
+    },
+  ];
+  const [perfilNome, setPerfilNome] = useState(t("common.carregando"));
+  const [perfilEmail, setPerfilEmail] = useState("");
+  const [perfilFoto, setPerfilFoto] = useState<string | null>(null);
+  const [planoAtual, setPlanoAtual] = useState("Gratuito");
+  const [idiomaAtual, setIdiomaAtual] = useState(i18n.language ?? "pt");
+  const [toggles, setToggles] = useState({
+    biometria: false,
+    alertaDose: true,
+    alertaEstoque: true,
+    alertaSOS: true,
+  });
+  const [modalAtivo, setModalAtivo] = useState<ModalTipo>(null);
+
+  const obterCoresDoPlano = (nomePlano: string) => {
+    switch (nomePlano) {
+      case "Base":
+        return { fundo: "#E8F4FD", texto: "#0081c9" };
+      case "Premium":
+        return { fundo: "#EAFBF1", texto: "#2EAD6B" };
+      case "Extra Premium":
+        return { fundo: "#FFF8E1", texto: "#FF9500" };
+      case "Gratuito":
+      default:
+        return { fundo: "#F0F2F5", texto: "#666666" };
+    }
+  };
+
+  const coresPlano = obterCoresDoPlano(planoAtual);
+
+  useEffect(() => {
+    AsyncStorage.getItem(IDIOMA_KEY).then((lang) => {
+      if (lang && lang !== i18n.language) {
+        i18n.changeLanguage(lang);
+        setIdiomaAtual(lang);
+      }
     });
-    const [modalAtivo, setModalAtivo] = useState<ModalTipo>(null);
+  }, []);
 
-    const obterCoresDoPlano = (nomePlano: string) => {
-        switch (nomePlano) {
-            case "Base":
-                return { fundo: "#E8F4FD", texto: "#0081c9" };
-            case "Premium":
-                return { fundo: "#EAFBF1", texto: "#2EAD6B" };
-            case "Extra Premium":
-                return { fundo: "#FFF8E1", texto: "#FF9500" };
-            case "Gratuito":
-            default:
-                return { fundo: "#F0F2F5", texto: "#666666" };
+  const fs = (base: number) => base * escalaFonte;
+
+  const carregarPerfil = useCallback(async () => {
+    try {
+      const json = await AsyncStorage.getItem("@sessao_ativa");
+      if (json) {
+        const u = JSON.parse(json);
+        setPerfilNome(u.nome ?? t("common.usuario"));
+        setPerfilEmail(u.email ?? "");
+        setPerfilFoto(u.foto_perfil ?? null);
+
+        if (u.plano) {
+          setPlanoAtual(u.plano);
         }
-    };
+      }
+    } catch (e) {
+      console.warn("Erro ao carregar perfil:", e);
+    }
+  }, []);
 
-    const coresPlano = obterCoresDoPlano(planoAtual);
+  useFocusEffect(
+    useCallback(() => {
+      carregarPerfil();
+    }, [carregarPerfil]),
+  );
 
-    useEffect(() => {
-        AsyncStorage.getItem(IDIOMA_KEY).then((lang) => {
-            if (lang && lang !== i18n.language) {
-                i18n.changeLanguage(lang);
-                setIdiomaAtual(lang);
-            }
-        });
-    }, []);
+  useEffect(() => {
+    AsyncStorage.getItem(TOGGLES_KEY).then((val) => {
+      if (val != null) setToggles(JSON.parse(val));
+    });
+  }, []);
 
-    const fs = (base: number) => base * escalaFonte;
-
-    const carregarPerfil = useCallback(async () => {
-        try {
-            const json = await AsyncStorage.getItem("@sessao_ativa");
-            if (json) {
-                const u = JSON.parse(json);
-                setPerfilNome(u.nome ?? t("common.usuario"));
-                setPerfilEmail(u.email ?? "");
-                setPerfilFoto(u.foto_perfil ?? null);
-
-                if (u.plano) {
-                    setPlanoAtual(u.plano);
-                }
-            }
-        } catch (e) {
-            console.warn("Erro ao carregar perfil:", e);
+  const setToggle = useCallback(
+    (key: keyof typeof toggles) => async (val: boolean) => {
+      if (key === "biometria" && val) {
+        const compativel = await LocalAuthentication.hasHardwareAsync();
+        const registrado = await LocalAuthentication.isEnrolledAsync();
+        if (!compativel || !registrado) {
+          Alert.alert(
+            t("configuracoes.alertas.biometriaTitulo"),
+            t("configuracoes.alertas.biometriaMsg"),
+          );
+          return;
         }
-    }, []);
-
-    useFocusEffect(
-        useCallback(() => {
-            carregarPerfil();
-        }, [carregarPerfil]),
-    );
-
-    useEffect(() => {
-        AsyncStorage.getItem(TOGGLES_KEY).then((val) => {
-            if (val != null) setToggles(JSON.parse(val));
+        const resultado = await LocalAuthentication.authenticateAsync({
+          promptMessage: t("configuracoes.alertas.biometriaPrompt"),
+          cancelLabel: t("configuracoes.alertas.cancelar"),
         });
-    }, []);
+        if (!resultado.success) return;
+      }
+      if (
+        (key === "alertaDose" ||
+          key === "alertaEstoque" ||
+          key === "alertaSOS") &&
+        val
+      ) {
+        const concedida = await solicitarPermissaoNotificacao();
+        if (!concedida) {
+          Alert.alert(
+            t("configuracoes.alertas.permNegadaTitulo"),
+            t("configuracoes.alertas.permNegadaMsg"),
+          );
+          return;
+        }
+      }
+      setToggles((prev) => {
+        const novo = { ...prev, [key]: val };
+        AsyncStorage.setItem(TOGGLES_KEY, JSON.stringify(novo));
+        if (
+          (key === "alertaDose" || key === "alertaEstoque") &&
+          Platform.OS !== "web" &&
+          usuarioId &&
+          usuarioId > 0
+        ) {
+          sincronizarAlertas(usuarioId).catch(() => {});
+        }
+        return novo;
+      });
+    },
+    [usuarioId, t],
+  );
 
-    const setToggle = useCallback(
-        (key: keyof typeof toggles) => async (val: boolean) => {
-            if (key === "biometria" && val) {
-                const compativel = await LocalAuthentication.hasHardwareAsync();
-                const registrado = await LocalAuthentication.isEnrolledAsync();
-                if (!compativel || !registrado) {
-                    Alert.alert(
-                        t("configuracoes.alertas.biometriaTitulo"),
-                        t("configuracoes.alertas.biometriaMsg"),
-                    );
-                    return;
-                }
-                const resultado = await LocalAuthentication.authenticateAsync({
-                    promptMessage: t("configuracoes.alertas.biometriaPrompt"),
-                    cancelLabel: t("configuracoes.alertas.cancelar"),
-                });
-                if (!resultado.success) return;
-            }
-            if ((key === "alertaDose" || key === "alertaEstoque" || key === "alertaSOS") && val) {
-                const concedida = await solicitarPermissaoNotificacao();
-                if (!concedida) {
-                    Alert.alert(
-                        t("configuracoes.alertas.permNegadaTitulo"),
-                        t("configuracoes.alertas.permNegadaMsg"),
-                    );
-                    return;
-                }
-            }
-            setToggles((prev) => {
-                const novo = { ...prev, [key]: val };
-                AsyncStorage.setItem(TOGGLES_KEY, JSON.stringify(novo));
-                if (
-                    (key === "alertaDose" || key === "alertaEstoque") &&
-                    Platform.OS !== "web" &&
-                    usuarioId && usuarioId > 0
-                ) {
-                    sincronizarAlertas(usuarioId).catch(() => { });
-                }
-                return novo;
-            });
-        },
-        [usuarioId, t],
-    );
+  const contaItens: OpcaoItem[] = [
+    {
+      id: "perfil",
+      icone: "person",
+      corIcone: "#004080",
+      label: t("configuracoes.conta.perfil"),
+      sublabel: t("configuracoes.conta.perfilSub"),
+      tipo: "nav",
+      onPress: () => router.push("./editar-perfil"),
+    },
+  ];
 
-    const contaItens: OpcaoItem[] = [
-        {
-            id: "perfil",
-            icone: "person",
-            corIcone: "#004080",
-            label: t("configuracoes.conta.perfil"),
-            sublabel: t("configuracoes.conta.perfilSub"),
-            tipo: "nav",
-            onPress: () => router.push("./editar-perfil"),
-        },
+  const segurancaItens: OpcaoItem[] = [
+    {
+      id: "senha",
+      icone: "lock-closed",
+      corIcone: "#8E44AD",
+      label: t("configuracoes.seguranca.senha"),
+      tipo: "nav",
+      onPress: () => router.push("./alterar-senha"),
+    },
+    {
+      id: "biometria",
+      icone: "finger-print",
+      corIcone: "#8E44AD",
+      label: t("configuracoes.seguranca.biometria"),
+      sublabel: toggles.biometria
+        ? t("configuracoes.seguranca.biometriaAtiva")
+        : t("configuracoes.seguranca.biometriaInativa"),
+      tipo: "toggle",
+      valor: toggles.biometria,
+      onToggle: setToggle("biometria"),
+    },
+  ];
 
-    ];
+  const planoItens: OpcaoItem[] = [
+    {
+      id: "pagamento",
+      icone: "card",
+      corIcone: "#F1C40F",
+      label: t("configuracoes.plano.pagamento"),
+      sublabel: t("configuracoes.plano.pagamentoSub"),
+      tipo: "nav",
+      onPress: () =>
+        Alert.alert(
+          t("configuracoes.plano.pagamento"),
+          t("configuracoes.alertas.pagamentoMsg"),
+        ),
+    },
+  ];
 
-    const segurancaItens: OpcaoItem[] = [
-        {
-            id: "senha",
-            icone: "lock-closed",
-            corIcone: "#8E44AD",
-            label: t("configuracoes.seguranca.senha"),
-            tipo: "nav",
-            onPress: () => router.push("./alterar-senha"),
-        },
-        {
-            id: "biometria",
-            icone: "finger-print",
-            corIcone: "#8E44AD",
-            label: t("configuracoes.seguranca.biometria"),
-            sublabel: toggles.biometria ? t("configuracoes.seguranca.biometriaAtiva") : t("configuracoes.seguranca.biometriaInativa"),
-            tipo: "toggle",
-            valor: toggles.biometria,
-            onToggle: setToggle("biometria"),
-        },
-    ];
-
-    const planoItens: OpcaoItem[] = [
-        { id: "pagamento", icone: "card", corIcone: "#F1C40F", label: t("configuracoes.plano.pagamento"), sublabel: t("configuracoes.plano.pagamentoSub"), tipo: "nav", onPress: () => Alert.alert(t("configuracoes.plano.pagamento"), t("configuracoes.alertas.pagamentoMsg")) },
-    ];
-
-
-    const preferenciasItens: OpcaoItem[] = [
-        {
-            id: "idioma",
-            icone: "language",
-            corIcone: "#16A085",
-            label: t("configuracoes.preferencias.idioma"),
-            sublabel:
-                idiomaAtual === "en"
-                    ? t("configuracoes.preferencias.idiomaEnglish")
-                    : idiomaAtual === "es"
-                        ? t("configuracoes.preferencias.idiomaEspanhol")
-                        : t("configuracoes.preferencias.idiomaPortugues"),
-            tipo: "nav",
-            onPress: () =>
-                Alert.alert(t("configuracoes.preferencias.idioma"), t("configuracoes.preferencias.idiomaDialogo"), [
-                    {
-                        text: t("configuracoes.preferencias.idiomaPortugues"),
-                        onPress: () => {
-                            i18n.changeLanguage("pt");
-                            setIdiomaAtual("pt");
-                            AsyncStorage.setItem(IDIOMA_KEY, "pt");
-                        },
-                    },
-                    {
-                        text: t("configuracoes.preferencias.idiomaEnglish"),
-                        onPress: () => {
-                            i18n.changeLanguage("en");
-                            setIdiomaAtual("en");
-                            AsyncStorage.setItem(IDIOMA_KEY, "en");
-                        },
-                    },
-                    {
-                        text: t("configuracoes.preferencias.idiomaEspanhol"),
-                        onPress: () => {
-                            i18n.changeLanguage("es");
-                            setIdiomaAtual("es");
-                            AsyncStorage.setItem(IDIOMA_KEY, "es");
-                        },
-                    },
-                    { text: t("configuracoes.alertas.cancelar"), style: "cancel" },
-                ]),
-        },
-        {
-            id: "modoEscuro",
-            icone: "moon",
-            corIcone: "#16A085",
-            label: t("configuracoes.preferencias.modoEscuro"),
-            sublabel: escuro ? t("configuracoes.preferencias.modoEscuroAtivo") : t("configuracoes.preferencias.modoEscuroInativo"),
-            tipo: "toggle",
-            valor: escuro,
-            onToggle: () => alternarTema(),
-        },
-        {
-            id: "fonte",
-            icone: "text",
-            corIcone: "#16A085",
-            label: t("configuracoes.preferencias.fonte"),
-            sublabel:
-                OPCOES_FONTE.find((o) => o.valor === tamanhoFonte)?.label ?? t("configuracoes.preferencias.fontes.normal"),
-            tipo: "nav",
-            onPress: () => setModalAtivo("fonte"),
-        },
-    ];
-
-    const suporteItens: OpcaoItem[] = [
-        {
-            id: "ajuda",
-            icone: "help-circle",
-            corIcone: "#7F8C8D",
-            label: t("configuracoes.suporte.faq"),
-            tipo: "nav",
-            onPress: () => setModalAtivo("faq"),
-        },
-        {
-            id: "faleConosco",
-            icone: "chatbubble",
-            corIcone: "#7F8C8D",
-            label: t("configuracoes.suporte.faleConosco"),
-            tipo: "nav",
-            onPress: () =>
-                Linking.openURL(
-                    `mailto:suporte@remedioja.com.br?subject=${encodeURIComponent(t("configuracoes.suporte.emailSubject"))}`,
-                ),
-        },
-        {
-            id: "privacidade",
-            icone: "shield-checkmark",
-            corIcone: "#7F8C8D",
-            label: t("configuracoes.suporte.privacidade"),
-            tipo: "nav",
-            onPress: () => setModalAtivo("privacidade"),
-        },
-        {
-            id: "sobre",
-            icone: "information-circle",
-            corIcone: "#7F8C8D",
-            label: t("configuracoes.suporte.sobre"),
-            sublabel: t("configuracoes.suporte.sobreSub"),
-            tipo: "nav",
-            onPress: () =>
-                Alert.alert(
-                    t("configuracoes.suporte.sobre"),
-                    t("configuracoes.alertas.sobreMsg"),
-                ),
-        },
-    ];
-
-    const handleLogout = () => {
-        Alert.alert(t("configuracoes.alertas.sairTitulo"), t("configuracoes.alertas.sairMsg"), [
-            { text: t("configuracoes.alertas.cancelar"), style: "cancel" },
+  const preferenciasItens: OpcaoItem[] = [
+    {
+      id: "idioma",
+      icone: "language",
+      corIcone: "#16A085",
+      label: t("configuracoes.preferencias.idioma"),
+      sublabel:
+        idiomaAtual === "en"
+          ? t("configuracoes.preferencias.idiomaEnglish")
+          : idiomaAtual === "es"
+            ? t("configuracoes.preferencias.idiomaEspanhol")
+            : t("configuracoes.preferencias.idiomaPortugues"),
+      tipo: "nav",
+      onPress: () =>
+        Alert.alert(
+          t("configuracoes.preferencias.idioma"),
+          t("configuracoes.preferencias.idiomaDialogo"),
+          [
             {
-                text: t("configuracoes.alertas.sair"),
-                style: "destructive",
-                onPress: async () => {
-                    await AsyncStorage.removeItem("@sessao_ativa");
-                    router.replace("./login");
-                },
+              text: t("configuracoes.preferencias.idiomaPortugues"),
+              onPress: () => {
+                i18n.changeLanguage("pt");
+                setIdiomaAtual("pt");
+                AsyncStorage.setItem(IDIOMA_KEY, "pt");
+              },
             },
-        ]);
-    };
+            {
+              text: t("configuracoes.preferencias.idiomaEnglish"),
+              onPress: () => {
+                i18n.changeLanguage("en");
+                setIdiomaAtual("en");
+                AsyncStorage.setItem(IDIOMA_KEY, "en");
+              },
+            },
+            {
+              text: t("configuracoes.preferencias.idiomaEspanhol"),
+              onPress: () => {
+                i18n.changeLanguage("es");
+                setIdiomaAtual("es");
+                AsyncStorage.setItem(IDIOMA_KEY, "es");
+              },
+            },
+            { text: t("configuracoes.alertas.cancelar"), style: "cancel" },
+          ],
+        ),
+    },
+    {
+      id: "modoEscuro",
+      icone: "moon",
+      corIcone: "#16A085",
+      label: t("configuracoes.preferencias.modoEscuro"),
+      sublabel: escuro
+        ? t("configuracoes.preferencias.modoEscuroAtivo")
+        : t("configuracoes.preferencias.modoEscuroInativo"),
+      tipo: "toggle",
+      valor: escuro,
+      onToggle: () => alternarTema(),
+    },
+    {
+      id: "fonte",
+      icone: "text",
+      corIcone: "#16A085",
+      label: t("configuracoes.preferencias.fonte"),
+      sublabel:
+        OPCOES_FONTE.find((o) => o.valor === tamanhoFonte)?.label ??
+        t("configuracoes.preferencias.fontes.normal"),
+      tipo: "nav",
+      onPress: () => setModalAtivo("fonte"),
+    },
+  ];
 
-    const renderSecao = (itens: OpcaoItem[]) => (
-        <View style={[styles.secaoCard, { backgroundColor: cores.fundoCard }]}>
-            {itens.map((item, i) => (
-                <View key={item.id}>
-                    <OpcaoRow item={item} cores={cores} escalaFonte={escalaFonte} />
-                    {i < itens.length - 1 && (
-                        <View
-                            style={[styles.divisor, { backgroundColor: cores.separador }]}
-                        />
-                    )}
-                </View>
-            ))}
-        </View>
+  const suporteItens: OpcaoItem[] = [
+    {
+      id: "ajuda",
+      icone: "help-circle",
+      corIcone: "#7F8C8D",
+      label: t("configuracoes.suporte.faq"),
+      tipo: "nav",
+      onPress: () => setModalAtivo("faq"),
+    },
+    {
+      id: "faleConosco",
+      icone: "chatbubble",
+      corIcone: "#7F8C8D",
+      label: t("configuracoes.suporte.faleConosco"),
+      tipo: "nav",
+      onPress: () =>
+        Linking.openURL(
+          `mailto:suporte@remedioja.com.br?subject=${encodeURIComponent(t("configuracoes.suporte.emailSubject"))}`,
+        ),
+    },
+    {
+      id: "privacidade",
+      icone: "shield-checkmark",
+      corIcone: "#7F8C8D",
+      label: t("configuracoes.suporte.privacidade"),
+      tipo: "nav",
+      onPress: () => setModalAtivo("privacidade"),
+    },
+    {
+      id: "sobre",
+      icone: "information-circle",
+      corIcone: "#7F8C8D",
+      label: t("configuracoes.suporte.sobre"),
+      sublabel: t("configuracoes.suporte.sobreSub"),
+      tipo: "nav",
+      onPress: () =>
+        Alert.alert(
+          t("configuracoes.suporte.sobre"),
+          t("configuracoes.alertas.sobreMsg"),
+        ),
+    },
+  ];
+
+  const handleLogout = () => {
+    Alert.alert(
+      t("configuracoes.alertas.sairTitulo"),
+      t("configuracoes.alertas.sairMsg"),
+      [
+        { text: t("configuracoes.alertas.cancelar"), style: "cancel" },
+        {
+          text: t("configuracoes.alertas.sair"),
+          style: "destructive",
+          onPress: async () => {
+            await AsyncStorage.removeItem("@sessao_ativa");
+            router.replace("./login");
+          },
+        },
+      ],
     );
+  };
 
-    return (
+  const handleExcluirContaCuidador = (
+    idAlvo?: number | string,
+    emailAlvo?: string,
+  ) => {
+    Alert.alert(
+      t("configuracoes.alertas.excluirTitulo", "Excluir Conta Permanentemente"),
+      t(
+        "configuracoes.alertas.excluirMsg",
+        "Esta ação é irreversível. Deseja continuar?",
+      ),
+      [
+        {
+          text: t("configuracoes.alertas.cancelar", "Cancelar"),
+          style: "cancel",
+        },
+        {
+          text: t("configuracoes.alertas.excluir", "Excluir"),
+          style: "destructive",
+          onPress: () => {
+            Alert.alert(
+              t("configuracoes.alertas.confirmarTitulo", "Confirmação Final"),
+              t(
+                "configuracoes.alertas.confirmarMsg",
+                "Tem certeza de que deseja apagar todos os seus dados locais e na nuvem?",
+              ),
+              [
+                {
+                  text: t("configuracoes.alertas.cancelar", "Cancelar"),
+                  style: "cancel",
+                },
+                {
+                  text: t("configuracoes.alertas.deletarTudo", "Deletar Tudo"),
+                  style: "destructive",
+                  onPress: async () => {
+                    try {
+                      let emailParaExclusao = idAlvo
+                        ? String(emailAlvo).toLowerCase().trim()
+                        : perfilEmail
+                          ? perfilEmail.toLowerCase().trim()
+                          : "";
+                      let idParaExclusao = idAlvo
+                        ? String(idAlvo)
+                        : usuarioId
+                          ? String(usuarioId)
+                          : "";
 
-        <View style={[styles.container, { backgroundColor: cores.fundo, paddingTop: insets.top }]}>
-            <Stack.Screen options={{ headerShown: false }} />
+                      if (!emailParaExclusao || !idParaExclusao) {
+                        const sessaoObj =
+                          await AsyncStorage.getItem("@sessao_ativa");
+                        if (sessaoObj) {
+                          const parsed = JSON.parse(sessaoObj);
+                          if (!emailParaExclusao && parsed.email)
+                            emailParaExclusao = parsed.email
+                              .toLowerCase()
+                              .trim();
+                          if (!idParaExclusao && parsed.id)
+                            idParaExclusao = String(parsed.id);
+                        }
+                      }
 
+                      const idNumericoAlvo = Number(idParaExclusao);
+
+                      // 1. LIMPEZA REMOTA DO FIREBASE (Cuidador)
+                      try {
+                        const {
+                          getApp,
+                        } = require("@react-native-firebase/app");
+                        const {
+                          getFirestore,
+                          collection,
+                          query,
+                          where,
+                          getDocs,
+                          doc,
+                          deleteDoc,
+                        } = require("@react-native-firebase/firestore");
+
+                        const firestoreDb = getFirestore(getApp());
+                        const usuariosRef = collection(firestoreDb, "usuarios");
+                        const vinculosRef = collection(firestoreDb, "vinculos");
+
+                        console.log(
+                          `[Firebase] Iniciando exclusão cirúrgica do Cuidador ID: ${idNumericoAlvo}`,
+                        );
+
+                        // Deleta o documento do cuidador na coleção 'usuarios' buscando pelo e-mail
+                        if (emailParaExclusao) {
+                          const qEmail = query(
+                            usuariosRef,
+                            where("email", "==", emailParaExclusao),
+                          );
+                          const snapshotEmail = await getDocs(qEmail);
+                          for (const docSnapshot of snapshotEmail.docs) {
+                            await deleteDoc(
+                              doc(firestoreDb, "usuarios", docSnapshot.id),
+                            );
+                          }
+                        }
+
+                        // 🔥 AJUSTE AQUI: Remove os vínculos onde o cuidador_id é o alvo
+                        const qComoCuidador = query(
+                          vinculosRef,
+                          where("cuidador_id", "==", idNumericoAlvo),
+                        );
+                        const snapCuidador = await getDocs(qComoCuidador);
+
+                        for (const docSnapshot of snapCuidador.docs) {
+                          await deleteDoc(
+                            doc(firestoreDb, "vinculos", docSnapshot.id),
+                          );
+                        }
+
+                        console.log(
+                          `[Firebase] Dados remotos do Cuidador ID ${idNumericoAlvo} limpos.`,
+                        );
+                      } catch (fbErr) {
+                        console.warn("[Firebase] Erro na nuvem:", fbErr);
+                      }
+
+                      // 2. LIMPEZA DO BANCO SQLITE LOCAL (Cuidador)
+                      try {
+                        const SQLite = require("expo-sqlite");
+                        const db =
+                          await SQLite.openDatabaseAsync("remedioja_v6.db");
+
+                        await db.execAsync("PRAGMA foreign_keys = ON;");
+
+                        // 🔥 AJUSTE AQUI: Deletando vínculos e tabelas baseadas no ID do Cuidador
+                        await db.runAsync(
+                          "DELETE FROM vinculo_cuidador WHERE cuidador_id = ?",
+                          [idNumericoAlvo],
+                        );
+                        await db.runAsync("DELETE FROM usuario WHERE id = ?", [
+                          idNumericoAlvo,
+                        ]);
+
+                        console.log(
+                          `[SQLite] Cuidador ID ${idNumericoAlvo} removido localmente.`,
+                        );
+                      } catch (sqliteError: any) {
+                        console.warn(
+                          "[SQLite] Erro ao limpar tabelas locais do cuidador:",
+                          sqliteError.message,
+                        );
+                      }
+
+                      // 3. Redirecionamento condicional
+                      const sessaoAtual =
+                        await AsyncStorage.getItem("@sessao_ativa");
+                      const usuarioLogadoId = sessaoAtual
+                        ? JSON.parse(sessaoAtual).id
+                        : null;
+
+                      if (Number(usuarioLogadoId) === idNumericoAlvo) {
+                        // Se o cuidador deletou a própria conta logada, desloga do app
+                        await AsyncStorage.removeItem("@sessao_ativa");
+                        router.replace("./login");
+                      } else {
+                        // Se for um fluxo administrativo ou secundário
+                        Alert.alert(
+                          "Sucesso",
+                          "Cuidador removido com sucesso.",
+                        );
+                        router.back();
+                      }
+                    } catch (storageError) {
+                      console.error(
+                        "Erro geral no fluxo de exclusão:",
+                        storageError,
+                      );
+                      Alert.alert(
+                        "Erro",
+                        "Não foi possível remover completamente os dados do aplicativo.",
+                      );
+                    }
+                  },
+                },
+              ],
+            );
+          },
+        },
+      ],
+    );
+  };
+  const renderSecao = (itens: OpcaoItem[]) => (
+    <View style={[styles.secaoCard, { backgroundColor: cores.fundoCard }]}>
+      {itens.map((item, i) => (
+        <View key={item.id}>
+          <OpcaoRow item={item} cores={cores} escalaFonte={escalaFonte} />
+          {i < itens.length - 1 && (
             <View
-                style={[
-                    styles.header,
-                    {
-                        backgroundColor: cores.headerBg,
-                        borderBottomColor: cores.headerBorda,
-                    },
-                ]}
-            >
-                <TouchableOpacity
-                    onPress={() => router.back()}
-                    style={styles.btnVoltar}
-                >
-                    <Ionicons name="arrow-back" size={24} color={cores.primaria} />
-                </TouchableOpacity>
-                <Text style={[styles.titulo, { color: cores.primaria }]}>
-                    {t("configuracoes.titulo")}
-                </Text>
-                <View style={{ width: 32 }} />
-            </View>
-
-            <ScrollView
-                style={styles.scroll}
-                contentContainerStyle={styles.scrollContent}
-                showsVerticalScrollIndicator={false}
-            >
-                {/* CARD DE PERFIL */}
-                <TouchableOpacity
-                    style={[styles.perfilCard, { backgroundColor: cores.fundoCard }]}
-                    onPress={() => router.push("./editar-perfil")}
-                    activeOpacity={0.85}
-                >
-                    <View style={styles.avatarContainer}>
-                        {perfilFoto ? (
-                            <Image source={{ uri: perfilFoto }} style={styles.avatarFoto} />
-                        ) : (
-                            <View
-                                style={[
-                                    styles.avatarCircle,
-                                    {
-                                        backgroundColor: cores.badgeFundo,
-                                        borderColor: cores.primaria,
-                                    },
-                                ]}
-                            >
-                                <Ionicons name="person" size={40} color={cores.primaria} />
-                            </View>
-                        )}
-                        <View
-                            style={[
-                                styles.avatarEditBtn,
-                                { backgroundColor: cores.primaria },
-                            ]}
-                        >
-                            <Ionicons name="camera" size={14} color="white" />
-                        </View>
-                    </View>
-                    <View style={styles.perfilInfo}>
-                        <Text style={[styles.perfilNome, { color: cores.primaria }]}>
-                            {perfilNome}
-                        </Text>
-                        <Text style={[styles.perfilEmail, { color: cores.textoSub }]}>
-                            {perfilEmail}
-                        </Text>
-
-                    </View>
-                    <Ionicons name="chevron-forward" size={18} color={cores.textoMuted} />
-                </TouchableOpacity>
-
-                <SecaoTitulo titulo={t("configuracoes.secoes.conta")} cores={cores} escalaFonte={escalaFonte} />
-                {renderSecao(contaItens)}
-
-                <SecaoTitulo titulo={t("configuracoes.secoes.vinculos")} cores={cores} escalaFonte={escalaFonte} />
-                {renderSecao([
-                    {
-                        id: "vincular",
-                        icone: "qr-code",
-                        corIcone: "#004080",
-                        label: t("configuracoes.vinculos.vincular"),
-                        sublabel: t("configuracoes.vinculos.vincularSub"),
-                        tipo: "nav",
-                        onPress: () => router.push("./vincular"),
-                    },
-                ])}
-
-                <SecaoTitulo titulo={t("configuracoes.secoes.seguranca")} cores={cores} escalaFonte={escalaFonte} />
-                {renderSecao(segurancaItens)}
-
-                <SecaoTitulo titulo={t("configuracoes.secoes.plano")} cores={cores} escalaFonte={escalaFonte} />
-                {renderSecao(planoItens)}
-
-                <SecaoTitulo titulo={t("configuracoes.secoes.preferencias")} cores={cores} escalaFonte={escalaFonte} />
-                {renderSecao(preferenciasItens)}
-
-                <SecaoTitulo titulo={t("configuracoes.secoes.suporte")} cores={cores} escalaFonte={escalaFonte} />
-                {renderSecao(suporteItens)}
-
-                <TouchableOpacity
-                    style={[
-                        styles.btnSair,
-                        { backgroundColor: cores.fundoCard, borderColor: cores.borda },
-                    ]}
-                    onPress={handleLogout}
-                >
-                    <Ionicons name="log-out" size={22} color="#CC0000" />
-                    <Text style={styles.btnSairTexto}>{t("configuracoes.sair")}</Text>
-                </TouchableOpacity>
-
-                <View style={{ height: 20 }} />
-            </ScrollView>
-
-            {/* MODAL FAQ */}
-            <Modal
-                visible={modalAtivo === "faq"}
-                animationType="slide"
-                onRequestClose={() => setModalAtivo(null)}
-            >
-                <SafeAreaView
-                    style={[styles.modalContainer, { backgroundColor: cores.fundo }]}
-                >
-                    <View
-                        style={[
-                            styles.modalHeader,
-                            {
-                                backgroundColor: cores.headerBg,
-                                borderBottomColor: cores.headerBorda,
-                            },
-                        ]}
-                    >
-                        <Text
-                            style={[
-                                styles.modalTitulo,
-                                { color: cores.primaria, fontSize: fs(18) },
-                            ]}
-                        >
-                            {t("configuracoes.modais.faqTitulo")}
-                        </Text>
-                        <TouchableOpacity onPress={() => setModalAtivo(null)}>
-                            <Ionicons name="close" size={26} color={cores.primaria} />
-                        </TouchableOpacity>
-                    </View>
-                    <ScrollView contentContainerStyle={styles.modalConteudo}>
-                        {FAQ_ITENS.map((item, i) => (
-                            <View
-                                key={i}
-                                style={[styles.faqItem, { backgroundColor: cores.fundoCard }]}
-                            >
-                                <View style={styles.faqPerguntaRow}>
-                                    <Ionicons
-                                        name="help-circle"
-                                        size={18}
-                                        color={cores.primaria}
-                                        style={{ marginRight: 8, marginTop: 2 }}
-                                    />
-                                    <Text
-                                        style={[
-                                            styles.faqPergunta,
-                                            { color: cores.texto, fontSize: fs(14) },
-                                        ]}
-                                    >
-                                        {item.q}
-                                    </Text>
-                                </View>
-                                <Text
-                                    style={[
-                                        styles.faqResposta,
-                                        { color: cores.textoSub, fontSize: fs(13) },
-                                    ]}
-                                >
-                                    {item.r}
-                                </Text>
-                            </View>
-                        ))}
-                        <TouchableOpacity
-                            style={[
-                                styles.faqContato,
-                                {
-                                    backgroundColor: cores.primaria + "18",
-                                    borderColor: cores.primaria + "40",
-                                },
-                            ]}
-                            onPress={() => {
-                                setModalAtivo(null);
-                                Linking.openURL(
-                                    `mailto:suporte@remedioja.com.br?subject=${encodeURIComponent(t("configuracoes.suporte.emailSubject"))}`,
-                                );
-                            }}
-                        >
-                            <Ionicons name="mail" size={18} color={cores.primaria} />
-                            <Text
-                                style={[
-                                    styles.faqContatoTexto,
-                                    { color: cores.primaria, fontSize: fs(14) },
-                                ]}
-                            >
-                                {t("configuracoes.modais.faqContato")}
-                            </Text>
-                        </TouchableOpacity>
-                    </ScrollView>
-                </SafeAreaView>
-            </Modal>
-
-            {/* MODAL POL�TICA DE PRIVACIDADE */}
-            <Modal
-                visible={modalAtivo === "privacidade"}
-                animationType="slide"
-                onRequestClose={() => setModalAtivo(null)}
-            >
-                <SafeAreaView
-                    style={[styles.modalContainer, { backgroundColor: cores.fundo }]}
-                >
-                    <View
-                        style={[
-                            styles.modalHeader,
-                            {
-                                backgroundColor: cores.headerBg,
-                                borderBottomColor: cores.headerBorda,
-                            },
-                        ]}
-                    >
-                        <Text
-                            style={[
-                                styles.modalTitulo,
-                                { color: cores.primaria, fontSize: fs(18) },
-                            ]}
-                        >
-                            {t("configuracoes.modais.privacidadeTitulo")}
-                        </Text>
-                        <TouchableOpacity onPress={() => setModalAtivo(null)}>
-                            <Ionicons name="close" size={26} color={cores.primaria} />
-                        </TouchableOpacity>
-                    </View>
-                    <ScrollView contentContainerStyle={styles.modalConteudo}>
-                        <Text
-                            style={[
-                                styles.privacidadeTexto,
-                                { color: cores.texto, fontSize: fs(14) },
-                            ]}
-                        >
-                            {POLITICA_PRIVACIDADE}
-                        </Text>
-                    </ScrollView>
-                </SafeAreaView>
-            </Modal>
-
-            {/* MODAL TAMANHO DE FONTE */}
-            <Modal
-                visible={modalAtivo === "fonte"}
-                animationType="fade"
-                transparent
-                onRequestClose={() => setModalAtivo(null)}
-            >
-                <View style={styles.fonteOverlay}>
-                    <View
-                        style={[styles.fonteCard, { backgroundColor: cores.fundoCard }]}
-                    >
-                        <Text
-                            style={[
-                                styles.fonteTitulo,
-                                { color: cores.primaria, fontSize: fs(17) },
-                            ]}
-                        >
-                            {t("configuracoes.modais.fonteTitulo")}
-                        </Text>
-                        {OPCOES_FONTE.map((op) => (
-                            <TouchableOpacity
-                                key={op.valor}
-                                style={[
-                                    styles.fonteOpcao,
-                                    tamanhoFonte === op.valor && {
-                                        backgroundColor: cores.primaria + "18",
-                                    },
-                                ]}
-                                onPress={() => {
-                                    setTamanhoFonte(op.valor);
-                                    setModalAtivo(null);
-                                }}
-                            >
-                                <Text
-                                    style={[
-                                        { fontSize: op.exemplo },
-                                        tamanhoFonte === op.valor
-                                            ? { color: cores.primaria, fontWeight: "700" }
-                                            : { color: cores.texto },
-                                    ]}
-                                >
-                                    {op.label}
-                                </Text>
-                                {tamanhoFonte === op.valor && (
-                                    <Ionicons
-                                        name="checkmark-circle"
-                                        size={20}
-                                        color={cores.primaria}
-                                    />
-                                )}
-                            </TouchableOpacity>
-                        ))}
-                        <TouchableOpacity
-                            onPress={() => setModalAtivo(null)}
-                            style={[
-                                styles.fonteCancelar,
-                                { borderTopColor: cores.separador },
-                            ]}
-                        >
-                            <Text style={[{ color: cores.textoMuted, fontSize: fs(15) }]}>
-                                {t("configuracoes.modais.cancelar")}
-                            </Text>
-                        </TouchableOpacity>
-                    </View>
-                </View>
-            </Modal>
-
-            <BarraNavegacaoCuidador />
+              style={[styles.divisor, { backgroundColor: cores.separador }]}
+            />
+          )}
         </View>
+      ))}
+    </View>
+  );
 
-    );
+  return (
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: cores.fundo, paddingTop: insets.top },
+      ]}
+    >
+      <Stack.Screen options={{ headerShown: false }} />
+
+      <View
+        style={[
+          styles.header,
+          {
+            backgroundColor: cores.headerBg,
+            borderBottomColor: cores.headerBorda,
+          },
+        ]}
+      >
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={styles.btnVoltar}
+        >
+          <Ionicons name="arrow-back" size={24} color={cores.primaria} />
+        </TouchableOpacity>
+        <Text style={[styles.titulo, { color: cores.primaria }]}>
+          {t("configuracoes.titulo")}
+        </Text>
+        <View style={{ width: 32 }} />
+      </View>
+
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* CARD DE PERFIL */}
+        <TouchableOpacity
+          style={[styles.perfilCard, { backgroundColor: cores.fundoCard }]}
+          onPress={() => router.push("./editar-perfil")}
+          activeOpacity={0.85}
+        >
+          <View style={styles.avatarContainer}>
+            {perfilFoto ? (
+              <Image source={{ uri: perfilFoto }} style={styles.avatarFoto} />
+            ) : (
+              <View
+                style={[
+                  styles.avatarCircle,
+                  {
+                    backgroundColor: cores.badgeFundo,
+                    borderColor: cores.primaria,
+                  },
+                ]}
+              >
+                <Ionicons name="person" size={40} color={cores.primaria} />
+              </View>
+            )}
+            <View
+              style={[
+                styles.avatarEditBtn,
+                { backgroundColor: cores.primaria },
+              ]}
+            >
+              <Ionicons name="camera" size={14} color="white" />
+            </View>
+          </View>
+          <View style={styles.perfilInfo}>
+            <Text style={[styles.perfilNome, { color: cores.primaria }]}>
+              {perfilNome}
+            </Text>
+            <Text style={[styles.perfilEmail, { color: cores.textoSub }]}>
+              {perfilEmail}
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={cores.textoMuted} />
+        </TouchableOpacity>
+
+        <SecaoTitulo
+          titulo={t("configuracoes.secoes.conta")}
+          cores={cores}
+          escalaFonte={escalaFonte}
+        />
+        {renderSecao(contaItens)}
+
+        <SecaoTitulo
+          titulo={t("configuracoes.secoes.vinculos")}
+          cores={cores}
+          escalaFonte={escalaFonte}
+        />
+        {renderSecao([
+          {
+            id: "vincular",
+            icone: "qr-code",
+            corIcone: "#004080",
+            label: t("configuracoes.vinculos.vincular"),
+            sublabel: t("configuracoes.vinculos.vincularSub"),
+            tipo: "nav",
+            onPress: () => router.push("./vincular"),
+          },
+        ])}
+
+        <SecaoTitulo
+          titulo={t("configuracoes.secoes.seguranca")}
+          cores={cores}
+          escalaFonte={escalaFonte}
+        />
+        {renderSecao(segurancaItens)}
+
+        <SecaoTitulo
+          titulo={t("configuracoes.secoes.plano")}
+          cores={cores}
+          escalaFonte={escalaFonte}
+        />
+        {renderSecao(planoItens)}
+
+        <SecaoTitulo
+          titulo={t("configuracoes.secoes.preferencias")}
+          cores={cores}
+          escalaFonte={escalaFonte}
+        />
+        {renderSecao(preferenciasItens)}
+
+        <SecaoTitulo
+          titulo={t("configuracoes.secoes.suporte")}
+          cores={cores}
+          escalaFonte={escalaFonte}
+        />
+        {renderSecao(suporteItens)}
+
+        {/* BOTÃO EXCLUIR CONTA */}
+        {/* BOTÃO EXCLUIR CONTA */}
+        <TouchableOpacity
+          style={[
+            styles.btnExcluir,
+            { backgroundColor: cores.fundoCard, borderColor: "#CC000030" },
+          ]}
+          onPress={() =>
+            handleExcluirContaCuidador(usuarioId ?? undefined, perfilEmail)
+          }
+        >
+          <Ionicons name="trash-bin" size={22} color="#CC0000" />
+          <Text style={styles.btnExcluirTexto}>
+            {t("configuracoes.excluirConta")}
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[
+            styles.btnSair,
+            { backgroundColor: cores.fundoCard, borderColor: cores.borda },
+          ]}
+          onPress={handleLogout}
+        >
+          <Ionicons name="log-out" size={22} color="#CC0000" />
+          <Text style={styles.btnSairTexto}>{t("configuracoes.sair")}</Text>
+        </TouchableOpacity>
+
+        <View style={{ height: 20 }} />
+      </ScrollView>
+
+      {/* MODAL FAQ */}
+      <Modal
+        visible={modalAtivo === "faq"}
+        animationType="slide"
+        onRequestClose={() => setModalAtivo(null)}
+      >
+        <SafeAreaView
+          style={[styles.modalContainer, { backgroundColor: cores.fundo }]}
+        >
+          <View
+            style={[
+              styles.modalHeader,
+              {
+                backgroundColor: cores.headerBg,
+                borderBottomColor: cores.headerBorda,
+              },
+            ]}
+          >
+            <Text
+              style={[
+                styles.modalTitulo,
+                { color: cores.primaria, fontSize: fs(18) },
+              ]}
+            >
+              {t("configuracoes.modais.faqTitulo")}
+            </Text>
+            <TouchableOpacity onPress={() => setModalAtivo(null)}>
+              <Ionicons name="close" size={26} color={cores.primaria} />
+            </TouchableOpacity>
+          </View>
+          <ScrollView contentContainerStyle={styles.modalConteudo}>
+            {FAQ_ITENS.map((item, i) => (
+              <View
+                key={i}
+                style={[styles.faqItem, { backgroundColor: cores.fundoCard }]}
+              >
+                <View style={styles.faqPerguntaRow}>
+                  <Ionicons
+                    name="help-circle"
+                    size={18}
+                    color={cores.primaria}
+                    style={{ marginRight: 8, marginTop: 2 }}
+                  />
+                  <Text
+                    style={[
+                      styles.faqPergunta,
+                      { color: cores.texto, fontSize: fs(14) },
+                    ]}
+                  >
+                    {item.q}
+                  </Text>
+                </View>
+                <Text
+                  style={[
+                    styles.faqResposta,
+                    { color: cores.textoSub, fontSize: fs(13) },
+                  ]}
+                >
+                  {item.r}
+                </Text>
+              </View>
+            ))}
+            <TouchableOpacity
+              style={[
+                styles.faqContato,
+                {
+                  backgroundColor: cores.primaria + "18",
+                  borderColor: cores.primaria + "40",
+                },
+              ]}
+              onPress={() => {
+                setModalAtivo(null);
+                Linking.openURL(
+                  `mailto:suporte@remedioja.com.br?subject=${encodeURIComponent(t("configuracoes.suporte.emailSubject"))}`,
+                );
+              }}
+            >
+              <Ionicons name="mail" size={18} color={cores.primaria} />
+              <Text
+                style={[
+                  styles.faqContatoTexto,
+                  { color: cores.primaria, fontSize: fs(14) },
+                ]}
+              >
+                {t("configuracoes.modais.faqContato")}
+              </Text>
+            </TouchableOpacity>
+          </ScrollView>
+        </SafeAreaView>
+      </Modal>
+
+      {/* MODAL POL�TICA DE PRIVACIDADE */}
+      <Modal
+        visible={modalAtivo === "privacidade"}
+        animationType="slide"
+        onRequestClose={() => setModalAtivo(null)}
+      >
+        <SafeAreaView
+          style={[styles.modalContainer, { backgroundColor: cores.fundo }]}
+        >
+          <View
+            style={[
+              styles.modalHeader,
+              {
+                backgroundColor: cores.headerBg,
+                borderBottomColor: cores.headerBorda,
+              },
+            ]}
+          >
+            <Text
+              style={[
+                styles.modalTitulo,
+                { color: cores.primaria, fontSize: fs(18) },
+              ]}
+            >
+              {t("configuracoes.modais.privacidadeTitulo")}
+            </Text>
+            <TouchableOpacity onPress={() => setModalAtivo(null)}>
+              <Ionicons name="close" size={26} color={cores.primaria} />
+            </TouchableOpacity>
+          </View>
+          <ScrollView contentContainerStyle={styles.modalConteudo}>
+            <Text
+              style={[
+                styles.privacidadeTexto,
+                { color: cores.texto, fontSize: fs(14) },
+              ]}
+            >
+              {POLITICA_PRIVACIDADE}
+            </Text>
+          </ScrollView>
+        </SafeAreaView>
+      </Modal>
+
+      {/* MODAL TAMANHO DE FONTE */}
+      <Modal
+        visible={modalAtivo === "fonte"}
+        animationType="fade"
+        transparent
+        onRequestClose={() => setModalAtivo(null)}
+      >
+        <View style={styles.fonteOverlay}>
+          <View
+            style={[styles.fonteCard, { backgroundColor: cores.fundoCard }]}
+          >
+            <Text
+              style={[
+                styles.fonteTitulo,
+                { color: cores.primaria, fontSize: fs(17) },
+              ]}
+            >
+              {t("configuracoes.modais.fonteTitulo")}
+            </Text>
+            {OPCOES_FONTE.map((op) => (
+              <TouchableOpacity
+                key={op.valor}
+                style={[
+                  styles.fonteOpcao,
+                  tamanhoFonte === op.valor && {
+                    backgroundColor: cores.primaria + "18",
+                  },
+                ]}
+                onPress={() => {
+                  setTamanhoFonte(op.valor);
+                  setModalAtivo(null);
+                }}
+              >
+                <Text
+                  style={[
+                    { fontSize: op.exemplo },
+                    tamanhoFonte === op.valor
+                      ? { color: cores.primaria, fontWeight: "700" }
+                      : { color: cores.texto },
+                  ]}
+                >
+                  {op.label}
+                </Text>
+                {tamanhoFonte === op.valor && (
+                  <Ionicons
+                    name="checkmark-circle"
+                    size={20}
+                    color={cores.primaria}
+                  />
+                )}
+              </TouchableOpacity>
+            ))}
+            <TouchableOpacity
+              onPress={() => setModalAtivo(null)}
+              style={[
+                styles.fonteCancelar,
+                { borderTopColor: cores.separador },
+              ]}
+            >
+              <Text style={[{ color: cores.textoMuted, fontSize: fs(15) }]}>
+                {t("configuracoes.modais.cancelar")}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      <BarraNavegacaoCuidador />
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: "#F5F7FA" },
-    header: {
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
-        paddingHorizontal: 20,
-        paddingVertical: 15,
-        backgroundColor: "#fff",
-        borderBottomWidth: 1,
-        borderBottomColor: "#E8ECF2",
-    },
-    btnVoltar: { padding: 4 },
-    titulo: { fontSize: 18, fontWeight: "bold", color: "#004080" },
-    scroll: { flex: 1 },
-    scrollContent: { padding: 16 },
-    perfilCard: {
-        flexDirection: "row",
-        backgroundColor: "#fff",
-        borderRadius: 20,
-        padding: 25,
-        marginBottom: 20,
-        elevation: 3,
-        shadowColor: "#000",
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.08,
-        shadowRadius: 3,
-        alignItems: "center",
-    },
-    avatarContainer: { position: "relative", marginRight: 16 },
-    avatarFoto: { width: 70, height: 70, borderRadius: 35 },
-    avatarCircle: {
-        width: 70,
-        height: 70,
-        borderRadius: 35,
-        backgroundColor: "#E8F4FD",
-        justifyContent: "center",
-        alignItems: "center",
-        borderWidth: 2,
-        borderColor: "#004080",
-    },
-    avatarEditBtn: {
-        position: "absolute",
-        bottom: 0,
-        right: 0,
-        backgroundColor: "#004080",
-        width: 24,
-        height: 24,
-        borderRadius: 12,
-        justifyContent: "center",
-        alignItems: "center",
-        borderWidth: 2,
-        borderColor: "white",
-    },
-    perfilInfo: { flex: 1 },
-    perfilNome: { fontSize: 18, fontWeight: "bold", color: "#004080" },
-    perfilEmail: { fontSize: 13, color: "#666", marginTop: 2, marginBottom: 8 },
-    planoBadge: {
-        flexDirection: "row",
-        alignItems: "center",
-        backgroundColor: "#FFF8E1",
-        paddingHorizontal: 10,
-        paddingVertical: 3,
-        borderRadius: 12,
-        alignSelf: "flex-start",
-        gap: 4,
-    },
-    planoTexto: { fontSize: 12, color: "#8A6500", fontWeight: "600" },
-    secaoTitulo: {
-        fontSize: 11,
-        fontWeight: "bold",
-        color: "#888",
-        letterSpacing: 1,
-        marginBottom: 8,
-        marginLeft: 4,
-        marginTop: 8,
-    },
-    secaoCard: {
-        backgroundColor: "#fff",
-        borderRadius: 20,
-        marginBottom: 16,
-        elevation: 3,
-        shadowColor: "#000",
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.06,
-        shadowRadius: 3,
-        overflow: "hidden",
-    },
-    opcaoRow: {
-        flexDirection: "row",
-        alignItems: "center",
-        paddingHorizontal: 16,
-        paddingVertical: 14,
-    },
-    opcaoIconeBg: {
-        width: 38,
-        height: 38,
-        borderRadius: 10,
-        justifyContent: "center",
-        alignItems: "center",
-        marginRight: 14,
-    },
-    opcaoInfo: { flex: 1 },
-    opcaoLabel: { fontSize: 15, color: "#222", fontWeight: "500" },
-    opcaoSublabel: { fontSize: 12, color: "#888", marginTop: 1 },
-    opcaoBadge: {
-        paddingHorizontal: 8,
-        paddingVertical: 2,
-        borderRadius: 10,
-        marginRight: 8,
-    },
-    opcaoBadgeTexto: { fontSize: 11, color: "white", fontWeight: "bold" },
-    divisor: {
-        height: 1,
-        backgroundColor: "#F0F2F5",
-        marginLeft: 68,
-    },
-    btnSair: {
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: "#fff",
-        borderRadius: 20,
-        paddingVertical: 16,
-        marginBottom: 8,
-        elevation: 3,
-        shadowColor: "#000",
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.06,
-        shadowRadius: 3,
-        gap: 8,
-        borderWidth: 1,
-        borderColor: "#E0E4EC",
-    },
-    btnSairTexto: { fontSize: 16, color: "#CC0000", fontWeight: "bold" },
-    // Modais
-    modalContainer: { flex: 1 },
-    modalHeader: {
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
-        paddingHorizontal: 20,
-        paddingVertical: 15,
-        borderBottomWidth: 1,
-    },
-    modalTitulo: { fontWeight: "bold" },
-    modalConteudo: { padding: 20, paddingBottom: 40 },
-    faqItem: { borderRadius: 14, padding: 16, marginBottom: 12 },
-    faqPerguntaRow: {
-        flexDirection: "row",
-        alignItems: "flex-start",
-        marginBottom: 8,
-    },
-    faqPergunta: { fontWeight: "700", flex: 1 },
-    faqResposta: { lineHeight: 20, paddingLeft: 26 },
-    faqContato: {
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 10,
-        borderRadius: 14,
-        padding: 16,
-        borderWidth: 1,
-        marginTop: 8,
-    },
-    faqContatoTexto: { fontWeight: "600", flex: 1 },
-    privacidadeTexto: { lineHeight: 22 },
-    fonteOverlay: {
-        flex: 1,
-        backgroundColor: "#00000060",
-        justifyContent: "center",
-        alignItems: "center",
-        padding: 32,
-    },
-    fonteCard: {
-        borderRadius: 20,
-        overflow: "hidden",
-        width: "100%",
-        maxWidth: 340,
-    },
-    fonteTitulo: {
-        fontWeight: "bold",
-        textAlign: "center",
-        paddingVertical: 20,
-        paddingHorizontal: 16,
-    },
-    fonteOpcao: {
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
-        paddingHorizontal: 24,
-        paddingVertical: 16,
-    },
-    fonteCancelar: {
-        alignItems: "center",
-        paddingVertical: 16,
-        borderTopWidth: 1,
-    },
+  container: { flex: 1, backgroundColor: "#F5F7FA" },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 20,
+    paddingVertical: 15,
+    backgroundColor: "#fff",
+    borderBottomWidth: 1,
+    borderBottomColor: "#E8ECF2",
+  },
+  btnVoltar: { padding: 4 },
+  titulo: { fontSize: 18, fontWeight: "bold", color: "#004080" },
+  scroll: { flex: 1 },
+  scrollContent: { padding: 16 },
+  perfilCard: {
+    flexDirection: "row",
+    backgroundColor: "#fff",
+    borderRadius: 20,
+    padding: 25,
+    marginBottom: 20,
+    elevation: 3,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.08,
+    shadowRadius: 3,
+    alignItems: "center",
+  },
+  avatarContainer: { position: "relative", marginRight: 16 },
+  avatarFoto: { width: 70, height: 70, borderRadius: 35 },
+  avatarCircle: {
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    backgroundColor: "#E8F4FD",
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 2,
+    borderColor: "#004080",
+  },
+  avatarEditBtn: {
+    position: "absolute",
+    bottom: 0,
+    right: 0,
+    backgroundColor: "#004080",
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 2,
+    borderColor: "white",
+  },
+  perfilInfo: { flex: 1 },
+  perfilNome: { fontSize: 18, fontWeight: "bold", color: "#004080" },
+  perfilEmail: { fontSize: 13, color: "#666", marginTop: 2, marginBottom: 8 },
+  planoBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#FFF8E1",
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 12,
+    alignSelf: "flex-start",
+    gap: 4,
+  },
+  planoTexto: { fontSize: 12, color: "#8A6500", fontWeight: "600" },
+  secaoTitulo: {
+    fontSize: 11,
+    fontWeight: "bold",
+    color: "#888",
+    letterSpacing: 1,
+    marginBottom: 8,
+    marginLeft: 4,
+    marginTop: 8,
+  },
+  secaoCard: {
+    backgroundColor: "#fff",
+    borderRadius: 20,
+    marginBottom: 16,
+    elevation: 3,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 3,
+    overflow: "hidden",
+  },
+  opcaoRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+  },
+  opcaoIconeBg: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 14,
+  },
+  opcaoInfo: { flex: 1 },
+  opcaoLabel: { fontSize: 15, color: "#222", fontWeight: "500" },
+  opcaoSublabel: { fontSize: 12, color: "#888", marginTop: 1 },
+  opcaoBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 10,
+    marginRight: 8,
+  },
+  opcaoBadgeTexto: { fontSize: 11, color: "white", fontWeight: "bold" },
+  divisor: {
+    height: 1,
+    backgroundColor: "#F0F2F5",
+    marginLeft: 68,
+  },
+  btnSair: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#fff",
+    borderRadius: 20,
+    paddingVertical: 16,
+    marginBottom: 8,
+    elevation: 3,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 3,
+    gap: 8,
+    borderWidth: 1,
+    borderColor: "#E0E4EC",
+  },
+  btnSairTexto: { fontSize: 16, color: "#CC0000", fontWeight: "bold" },
+  // Modais
+  modalContainer: { flex: 1 },
+  modalHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 20,
+    paddingVertical: 15,
+    borderBottomWidth: 1,
+  },
+  modalTitulo: { fontWeight: "bold" },
+  modalConteudo: { padding: 20, paddingBottom: 40 },
+  faqItem: { borderRadius: 14, padding: 16, marginBottom: 12 },
+  faqPerguntaRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    marginBottom: 8,
+  },
+  faqPergunta: { fontWeight: "700", flex: 1 },
+  faqResposta: { lineHeight: 20, paddingLeft: 26 },
+  faqContato: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    borderRadius: 14,
+    padding: 16,
+    borderWidth: 1,
+    marginTop: 8,
+  },
+  faqContatoTexto: { fontWeight: "600", flex: 1 },
+  privacidadeTexto: { lineHeight: 22 },
+  fonteOverlay: {
+    flex: 1,
+    backgroundColor: "#00000060",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 32,
+  },
+  fonteCard: {
+    borderRadius: 20,
+    overflow: "hidden",
+    width: "100%",
+    maxWidth: 340,
+  },
+  fonteTitulo: {
+    fontWeight: "bold",
+    textAlign: "center",
+    paddingVertical: 20,
+    paddingHorizontal: 16,
+  },
+  fonteOpcao: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 24,
+    paddingVertical: 16,
+  },
+  fonteCancelar: {
+    alignItems: "center",
+    paddingVertical: 16,
+    borderTopWidth: 1,
+  },
+  btnExcluir: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#fff",
+    borderRadius: 20,
+    paddingVertical: 16,
+    marginBottom: 12,
+    elevation: 3,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 3,
+    gap: 8,
+    borderWidth: 1,
+  },
+  btnExcluirTexto: {
+    fontSize: 16,
+    color: "#CC0000",
+    fontWeight: "bold",
+  },
 });

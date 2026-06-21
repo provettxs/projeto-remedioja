@@ -1,15 +1,15 @@
 ﻿import { getApp } from "@react-native-firebase/app";
 import {
-    collection,
-    doc,
-    getDoc,
-    getDocs,
-    getFirestore,
-    limit,
-    orderBy,
-    query,
-    Timestamp,
-    where,
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  getFirestore,
+  limit,
+  orderBy,
+  query,
+  Timestamp,
+  where,
 } from "@react-native-firebase/firestore";
 
 // Inicializa o Firestore
@@ -165,9 +165,12 @@ export async function buscarDashboardMedico(
   seteDiasAtras.setDate(hoje.getDate() - 6);
   seteDiasAtras.setHours(0, 0, 0, 0);
 
+  // 🌟 SOLUÇÃO: Aceita tanto o ID em String quanto em Number para blindar o filtro
+  const idsPossiveis = [String(idosoId), Number(idosoId)];
+
   const qMedicamentos = query(
     collection(db, "historico_medicamentos"),
-    where("idoso_id", "==", String(idosoId)),
+    where("idoso_id", "in", idsPossiveis), // 🌟 Mudado de '==' para 'in' com o array de IDs
     where("criado_em", ">=", Timestamp.fromDate(trintaDiasAtras)),
     orderBy("criado_em", "desc"),
   );
@@ -180,7 +183,6 @@ export async function buscarDashboardMedico(
   const agrupamentoDias: { [key: string]: { tomados: number; total: number } } =
     {};
 
-  // 🔥 CORREÇÃO: Usando a função de data local
   for (let i = 6; i >= 0; i--) {
     const d = new Date();
     d.setDate(hoje.getDate() - i);
@@ -190,15 +192,12 @@ export async function buscarDashboardMedico(
 
   medsSnapshot.forEach((docSnap) => {
     const data = docSnap.data();
-
-    // 🔥 CORREÇÃO: Limpando a string para evitar falhas de validação
     const statusLimpo = (data.status || "").trim().toLowerCase();
     const criadoEm: Timestamp = data.criado_em;
 
     if (!criadoEm) return;
 
     const dataObj = criadoEm.toDate();
-    // 🔥 CORREÇÃO: Extraindo a chave da data respeitando o fuso horário local
     const dataChave = formatarDataChaveLocal(dataObj);
 
     const foiTomado =
@@ -247,7 +246,7 @@ export async function buscarDashboardMedico(
 
   const qNotif = query(
     collection(db, "notificacoes"),
-    where("idoso_id", "==", String(idosoId)),
+    where("idoso_id", "in", idsPossiveis), // 🌟 Aplicado o mesmo escudo aqui
     orderBy("criado_em", "desc"),
     limit(5),
   );
@@ -257,7 +256,7 @@ export async function buscarDashboardMedico(
 
   const qSos = query(
     collection(db, "alertas_sos"),
-    where("idoso_id", "==", Number(idosoId)),
+    where("idoso_id", "in", idsPossiveis), // 🌟 Aplicado o mesmo escudo aqui
     orderBy("criado_em", "desc"),
     limit(3),
   );
@@ -285,7 +284,6 @@ export async function buscarDashboardMedico(
       ? criadoEm.toDate().toISOString()
       : new Date().toISOString();
 
-    // 🔥 CORREÇÃO: Verificando o texto de forma limpa também no histórico
     const statusLimpo = (data.status || "").trim().toLowerCase();
     let detalhe =
       statusLimpo === "no horário" ? "Tomou corretamente" : "Dose com atraso";
@@ -304,7 +302,7 @@ export async function buscarDashboardMedico(
 
   const qSosContagem = query(
     collection(db, "alertas_sos"),
-    where("idoso_id", "==", Number(idosoId)),
+    where("idoso_id", "in", idsPossiveis), // 🌟 Aplicado o mesmo escudo aqui
     where("criado_em", ">=", Timestamp.fromDate(trintaDiasAtras)),
   );
   const sosContagemSnapshot = await getDocs(qSosContagem);

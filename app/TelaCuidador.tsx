@@ -9,21 +9,20 @@ import {
   where,
 } from "@react-native-firebase/firestore";
 import { useRouter } from "expo-router";
-import React, { useEffect, useState,useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   FlatList,
-  StyleSheet,
   ScrollView,
+  StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { enviarNotificacaoNativa } from "../src/RemedioJa/services/notificacaoNativa";
 import BarraNavegacaoCuidador from "../src/RemedioJa/components/BarraNavegacaoCuidador";
-
+import { enviarNotificacaoNativa } from "../src/RemedioJa/services/notificacaoNativa";
 
 type Paciente = {
   id: number;
@@ -89,7 +88,20 @@ export default function ListaPacientesCuidadorScreen() {
         snapshot.forEach((doc) => {
           const dados = doc.data();
           if (dados.idoso_id) {
-            const idIdoso = Number(dados.idoso_id);
+            let idIdoso = parseInt(String(dados.idoso_id), 10);
+
+            // Se for um NaN legado do banco e houver o 'id_remoto' salvo, usamos como backup
+            if (isNaN(idIdoso) && dados.id_remoto) {
+              idIdoso = parseInt(String(dados.id_remoto), 10);
+            }
+
+            // Se ainda assim for NaN (como o documento corrompido da imagem), ignora o registro para não quebrar a lista
+            if (isNaN(idIdoso)) {
+              console.warn(
+                `[Aviso] Ignorando idoso_id inválido (${dados.idoso_id}) no documento: ${doc.id}`,
+              );
+              return;
+            }
 
             // Só adiciona na lista se esse ID de idoso já não tiver entrado
             if (!idsAdicionados.has(idIdoso)) {
@@ -206,14 +218,13 @@ export default function ListaPacientesCuidadorScreen() {
           <Text style={styles.nome}>{item.nome}</Text>
           <Text style={styles.subtexto}>Toque para ver o dashboard</Text>
         </View>
-              <Ionicons name="chevron-forward" size={22} color="#9CA3AF" />
-
+        <Ionicons name="chevron-forward" size={22} color="#9CA3AF" />
       </View>
     </TouchableOpacity>
   );
 
   return (
-      <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+    <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
       <View style={styles.header}>
         <View style={styles.headerTop}>
           <Text style={styles.titulo}>Meus Pacientes</Text>
@@ -256,14 +267,10 @@ export default function ListaPacientesCuidadorScreen() {
           onPress={abrirCameraVinculo}
         >
           <Ionicons name="qr-code" size={28} color="#FFFFFF" />
-              </TouchableOpacity>
-              
-          </View>
-          <BarraNavegacaoCuidador
-            
-          />
-      </SafeAreaView>
-
+        </TouchableOpacity>
+      </View>
+      <BarraNavegacaoCuidador />
+    </SafeAreaView>
   );
 }
 

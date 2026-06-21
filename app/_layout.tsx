@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import * as Notifications from "expo-notifications"; // Importação necessária para os listeners
-import { Stack, useRouter } from "expo-router"; // Importamos o useRouter
-import { useEffect } from "react";
+import * as Notifications from "expo-notifications";
+import { Stack, useRouter } from "expo-router";
+import { useEffect, useRef } from "react"; // ✨ Adicionado useRef
 import { Platform } from "react-native";
 import { TemaProvider } from "../src/RemedioJa/contexts/TemaContext";
 import "../src/RemedioJa/i18n";
@@ -12,14 +12,22 @@ import {
 } from "../src/RemedioJa/services/notificacaoNativa";
 
 function AppInit() {
-  const router = useRouter(); // Hook de navegação do Expo Router
+  const router = useRouter();
+
+  // ✨ Trava de segurança para garantir que a inicialização pesada só rode UMA VEZ
+  const inicializado = useRef(false);
 
   useEffect(() => {
     if (Platform.OS === "web") return;
 
-    // ─── 1. INICIALIZAÇÃO DO APP ──────────────────────────────────────────
+    // Se já rodou a inicialização uma vez nessa sessão do app, bloqueia repetições!
+    if (inicializado.current) return;
+    inicializado.current = true;
+
+    // ─── 1. INICIALIZAÇÃO DO APP (APENAS BOOT) ──────────────────────────────
     (async () => {
       try {
+        console.log("[AppInit] Rodando configurações iniciais de canais...");
         await configurarCanaisAndroid();
       } catch (e) {
         console.warn("[AppInit] configurarCanaisAndroid:", e);
@@ -35,6 +43,9 @@ function AppInit() {
         if (json) {
           const u = JSON.parse(json);
           if (typeof u.id === "number") {
+            console.log(
+              `[AppInit] Iniciando sincronização única para o ID: ${u.id}`,
+            );
             await sincronizarAlertas(u.id);
           }
         }
@@ -45,7 +56,6 @@ function AppInit() {
 
     // ─── 2. LISTENERS DE NOTIFICAÇÃO (INTERCEPTADORES DE ALARME) ──────────
 
-    // Tipagem estendida para mapear os dados cruciais que precisamos passar para a tela de alarme
     interface PayloadAlarme {
       tipo?: string;
       medicamento?: string;
@@ -63,7 +73,6 @@ function AppInit() {
 
         const data = notification.request.content.data as PayloadAlarme;
 
-        // SE o app estiver aberto na mão dele, joga a tela do alarme na cara dele imediatamente!
         if (data && data.tipo === "ALERTA_DOSE" && data.medicamento) {
           router.push({
             pathname: "/alarme",
@@ -78,7 +87,6 @@ function AppInit() {
       },
     );
 
-    // Ouvinte B: Clique na notificação com tela bloqueada / barra de tarefas
     const tocadaSubscription =
       Notifications.addNotificationResponseReceivedListener((response) => {
         const data = response.notification.request.content
@@ -97,7 +105,6 @@ function AppInit() {
         }
       });
 
-    // Limpeza (Cleanup): Remove os ouvintes quando o componente desmontar para evitar vazamento de memória
     return () => {
       recebidaSubscription.remove();
       tocadaSubscription.remove();
@@ -115,7 +122,6 @@ export default function RootLayout() {
         <Stack.Screen name="index" />
         <Stack.Screen name="tabs" />
         <Stack.Screen name="alarme" />
-        {/* Certifique-se de expor a rota da tela de alarme aqui se necessário */}
       </Stack>
     </TemaProvider>
   );

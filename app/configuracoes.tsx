@@ -5,17 +5,17 @@ import { Stack, useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-    Alert,
-    Image,
-    Linking,
-    Modal,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    Switch,
-    Text,
-    TouchableOpacity,
-    View,
+  Alert,
+  Image,
+  Linking,
+  Modal,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BarraNavegacao from "../src/RemedioJa/components/BarraNavegacao";
@@ -393,9 +393,10 @@ export default function ConfiguracoesScreen() {
         planoAtual === "Gratuito"
           ? t("configuracoes.plano.gratuito")
           : `Plano ${planoAtual}`,
-      badge: planoAtual === "Gratuito"
-        ? t("configuracoes.plano.badgeGratis")
-        : t("configuracoes.plano.badgeVip"),
+      badge:
+        planoAtual === "Gratuito"
+          ? t("configuracoes.plano.badgeGratis")
+          : t("configuracoes.plano.badgeVip"),
       corBadge: coresPlano.texto,
       tipo: "nav",
       onPress: () => router.push("/TelaPlanos"),
@@ -609,6 +610,208 @@ export default function ConfiguracoesScreen() {
     </View>
   );
 
+  const handleExcluirConta = (idAlvo?: number | string, emailAlvo?: string) => {
+    Alert.alert(
+      t("configuracoes.alertas.excluirTitulo", "Excluir Conta Permanentemente"),
+      t(
+        "configuracoes.alertas.excluirMsg",
+        "Esta ação é irreversível. Deseja continuar?",
+      ),
+      [
+        {
+          text: t("configuracoes.alertas.cancelar", "Cancelar"),
+          style: "cancel",
+        },
+        {
+          text: t("configuracoes.alertas.excluir", "Excluir"),
+          style: "destructive",
+          onPress: () => {
+            Alert.alert(
+              t("configuracoes.alertas.confirmarTitulo", "Confirmação Final"),
+              t(
+                "configuracoes.alertas.confirmarMsg",
+                "Tem certeza de que deseja apagar todos os seus dados locais e na nuvem?",
+              ),
+              [
+                {
+                  text: t("configuracoes.alertas.cancelar", "Cancelar"),
+                  style: "cancel",
+                },
+                {
+                  text: t("configuracoes.alertas.deletarTudo", "Deletar Tudo"),
+                  style: "destructive",
+                  onPress: async () => {
+                    // ... dentro do onPress do botão "Deletar Tudo":
+                    try {
+                      // Define quem é o alvo (se não passar parâmetros, usa o logado como fallback de segurança)
+                      let emailParaExclusao = idAlvo
+                        ? String(emailAlvo).toLowerCase().trim()
+                        : perfilEmail
+                          ? perfilEmail.toLowerCase().trim()
+                          : "";
+                      let idParaExclusao = idAlvo
+                        ? String(idAlvo)
+                        : usuarioId
+                          ? String(usuarioId)
+                          : "";
+
+                      if (!emailParaExclusao || !idParaExclusao) {
+                        const sessaoObj =
+                          await AsyncStorage.getItem("@sessao_ativa");
+                        if (sessaoObj) {
+                          const parsed = JSON.parse(sessaoObj);
+                          if (!emailParaExclusao && parsed.email)
+                            emailParaExclusao = parsed.email
+                              .toLowerCase()
+                              .trim();
+                          if (!idParaExclusao && parsed.id)
+                            idParaExclusao = String(parsed.id);
+                        }
+                      }
+
+                      const idNumericoAlvo = Number(idParaExclusao);
+
+                      // 1. LIMPEZA REMOTA DO FIREBASE (Apenas do ID selecionado)
+                      try {
+                        const {
+                          getApp,
+                        } = require("@react-native-firebase/app");
+                        const {
+                          getFirestore,
+                          collection,
+                          query,
+                          where,
+                          getDocs,
+                          doc,
+                          deleteDoc,
+                        } = require("@react-native-firebase/firestore");
+
+                        const firestoreDb = getFirestore(getApp());
+                        const usuariosRef = collection(firestoreDb, "usuarios");
+                        const vinculosRef = collection(firestoreDb, "vinculos");
+                        let documentoExcluido = false;
+
+                        console.log(
+                          `[Firebase] Iniciando exclusão cirúrgica do ID: ${idNumericoAlvo}`,
+                        );
+
+                        // Deleta o usuário alvo na nuvem por e-mail
+                        if (emailParaExclusao) {
+                          const qEmail = query(
+                            usuariosRef,
+                            where("email", "==", emailParaExclusao),
+                          );
+                          const snapshotEmail = await getDocs(qEmail);
+                          for (const docSnapshot of snapshotEmail.docs) {
+                            await deleteDoc(
+                              doc(firestoreDb, "usuarios", docSnapshot.id),
+                            );
+                          }
+                          documentoExcluido = true;
+                        }
+
+                        // Remove os vínculos na nuvem onde o idoso_id é o alvo
+                        const qComoIdoso = query(
+                          vinculosRef,
+                          where("idoso_id", "==", idNumericoAlvo),
+                        );
+                        const snapIdoso = await getDocs(qComoIdoso);
+
+                        snapIdoso.forEach(async (docSnapshot: any) => {
+                          await deleteDoc(
+                            doc(firestoreDb, "vinculos", docSnapshot.id),
+                          );
+                        });
+
+                        console.log(
+                          `[Firebase] Dados remotos do ID ${idNumericoAlvo} limpos.`,
+                        );
+                      } catch (fbErr) {
+                        console.warn("[Firebase] Erro na nuvem:", fbErr);
+                      }
+
+                      // 2. LIMPEZA DO BANCO SQLITE LOCAL (Apenas do ID selecionado!)
+                      try {
+                        const SQLite = require("expo-sqlite");
+                        const db =
+                          await SQLite.openDatabaseAsync("remedioja_v6.db");
+
+                        await db.execAsync("PRAGMA foreign_keys = ON;");
+
+                        // 🔥 IMPORTANTE: Deletando com WHERE para não apagar os outros dados do app!
+                        await db.runAsync(
+                          "DELETE FROM registro_ingestao WHERE agendamento_id IN (SELECT id FROM agendamento WHERE medicamento_id IN (SELECT id FROM medicamento WHERE idoso_id = ?))",
+                          [idNumericoAlvo],
+                        );
+                        await db.runAsync(
+                          "DELETE FROM agendamento WHERE medicamento_id IN (SELECT id FROM medicamento WHERE idoso_id = ?)",
+                          [idNumericoAlvo],
+                        );
+                        await db.runAsync(
+                          "DELETE FROM medicamento WHERE idoso_id = ?",
+                          [idNumericoAlvo],
+                        );
+                        await db.runAsync(
+                          "DELETE FROM vinculo_cuidador WHERE idoso_id = ?",
+                          [idNumericoAlvo],
+                        );
+                        await db.runAsync("DELETE FROM idoso WHERE id = ?", [
+                          idNumericoAlvo,
+                        ]);
+                        await db.runAsync("DELETE FROM usuario WHERE id = ?", [
+                          idNumericoAlvo,
+                        ]);
+
+                        console.log(
+                          `[SQLite] Idoso ID ${idNumericoAlvo} removido localmente com sucesso.`,
+                        );
+                      } catch (sqliteError: any) {
+                        console.warn(
+                          "[SQLite] Erro ao limpar tabelas locais:",
+                          sqliteError.message,
+                        );
+                      }
+
+                      // 3. Redirecionamento condicional
+                      // Se o cuidador deletou um idoso, NÃO limpa o AsyncStorage dele e só atualiza a lista!
+                      const sessaoAtual =
+                        await AsyncStorage.getItem("@sessao_ativa");
+                      const usuarioLogadoId = sessaoAtual
+                        ? JSON.parse(sessaoAtual).id
+                        : null;
+
+                      if (Number(usuarioLogadoId) === idNumericoAlvo) {
+                        // Se o usuário deletou a PRÓPRIA conta, limpa tudo e desloga
+                        await AsyncStorage.removeItem("@sessao_ativa");
+                        router.replace("./login");
+                      } else {
+                        // Se o cuidador deletou um paciente, apenas avisa e fecha o modal/volta de tela
+                        Alert.alert(
+                          "Sucesso",
+                          "Paciente removido com sucesso.",
+                        );
+                        router.back(); // Volta para a listagem atualizada
+                      }
+                    } catch (storageError) {
+                      console.error(
+                        "Erro geral no fluxo de exclusão:",
+                        storageError,
+                      );
+                      Alert.alert(
+                        "Erro",
+                        "Não foi possível remover completamente os dados do aplicativo.",
+                      );
+                    }
+                  },
+                },
+              ],
+            );
+          },
+        },
+      ],
+    );
+  };
+
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: cores.fundo }]}>
       <Stack.Screen options={{ headerShown: false }} />
@@ -773,6 +976,24 @@ export default function ConfiguracoesScreen() {
         >
           <Ionicons name="log-out" size={22} color="#CC0000" />
           <Text style={styles.btnSairTexto}>{t("configuracoes.sair")}</Text>
+        </TouchableOpacity>
+
+        {/* BOTÃO DE EXCLUIR CONTA */}
+        <TouchableOpacity
+          style={[
+            styles.btnExcluir,
+            {
+              backgroundColor: cores.fundoCard,
+              borderColor: "#FF3B30",
+              marginTop: 12,
+            },
+          ]}
+          onPress={() => handleExcluirConta()}
+        >
+          <Ionicons name="trash-outline" size={22} color="#FF3B30" />
+          <Text style={[styles.btnExcluirTexto, { color: "#FF3B30" }]}>
+            {t("configuracoes.excluirConta", "Excluir Minha Conta")}
+          </Text>
         </TouchableOpacity>
 
         <View style={{ height: 20 }} />
@@ -999,7 +1220,10 @@ const styles = StyleSheet.create({
   btnVoltar: { padding: 4 },
   titulo: { fontSize: 18, fontWeight: "bold", color: "#004080" },
   scroll: { flex: 1 },
-  scrollContent: { padding: 16 },
+  scrollContent: {
+    padding: 16,
+    paddingBottom: 100,
+  },
   perfilCard: {
     flexDirection: "row",
     backgroundColor: "#fff",
@@ -1180,5 +1404,26 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 16,
     borderTopWidth: 1,
+  },
+  btnExcluir: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#fff",
+    borderRadius: 20,
+    paddingVertical: 16,
+    borderWidth: 1,
+    borderColor: "#FF3B30",
+    marginTop: 12,
+    elevation: 3,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 3,
+    gap: 8,
+  },
+  btnExcluirTexto: {
+    fontSize: 16,
+    fontWeight: "bold",
   },
 });
