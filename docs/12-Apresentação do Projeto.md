@@ -26,3 +26,4 @@ RemédioJá – Aplicativo para Controle de Horários e Uso Correto de Medicamen
 <img src="./img/slides/11.png" alt="Slide 11">
 <img src="./img/slides/12.png" alt="Slide 12">
 <img src="./img/slides/13.png" alt="Slide 13">
+<img src="./img/slides/14.png" alt="Slide 14">
