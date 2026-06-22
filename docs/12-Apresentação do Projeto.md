@@ -30,11 +30,11 @@ RemédioJá – Aplicativo para Controle de Horários e Uso Correto de Medicamen
 
 ## Vídeo da Apresentação
 
-<video controls width="700">
-  <source src="./videos/apresentacao.mp4" type="video/mp4">
-</video>
 
-[Visualizar](https://drive.google.com/drive/folders/1RiDAjfAegO_8sxOWRiKlAxZXmhedL_yQ?usp=sharing)
+
+Uploading apresentacao.mp4…
+
+
 
 ## Teste do Aplicativo
 
