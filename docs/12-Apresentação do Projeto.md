@@ -34,6 +34,8 @@ RemédioJá – Aplicativo para Controle de Horários e Uso Correto de Medicamen
   <source src="./videos/apresentacao.mp4" type="video/mp4">
 </video>
 
+[Visualizar](https://drive.google.com/drive/folders/1RiDAjfAegO_8sxOWRiKlAxZXmhedL_yQ?usp=sharing)
+
 ## Teste do Aplicativo
 
 [Baixar APK](https://drive.google.com/drive/folders/1hOzOZiDRiijnWPIlWotY85aRcxTyAUCd?usp=sharing)
