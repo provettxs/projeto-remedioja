@@ -23,7 +23,50 @@ O RemédioJá é um aplicativo assistente de medicamentos para idosos, que tem p
 
 ## Instruções de utilização
 
-Assim que a primeira versão do sistema estiver disponível, deverá complementar com as instruções de utilização. Descreva como instalar eventuais dependências e como executar a aplicação.
+Siga estes passos mínimos para executar o projeto em desenvolvimento:
+
+Pré-requisitos
+- Node.js (>=18) e npm ou yarn
+- Expo CLI (opcional): npm install -g expo-cli
+- Android Studio (emulador) ou dispositivo físico com Expo Go para Android/iOS
+
+Instalação
+1. Abra um terminal na raiz do repositório:
+   git clone <repo> && cd pmv-ads-2026-1-e3-proj-mov-t5-remedioja
+2. Instale dependências:
+   npm install
+
+Executando em desenvolvimento
+- Iniciar o Metro/Expo:
+  npm run start
+- Emular no Android:
+  npm run android    (equivale a: expo run:android)
+- Emular no iOS (macOS):
+  npm run ios
+- Executar na web:
+  npm run web
+
+Configuração mínima de serviços externos
+- Firebase: crie um projeto no Firebase, adicione um app Android com o package name `com.remedioja.app` e faça o download do `google-services.json`. Coloque esse arquivo na raiz do projeto (o app.json já referencia `./google-services.json`).
+- Variáveis sensíveis: crie um arquivo `.env` local com chaves (OCR, Firebase) e não commite. Exemplo mínimo:
+  FIREBASE_API_KEY=seu_api_key
+  FIREBASE_PROJECT_ID=seu_project_id
+  OCR_API_KEY=sua_chave_ocr
+
+Avisos rápidos
+- Não comitar `google-services.json` nem arquivos com chaves. Adicione-os ao `.gitignore`.
+- Se encontrar erros com bibliotecas nativas, rode `npx jetify` e reinicie o Metro.
+
+Como testar funcionalidades principais (sugestão rápida para gravação de demo)
+1. Login/Cadastro → abrir perfil
+2. Tela principal (TelaIdoso) → ver calendário e lista de remédios
+3. Adicionar remédio (Digitar / Scan)
+4. Marcar como tomado → verificar notificação ao cuidador (Firebase)
+5. Testar alarme: abra `app/alarme.tsx` para mostrar tela de alarme
+6. Exportar banco: use opção de compartilhar DB na TelaIdoso
+
+Documentação
+- Veja a pasta `docs/` para especificações, testes e interface.
 
 # Documentação
 
